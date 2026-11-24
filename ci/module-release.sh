@@ -10,8 +10,9 @@
 # local -> push the tag -> draft release on the tag -> upload ZIP + .sha256 -> download back
 # and compare -> check the forge's tag and that main has not moved -> publish -> push main
 # (fast-forward) last, so update.json on main names the new version only once its release is
-# published. A failure before publish deletes the draft (once the forge confirms it is one) and
-# then the pushed tag, and leaves main as it was: the same version can be run again.
+# published. A failure before publish never moves main; it deletes the draft (once the forge
+# confirms it is one) and then the pushed tag, so the same version can be run again; when the
+# forge may hold a release for the tag (a lost reply), both are kept and named for a hand check.
 set -euo pipefail
 
 : "${RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
