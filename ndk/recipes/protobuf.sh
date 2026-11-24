@@ -14,9 +14,9 @@ build() {
   # 2. libprotobuf for the target. On Android protobuf logs through liblog (__android_log_write), which has no
   #    static library and would add a liblog.so dependency: log to stderr as on other systems
   sed -i 's/^#if defined(__ANDROID__)$/#if defined(PROTOBUF_USE_ANDROID_LOG)/' src/google/protobuf/stubs/common.cc
-  ! grep -n '__ANDROID__' src/google/protobuf/stubs/common.cc
+  if grep -n '__ANDROID__' src/google/protobuf/stubs/common.cc; then exit 1; fi
   sed -i '/^if(\${CMAKE_SYSTEM_NAME} STREQUAL "Android")$/,/^endif()$/d' cmake/libprotobuf.cmake cmake/libprotobuf-lite.cmake
-  ! grep -n 'Android' cmake/libprotobuf.cmake cmake/libprotobuf-lite.cmake
+  if grep -n 'Android' cmake/libprotobuf.cmake cmake/libprotobuf-lite.cmake; then exit 1; fi
   cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/ndk/build/cmake/android.toolchain.cmake \
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CXXFLAGS" -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \

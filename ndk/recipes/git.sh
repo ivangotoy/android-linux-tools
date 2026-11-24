@@ -44,7 +44,7 @@ build() {
            git-request-pull git-filter-branch git-quiltimport git-sh-setup git-sh-i18n git-mergetool--lib; do
     sed -e "s|^\\. git-sh-setup\$|. $gc/git-sh-setup|" -e "s|^\\. git-mergetool--lib\$|. $gc/git-mergetool--lib|" \
         -e "s|\\\$(git --exec-path)/|$gc/|g" "$s" > "$t/share/git-core/$s"
-    ! grep -n -e '^\. git-' -e 'git --exec-path' "$t/share/git-core/$s"
+    if grep -n -e '^\. git-' -e 'git --exec-path' "$t/share/git-core/$s"; then exit 1; fi
   done
   cp mergetools/* "$t/share/git-core/mergetools/"
   cp "$SRCROOT/ndk/module/git/gitconfig" "$t/etc/gitconfig"

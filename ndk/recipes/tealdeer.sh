@@ -38,7 +38,8 @@ build() {
   rm -rf "$OUT/data/rt/tealdeer"
   mkdir -p "$t"
   cp -a "$p/pages" "$t/pages.en"
-  [ -f "$t/pages.en/common/tar.md" ] && [ -f "$t/pages.en/android/pm.md" ]
+  [ -f "$t/pages.en/common/tar.md" ]
+  [ -f "$t/pages.en/android/pm.md" ]
   [ -z "$(find "$OUT/data/rt/tealdeer" ! -type f ! -type d)" ]
   cp "$p/LICENSE.md" LICENSE.tldr-pages.md
   rm -rf "$p"

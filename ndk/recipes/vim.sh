@@ -23,7 +23,7 @@ build() {
   make -C src "${mk[@]}" auto/pathdef.c
   sed -i -e 's|^char_u \*all_cflags = .*|char_u *all_cflags = (char_u *)"aarch64-linux-android'"$API"'-clang (flags: ndk/lib/env.sh, ndk/recipes/vim.sh of android-linux-tools)";|' \
          -e 's|^char_u \*all_lflags = .*|char_u *all_lflags = (char_u *)"aarch64-linux-android'"$API"'-clang (ncursesw, system libc)";|' src/auto/pathdef.c
-  ! grep -n -e /work/ -e /opt/ndk src/auto/pathdef.c
+  if grep -n -e /work/ -e /opt/ndk src/auto/pathdef.c; then exit 1; fi
   grep -q "default_vimruntime_dir = (char_u \*)\"$alt/share/vim\"" src/auto/pathdef.c
   make -C src -j"$JOBS" "${mk[@]}" vim
   install_bin src/vim vim

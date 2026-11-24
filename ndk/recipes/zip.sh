@@ -19,7 +19,7 @@ build() {
   # test program, which a cross build cannot do: -DLARGE_FILE_SUPPORT (Zip64, 64-bit off_t on aarch64) is given here
   LDFLAGS="$LDFLAGS" sh unix/configure "$CC" "-I. -DUNIX $CFLAGS $CPPFLAGS -DLARGE_FILE_SUPPORT"
   grep -q -e '-DUNICODE_SUPPORT' flags
-  ! grep -n -e '-DNO_DIR' -e '-DZMEM' -e '-DNO_ERRNO' -e '-DNO_MKSTEMP' flags
+  if grep -n -e '-DNO_DIR' -e '-DZMEM' -e '-DNO_ERRNO' -e '-DNO_MKSTEMP' flags; then exit 1; fi
   make -f unix/Makefile generic
   for p in zip zipcloak zipnote zipsplit; do install_bin "$p" "$p"; done
   # the patches are Debian's (same licence as the package)
