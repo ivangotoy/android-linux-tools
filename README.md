@@ -24,7 +24,7 @@ mounts from its `system/` tree.
 ## Install
 
 - In the root manager app: Modules, Install from storage, pick the ZIP. Then reboot.
-- Command line, as root: `ksud module install /sdcard/Download/android-linux-tools-v2.7-r1.zip` (KernelSU).
+- Command line, as root: `ksud module install /sdcard/Download/android-linux-tools-<version>.zip` (KernelSU).
   Magisk (`magisk --install-module ZIP`) and APatch (`apd module install ZIP`) have the same module interface.
 - Upgrading: install the new ZIP over the old one and reboot. The installer recognises wrappers of this
   module (also of v1/v2.0/v2.1) and never renames them as device binaries. No other module is touched.
@@ -84,7 +84,7 @@ also run without root (`adb shell`, Termux, apps), with the permissions of the c
 
 1. Some tools always ship with an `-ng` suffix, because the upstream tool is wanted next to the stock Android
    one: `ip-ng tc-ng ss-ng ethtool-ng blkid-ng e2fsck-ng mke2fs-ng tune2fs-ng resize2fs-ng fsck.f2fs-ng
-   dump.f2fs-ng traceroute-ng arping-ng tracepath-ng`. For example, `tc-ng` parses CAKE options and the stock
+   dump.f2fs-ng traceroute-ng arping-ng tracepath-ng nsenter-ng unshare-ng`. For example, `tc-ng` parses CAKE options and the stock
    `tc` does not.
 2. Every other wrapper is checked at install time. `customize.sh` looks for each name in `/system/bin
    /system/xbin /system_ext/bin /product/bin /vendor/bin /vendor/xbin /odm/bin /apex/*/bin`. If the device
@@ -409,7 +409,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   and a pinned SHA-256, in a Debian trixie-slim image pinned by digest (packages from snapshot.debian.org). The
   image also has Go 1.27.3 (dl.google.com, pinned size and SHA-256) for eCapture and fzf, `bc` for eCapture's kernel
   headers, Rust 1.99.1 (static.rust-lang.org: `rustc`, `cargo` and the `aarch64-linux-android` standard library, pinned
-  sizes and SHA-256) for ripgrep and fd, and the builder's own libelf/zlib headers for the native bpftool that
+  sizes and SHA-256) for ripgrep, fd and tealdeer, and the builder's own libelf/zlib headers for the native bpftool that
   generates the libbpf-tools skeletons.
 - Target `aarch64-linux-android35`. API 35 (Android 15) is the floor, so bionic functions up to API 35 are used directly. `ndk/lib/api-site.py` generates a `CONFIG_SITE` that
   marks every bionic function introduced after API 35 as unavailable (the static `libc.a` contains them, so
@@ -575,8 +575,8 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   dropped and `/src` read-only) and systemd. The run is wrapped in `systemd-run --user --scope
   -p MemoryMax=$MEM -p MemorySwapMax=0`, and the same limit is passed as `docker run --memory/--memory-swap`,
   which is what actually bounds the compilers. Network access is needed for the image and the source downloads
-  (including the Go modules of eCapture and fzf, kept in `.work/ndk/dl/go-mod`, and the Rust crates of ripgrep
-  and fd, kept in `.work/ndk/dl/cargo-home`; a rebuild with those caches runs offline).
+  (including the Go modules of eCapture and fzf, kept in `.work/ndk/dl/go-mod`, and the Rust crates of ripgrep,
+  fd and tealdeer, kept in `.work/ndk/dl/cargo-home`; a rebuild with those caches runs offline).
 - Everything else (NDK, autotools, meson, python, zip) is inside the image. Scratch space is `.work/ndk/`
   (`dl/` sources, `build/` trees and logs, `out/` binaries, `stage/`). Output: `dist/android-linux-tools-<ver>.zip`,
   its `.sha256` file, `dist/MANIFEST-v2.json` and `dist/phone-test.sh`.
@@ -588,8 +588,10 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `manifest.py`, `layout_test.py`, `common.py`), `phone-test.sh` (self-check script).
 - Recipes: `VERSION`, `URL`, `SHA256`, `CHECKSUM_SOURCE` (signature key fingerprint or the published checksum
   the sha256 was verified against when pinning), `LICENSE`, `DEPS`, optional `LINKAGE=dynamic`, `EXTRA_SRCS`
-  (e.g. bash's official patch series) and a `build()` function. Runtime data of a program (nmap's,
-  ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
+  (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR`/`PATCHES_FROM` (download name, source directory,
+  patch directory) and a `build()` function. Runtime data of a program (nmap's,
+  ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
+  library, tealdeer's tldr pages, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from
   `ndk/module/<recipe>/` (git's `gitconfig`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
   and dependency hashes.

@@ -88,7 +88,8 @@ The rule applied:
 - Any binary that calls the libc resolver is built `LINKAGE=dynamic`. Calls were checked with `llvm-nm` on the
   unstripped binaries, for `getaddrinfo`, `gethostbyname2`, `gethostbyaddr` and `getnameinfo`.
 - A dynamic binary is a PIE that links only the system bionic `libc.so`/`libm.so`/`libdl.so` (API 35 stubs),
-  plus `libz.so` for curl. Every third-party library is linked statically from the build prefix. There is no
+  plus `libz.so` for the programs that use zlib (curl, git and its HTTP helpers, nmap, dropbear, dbclient, dropbearkey, dropbearconvert, adb,
+  fastboot, the sparse and super image tools, fio, ltrace). Every third-party library is linked statically from the build prefix. There is no
   `$MODDIR/lib` and no RUNPATH.
 - Dynamic (v2.2): nft, ipset, wg, wg-quick, awg, awg-quick, ip, tc, ss, bridge, mount.cifs, iperf3, tcpdump,
   curl, dig, host, mtr, socat, rsync, traceroute, arping, tracepath, ncat, iftop.
