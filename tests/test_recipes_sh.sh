@@ -11,6 +11,12 @@ else
   bad "recipes: checks that bash -e ignores: $(echo "$hits" | tr '\n' ' ')"
 fi
 
+# every patch says where it comes from (README: each header cites its source): a `Source:` line before the diff
+nosrc=$(for p in "$ALT_TREE"/ndk/patches/*/*.patch; do
+          sed -n '/^--- /q;/^diff /q;p' "$p" | grep -q '^Source:' || echo "${p#"$ALT_TREE"/}"
+        done)
+if [ -z "$nosrc" ]; then ok "patches: every header has a Source: line"; else bad "patches without a Source: line: $nosrc"; fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

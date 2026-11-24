@@ -4,6 +4,8 @@ userspace amneziawg-go only when that fails, as src/wg-quick/linux.bash add_if()
 parameter (Jc, S1, H1, I1...), so a kernel with built-in AmneziaWG (ip link add X type amneziawg) was never
 used for such configs.
 
+Source: written for this module (see ndk/REFERENCES.md).
+
 --- a/src/wg-quick/android.c
 +++ b/src/wg-quick/android.c
 @@ -633,10 +633,20 @@
