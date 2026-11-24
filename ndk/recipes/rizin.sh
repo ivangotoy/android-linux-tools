@@ -83,7 +83,7 @@ alt_subproject_licenses() {
   #   zydis: the MIT licence block at the top of amalgamated-dist/Zydis.c (the in-tree copy has no licence file;
 #     build() adds zydis' and Zycore's upstream LICENSE files from EXTRA_SRCS)
   # A subproject that yields no licence text stops the build, except these, whose texts are rizin's own LICENSES/
-  # copied above (every source file carries an SPDX line for one of them):
+  # copied above (their sources carry SPDX lines for these licences; rzwinkd's data header profiles.h has none):
   #   rzar rzgdb rzheap rzqnx rzwinkd: rizin's own code (LGPL-3.0-only; rzqnx also GPL-2.0-only, GPL-2.0-or-later,
   #     GPL-3.0-or-later)
   #   rizin-shell-parser: grammar.js and src/scanner.c are SPDX LGPL-3.0-only
