@@ -22,9 +22,16 @@ export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EM
 
 log() { printf '==> %s\n' "$*" >&2; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
-# the token reaches curl in a header file in a private dir and git in the environment, never a command line
-api() { local m="$1" p="$2"; shift 2; curl -sS --fail-with-body --retry 3 -X "$m" -H "@$PRIV/auth" "$@" "$API$p"; }
-code() { curl -sS -o /dev/null -w '%{http_code}' -H "@$PRIV/auth" "$API$1"; }
+# the token reaches curl in a header file in a private dir and git in the environment, never a command line.
+# Only reads are retried: a retried POST/PATCH/DELETE can repeat a change the forge already made (a second draft
+# release or asset) when only its reply was lost.
+api() {
+    local m="$1" p="$2" retry=()
+    shift 2
+    if [ "$m" = GET ]; then retry=(--retry 3); fi
+    curl -sS --fail-with-body "${retry[@]}" -X "$m" -H "@$PRIV/auth" "$@" "$API$p"
+}
+code() { curl -sS --retry 3 -o /dev/null -w '%{http_code}' -H "@$PRIV/auth" "$API$1"; }
 gitauth() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $RELEASE_TOKEN" git "$@"; }
 jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d[int(k)] if k.isdigit() else d[k]
@@ -144,7 +151,7 @@ log "draft release $RELEASE_ID"
 for f in "$ZIP" "$ZIP.sha256"; do
     id=$(api POST "/releases/$RELEASE_ID/assets?name=$f" -F "attachment=@dist/$f" | jget id)
     u=$(api GET "/releases/$RELEASE_ID/assets/$id" | jget browser_download_url)
-    curl -sSL --fail-with-body -H "@$PRIV/auth" -o ".work/back-$f" "$u"
+    curl -sSL --fail-with-body --retry 3 -H "@$PRIV/auth" -o ".work/back-$f" "$u"
     cmp -s "dist/$f" ".work/back-$f" || die "uploaded $f differs from dist/$f"
     rm -f ".work/back-$f"
     log "uploaded and compared $f"

@@ -104,6 +104,8 @@ api = "https://forge.example.invalid/api/v1/repos/o/r"
 path = url[len(api):] if url.startswith(api) else url
 with open(st + "/calls", "a") as f:
     f.write(f"{meth} {path} auth={auth} fmode={fm} dmode={dm}\n")
+with open(st + "/opts", "a") as f:
+    f.write(f"{meth} {path} retry={'--retry' in args}\n")
 def save(): json.dump(s, open(sp, "w"))
 def reply(obj): print(json.dumps(obj)); save(); sys.exit(0)
 def fail(rc, body=""): save(); body and print(body); sys.exit(rc)
@@ -265,7 +267,21 @@ case_corrupt() {
   rm -rf "$h"
 }
 
+# only reads are retried: a retried POST, PATCH or DELETE could repeat a change (a second draft or asset)
+case_retry() {
+  local h rc m=$1 writes; h=$(new_fixture)
+  rc=$(run_release "$h" "$m")
+  writes=$(grep -v '^GET ' "$h/state/opts" | grep -v 'retry=False$')
+  if [ -z "$writes" ] && grep -q '^GET .* retry=True$' "$h/state/opts" && ! grep -q '^GET .* retry=False$' "$h/state/opts"; then
+    ok "retry ($m, rc=$rc): every GET retried, no POST/PATCH/DELETE retried"
+  else
+    bad "retry ($m): $(echo "${writes:-a GET without --retry}" | head -n 3 | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_ok
+for m in ok upload_fail; do case_retry "$m"; done
 case_draft_request post_fail
 case_draft_request post_lost
 case_draft_request post_noid
