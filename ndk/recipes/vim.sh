@@ -35,6 +35,9 @@ build() {
   rm -rf "$OUT/data/rt/vim"
   mkdir -p "$OUT/data/rt/vim/share"
   cp -a "$d$alt/share/vim" "$OUT/data/rt/vim/share/vim"
+  # system vimrc ($VIM/vimrc): swap file fallback directory (ndk/module/vim/vimrc)
+  [ ! -e "$OUT/data/rt/vim/share/vim/vimrc" ]
+  cp "$SRCROOT/ndk/module/vim/vimrc" "$OUT/data/rt/vim/share/vim/vimrc"
   [ -z "$(find "$OUT/data/rt/vim" ! -type f ! -type d)" ]
   cp runtime/doc/uganda.txt LICENSE.uganda.txt
 }

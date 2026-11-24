@@ -1,0 +1,9 @@
+" android-linux-tools: system vimrc ($VIM/vimrc = /system/etc/android-linux-tools/share/vim/vimrc), read before the
+" user's vimrc; defaults.vim is still loaded when the user has none.
+" Swap files: vim tries the file's directory, then ~/tmp, /var/tmp and /tmp ('directory'). Android has no /tmp or
+" /var/tmp, so editing a new buffer in an unwritable directory (adb shell starts in /) gives E303 "Unable to open
+" swap file". The vim wrappers set ALT_VIM_SWAPDIR (the caller's TMPDIR, root's private tmp directory of the
+" module); it is appended as the last choice, with // for full-path swap file names.
+if !empty($ALT_VIM_SWAPDIR)
+  let &directory .= ',' . escape($ALT_VIM_SWAPDIR, '\,') . '//'
+endif

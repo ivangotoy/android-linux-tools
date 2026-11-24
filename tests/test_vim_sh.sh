@@ -1,0 +1,74 @@
+# vim on Android: 'directory' (".,~/tmp,/var/tmp,/tmp") has no writable entry when the edited file's directory is
+# not (adb shell starts in /), and the first change of a buffer then gives E303. ndk/module/vim/vimrc (the
+# module's $VIM/vimrc) appends $ALT_VIM_SWAPDIR, which the vim wrappers (stage.py EXTRA_ENV) set.
+#  1. the vimrc, with the host's vim in bwrap: read-only / and HOME, empty read-only /tmp and /var/tmp, cwd /;
+#     sourced first and followed by defaults.vim as on a device without a user vimrc
+#  2. the vim wrapper's lines under busybox ash (alpine:3.22): root gets the root-only tmp of the module (0700),
+#     never with a planted symlink; other uids get their TMPDIR, also when they inherit root's value
+. "$ALT_TESTS/lib.sh"
+command -v vim >/dev/null || { echo "tests: missing host tool vim" >&2; exit 2; }
+command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
+docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+h=$(alt_scratch)
+mkdir -p "$h/empty" "$h/out" "$h/swap"
+vimrc="$ALT_TREE/ndk/module/vim/vimrc"
+if [ ! -f "$vimrc" ]; then
+  bad "no system vimrc ndk/module/vim/vimrc"
+else
+  for c in set unset; do
+    if [ "$c" = set ]; then e=(env ALT_VIM_SWAPDIR="$h/swap"); else e=(env -u ALT_VIM_SWAPDIR); fi
+    bwrap --ro-bind / / --dev /dev --proc /proc --ro-bind "$h/empty" /tmp --ro-bind "$h/empty" /var/tmp \
+      --bind "$h/out" "$h/out" --bind "$h/swap" "$h/swap" --chdir / --setenv HOME "$h/empty" \
+      "${e[@]}" vim -u DEFAULTS -i NONE -N --not-a-term --cmd "source $vimrc" -c 'call setline(1, "x")' \
+      -c "redir! > $h/out/$c.txt | silent swapname | messages | silent echo 'dir=' . &directory | redir END" -c 'qa!' \
+      </dev/null >/dev/null 2>&1
+    case "$c:$(cat "$h/out/$c.txt" 2>/dev/null)" in
+      set:*E303*) bad "vimrc: E303 with ALT_VIM_SWAPDIR set: $(tr '\n' ' ' < "$h/out/$c.txt")" ;;
+      set:*"$h/swap/"*) ok "vimrc: swap file in ALT_VIM_SWAPDIR when the cwd, ~/tmp, /var/tmp and /tmp are not writable" ;;
+      unset:*E303*"dir=.,"*) case "$(cat "$h/out/$c.txt")" in
+                               *"dir=.,"*",$h"*|*"dir=.,"*",//"*) bad "vimrc: 'directory' changed with ALT_VIM_SWAPDIR unset" ;;
+                               *) ok "vimrc: without ALT_VIM_SWAPDIR 'directory' is vim's own (E303 as before)" ;;
+                             esac ;;
+      *) bad "vimrc ($c): $(tr '\n' ' ' < "$h/out/$c.txt" 2>/dev/null)" ;;
+    esac
+  done
+fi
+
+# the vim wrapper: stage.py's own wrapper lines in front of a stub that prints ALT_VIM_SWAPDIR
+python3 -I - "$ALT_TREE/ndk/scripts/stage.py" > "$h/vim" <<'PY' || { bad "cannot read wrapper lines from stage.py"; rm -rf "$h"; exit 1; }
+import ast, sys
+tree = ast.parse(open(sys.argv[1]).read())
+names = {'ROOTDIR', 'ROOTTMP', 'TMPDIR_GUARD', 'TMPDIR_LINES', 'EXTRA_ENV'}
+def wanted(n):
+    if isinstance(n, ast.FunctionDef):
+        return n.name == 'rootdir_ok'
+    if isinstance(n, ast.Assign):
+        t = n.targets[0]
+        return getattr(t, 'id', '') in names or (isinstance(t, ast.Subscript) and getattr(t.value, 'id', '') == 'EXTRA_ENV')
+    return False
+body = [n for n in tree.body if wanted(n)]
+ns = {'MODID': 'android-linux-tools', 'ALTDIR': '/system/etc/android-linux-tools'}
+exec(compile(ast.Module(body=body, type_ignores=[]), sys.argv[1], 'exec'), ns)
+print('\n'.join(['#!/bin/sh', 'ALTDIR=/system/etc/android-linux-tools'] + ns['TMPDIR_LINES'] + ns['EXTRA_ENV'].get('vim', []) +
+                ['echo "swapdir=${ALT_VIM_SWAPDIR-unset}"']))
+PY
+cat > "$h/run.sh" <<'SH'
+umask 000
+mkdir -p /data/local/tmp /system/bin && chmod 751 /data/local && chmod 1777 /data/local/tmp
+ln -s /bin/sh /system/bin/sh
+cp /w/vim /usr/local/bin/vim && chmod 755 /usr/local/bin/vim
+R=/data/local/android-linux-tools
+case "$1" in
+  root) env -u TMPDIR vim; echo "modes $(stat -c %a $R) $(stat -c %a $R/tmp)" ;;
+  planted) mkdir -m 700 $R && ln -s /data/local/tmp $R/tmp; env -u TMPDIR vim ;;
+  user) mkdir -m 777 /data/local/tmp/app; su -s /bin/sh nobody -c 'TMPDIR=/data/local/tmp/app vim' ;;
+  inherited) su -s /bin/sh nobody -c 'ALT_VIM_SWAPDIR=/data/local/android-linux-tools/tmp vim' ;;
+esac
+SH
+for c in "root:swapdir=/data/local/android-linux-tools/tmp
+modes 700 700" "planted:swapdir=unset" "user:swapdir=/data/local/tmp/app" "inherited:swapdir=/data/local/tmp"; do
+  out=$(timeout 120 docker run --rm --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%%:*}" 2>&1)
+  if [ "$out" = "${c#*:}" ]; then ok "vim wrapper (${c%%:*}): $(echo "$out" | head -n 1)"; else bad "vim wrapper (${c%%:*}): $(echo "$out" | tr '\n' '|')"; fi
+done
+rm -rf "$h"
+[ "$FAILS" -eq 0 ]

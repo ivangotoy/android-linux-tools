@@ -122,6 +122,20 @@ EXTRA_ENV = {
             '  fi',
             'fi'],
 }
+# vim, vimdiff, view, rvim, rview: the module's system vimrc (ndk/module/vim/vimrc) appends ALT_VIM_SWAPDIR to
+# 'directory', the last place for swap files when the edited file's directory is not writable (Android has no
+# /tmp or /var/tmp). Root: the root-only ROOTTMP (see above; if it cannot be made or fails the checks, unset: vim
+# then reports E303 as before), never /data/local/tmp; other uids: $TMPDIR. Always set here, so a value inherited
+# from another uid's session is not used.
+EXTRA_ENV['vim'] = ['if [ "$(id -u)" != 0 ]; then',
+                    '  export ALT_VIM_SWAPDIR="$TMPDIR"',
+                    'elif %s; then' % rootdir_ok(ROOTDIR, ROOTTMP),
+                    '  export ALT_VIM_SWAPDIR=%s' % ROOTTMP,
+                    'else',
+                    '  unset ALT_VIM_SWAPDIR',
+                    'fi']
+for n in ('vimdiff', 'view', 'rvim', 'rview'):
+    EXTRA_ENV[n] = EXTRA_ENV['vim']
 TERMS = ['xterm', 'xterm-256color', 'xterm-color', 'screen', 'screen-256color', 'tmux', 'tmux-256color',
          'linux', 'vt100', 'vt220', 'dumb', 'ansi', 'rxvt', 'rxvt-unicode', 'rxvt-unicode-256color']
 

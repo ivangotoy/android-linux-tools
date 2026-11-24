@@ -2414,6 +2414,14 @@ Why:
   available), no `xxd`.
 - Termux's `'directory'` patch (swap files in its prefix's tmp) was not taken: Vim's default
   `.,~/tmp,/var/tmp,/tmp` keeps swap files next to the edited file when that directory is writable.
+- System vimrc `ndk/module/vim/vimrc` (copied by the recipe to `$VIM/vimrc`): when the edited file's directory is
+  not writable (adb shell starts in `/`), none of `~/tmp`, `/var/tmp`, `/tmp` exists on Android and the first
+  change of a buffer gives E303 (`src/memline.c` `ml_open_file()`, called from `src/change.c` `changed()`).
+  The vimrc appends `$ALT_VIM_SWAPDIR//` to `'directory'`; the vim wrappers set it to the caller's `TMPDIR`, and
+  for root to the root-only `/data/local/android-linux-tools/tmp` (never `/data/local/tmp`; unset if that
+  directory fails the checks). A system vimrc does not stop `defaults.vim` from loading (`src/main.c`: it is
+  sourced when no user vimrc is found). viminfo needs nothing: with no `~/.viminfo` and no way to create one,
+  `write_viminfo()` gives up without a message (`src/viminfo.c`).
 
 ### zsh 5.9.2 (static)
 | Source | Observed |
