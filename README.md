@@ -673,6 +673,9 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 - v2.7-r2: same programs as v2.7-r1; module.prop carries `updateJson`, so the root manager app offers
   module updates from the Forgejo releases.
 - v2.7-r3: same programs as v2.7-r2; built and released by the Forgejo pipeline.
+- v2.7-r4: same programs as v2.7-r3; the module's system vimrc gives Vim a writable last place for swap files (the
+  caller's `TMPDIR`, for root the root-only `/data/local/android-linux-tools/tmp`), and the self-check has version
+  checks for the commands added since v2.4.
 
 ## Licences
 
