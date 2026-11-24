@@ -52,6 +52,7 @@ while [ "$i" -lt "${#a[@]}" ]; do
     *) sub=${a[$i]}; break ;;
   esac
 done
+printf '%s lowspeed=%s/%s\n' "$sub" "${GIT_HTTP_LOW_SPEED_LIMIT:-}" "${GIT_HTTP_LOW_SPEED_TIME:-}" >> "$STATE/gitenv"
 [ "${GIT_CONFIG_COUNT:-}" = 1 ] && [ "${GIT_CONFIG_KEY_0:-}" = http.extraHeader ] &&
   [ "${GIT_CONFIG_VALUE_0:-}" = "Authorization: token $RELEASE_TOKEN" ] && auth=env
 case "$sub:${WF:-}" in
@@ -82,7 +83,7 @@ args, meth, out, wfmt, form, url, auth, fm, dm = sys.argv[1:], "GET", None, None
 i = 0
 while i < len(args):
     a = args[i]
-    if a in ("-X", "-H", "-o", "-w", "-d", "-F", "--retry"):
+    if a in ("-X", "-H", "-o", "-w", "-d", "-F", "--retry", "--connect-timeout", "--speed-limit", "--speed-time"):
         v = args[i + 1]
         i += 2
         if a == "-X": meth = v
@@ -105,7 +106,7 @@ path = url[len(api):] if url.startswith(api) else url
 with open(st + "/calls", "a") as f:
     f.write(f"{meth} {path} auth={auth} fmode={fm} dmode={dm}\n")
 with open(st + "/opts", "a") as f:
-    f.write(f"{meth} {path} retry={'--retry' in args}\n")
+    f.write(f"{meth} {path} retry={'--retry' in args} bounded={'--connect-timeout' in args and '--speed-time' in args}\n")
 def save(): json.dump(s, open(sp, "w"))
 def reply(obj): print(json.dumps(obj)); save(); sys.exit(0)
 def fail(rc, body=""): save(); body and print(body); sys.exit(rc)
@@ -239,6 +240,12 @@ for l in lines[i + 1:]:
     if l.strip() and len(l) - len(l.lstrip()) <= ind:
         break
     body.append(l)
+# literal env values of the step (the ${{ }} ones are set by the harness below), exported before the run block
+env = [l.strip() for l in lines[:i] if ":" in l and not l.strip().startswith("#")]
+for l in env[env.index("env:") + 1:] if "env:" in env else []:
+    k, v = (x.strip() for x in l.split(":", 1))
+    if k.isidentifier() and v and "${{" not in v:
+        print("export %s=%s" % (k, v))
 print(textwrap.dedent("\n".join(body)))
 PY2
   (cd "$h/wf" && printf -v RELEASE_TOKEN %s "$tok" && export RELEASE_TOKEN &&
@@ -246,6 +253,8 @@ PY2
     SERVER_URL=https://forge.example.invalid REPOSITORY=o/r BASE_SHA=0123abcd bash "$h/run.sh") > "$h/out.txt" 2>&1
   if grep -qF "$tok" "$h/state/argv" "$h/out.txt"; then
     bad "workflow: token in a command line: $(grep -hF "$tok" "$h/state/argv" | cut -c1-60 | head -2)"
+  elif ! grep -qx 'clone lowspeed=1/120' "$h/state/gitenv"; then
+    bad "workflow: the clone has no stall limit: $(grep '^clone' "$h/state/gitenv")"
   elif grep -qx "script ran token=set cache=$h/home/.cache/android-linux-tools" "$h/state/calls" && grep -q '^clone ' "$h/state/calls"; then
     ok "workflow: clone and checkout without the token, release script gets it in its environment"
   else
@@ -271,8 +280,8 @@ case_corrupt() {
 case_retry() {
   local h rc m=$1 writes; h=$(new_fixture)
   rc=$(run_release "$h" "$m")
-  writes=$(grep -v '^GET ' "$h/state/opts" | grep -v 'retry=False$')
-  if [ -z "$writes" ] && grep -q '^GET .* retry=True$' "$h/state/opts" && ! grep -q '^GET .* retry=False$' "$h/state/opts"; then
+  writes=$(grep -v '^GET ' "$h/state/opts" | grep -v 'retry=False ')
+  if [ -z "$writes" ] && grep -q '^GET .* retry=True ' "$h/state/opts" && ! grep -q '^GET .* retry=False ' "$h/state/opts"; then
     ok "retry ($m, rc=$rc): every GET retried, no POST/PATCH/DELETE retried"
   else
     bad "retry ($m): $(echo "${writes:-a GET without --retry}" | head -n 3 | tr '\n' ' ')"
@@ -280,8 +289,22 @@ case_retry() {
   rm -rf "$h"
 }
 
+# every forge call is bounded: connect timeout and a stall limit (no call may hang the job)
+case_bounded() {
+  local h rc m=$1 unb; h=$(new_fixture)
+  rc=$(run_release "$h" "$m")
+  unb=$(grep -v 'bounded=True$' "$h/state/opts"; grep -E '^(ls-remote|push) ' "$h/state/gitenv" | grep -v 'lowspeed=1/120$')
+  if [ -z "$unb" ] && [ -s "$h/state/opts" ] && grep -q '^push ' "$h/state/gitenv"; then
+    ok "bounded ($m, rc=$rc): $(grep -c . "$h/state/opts") forge calls with a connect timeout and a stall limit, git ls-remote/push with a stall limit"
+  else
+    bad "bounded ($m): calls without --connect-timeout/--speed-time: $(echo "$unb" | head -n 3 | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_ok
 for m in ok upload_fail; do case_retry "$m"; done
+for m in ok corrupt; do case_bounded "$m"; done
 case_draft_request post_fail
 case_draft_request post_lost
 case_draft_request post_noid

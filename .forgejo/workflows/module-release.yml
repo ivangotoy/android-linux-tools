@@ -17,6 +17,9 @@ jobs:
           SERVER_URL: ${{ forgejo.server_url }}
           REPOSITORY: ${{ forgejo.repository }}
           BASE_SHA: ${{ forgejo.sha }}
+          # the clone runs before ci/module-release.sh sets its limits: a stalled transfer fails instead of hanging
+          GIT_HTTP_LOW_SPEED_LIMIT: 1
+          GIT_HTTP_LOW_SPEED_TIME: 120
         run: |
           set -eu
           rm -rf src
