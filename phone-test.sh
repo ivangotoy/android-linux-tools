@@ -257,6 +257,8 @@ nonroot_checks() {
   chk "$NRP:less-version" 'less [0-9]' less --version
   chk "$NRP:awg-version" 'amneziawg-tools v[0-9]' awg --version
   chk "$NRP:bpftool-version" 'bpftool v[0-9]' bpftool version
+  # tldr here only: as root with an unwritable HOME its wrapper makes the module's cache directory
+  chk "$NRP:tldr-help" 'A fast TLDR client' tldr --help
   NS=""
   [ -f "$ALTSHARE/dns-servers" ] && NS=$(/system/bin/sh "$ALTSHARE/dns-servers" 2>/dev/null | tr '\n' ' ')
   echo "active network DNS servers (uid $(id -u)): ${NS:-none found}"
@@ -481,6 +483,59 @@ vchk ncat 'Version [0-9.]+ \(' --version
 vchk iftop 'Synopsis: iftop|iftop, version' -h
 vchk tree 'tree v[0-9]' --version
 vchk pv 'pv [0-9]' --version
+# v2.4-v2.7 commands: version or usage banner only, nothing on the device changes. dropbear: -r keeps its wrapper
+# from making the host key directory, and -V exits while the options are parsed, before any key is read.
+# A banner made from argv[0] carries the full libexec path (.*name).
+vchk nmap 'Nmap version [0-9]' --version
+vchk nping 'Nping version [0-9]' --version
+vchk openssl '^OpenSSL [0-9]' version
+vchk dropbear 'Dropbear v[0-9]' -r /dev/null -V
+vchk dbclient 'Dropbear v[0-9]' -V
+vchk ssh 'Dropbear v[0-9]' -V
+vchk dropbearkey 'Usage: .*dropbearkey -t'
+vchk dropbearconvert 'Usage: .*dropbearconvert <inputtype>'
+vchk iw 'iw version [0-9]' --version
+vchk gdbserver '^GNU gdbserver ' --version
+vchk ltrace '^ltrace [0-9]' -V
+vchk fio '^fio-[0-9]' --version
+vchk eu-stack '^eu-stack \(elfutils\) [0-9]' --version
+vchk eu-readelf '^eu-readelf \(elfutils\) [0-9]' --version
+vchk eu-nm '^eu-nm \(elfutils\) [0-9]' --version
+vchk eu-unstrip '^eu-unstrip \(elfutils\) [0-9]' --version
+vchk eu-addr2line '^eu-addr2line \(elfutils\) [0-9]' --version
+vchk objdump '\(GNU Binutils\) [0-9]' --version
+vchk nm '\(GNU Binutils\) [0-9]' --version
+vchk addr2line '\(GNU Binutils\) [0-9]' --version
+vchk readelf '\(GNU Binutils\) [0-9]' --version
+vchk strings '\(GNU Binutils\) [0-9]' --version
+vchk patchelf '^patchelf [0-9]' --version
+vchk dtc '^Version: DTC [0-9]' -v
+vchk fdtdump '^Version: DTC [0-9]' -V
+vchk fdtget '^Version: DTC [0-9]' -V
+vchk fdtput '^Version: DTC [0-9]' -V
+vchk fdtoverlay '^Version: DTC [0-9]' -V
+vchk mkfs.erofs '^mkfs\.erofs \(erofs-utils\) [0-9]' -V
+vchk fsck.erofs '^fsck\.erofs \(erofs-utils\) [0-9]' -V
+vchk dump.erofs '^dump\.erofs \(erofs-utils\) [0-9]' -V
+vchk mksquashfs '^mksquashfs version 4\.[0-9]' -version
+vchk unsquashfs '^unsquashfs version 4\.[0-9]' -version
+vchk fatrace '^Usage: fatrace ' -h
+vchk ecapture 'ecap_android_arm64:v[0-9]' --version
+vchk zip 'Copyright \(c\) 1990-2008 Info-ZIP' -h
+vchk unzip '^UnZip .* by Info-ZIP'
+vchk 7zz '^7-Zip \(z\) [0-9]'
+vchk vim '^VIM - Vi IMproved [0-9]' --version
+vchk zsh '^zsh [0-9]+\.[0-9]+' --version
+vchk mosh-server '^mosh-server \(mosh [0-9]' --version
+vchk mosh-client '^mosh-client \(mosh [0-9]' --version
+vchk mkfs.exfat 'exfatprogs version' -V
+vchk fsck.exfat 'exfatprogs version' -V
+vchk tune.exfat 'exfatprogs version' -V
+vchk exfatlabel 'exfatprogs version' -V
+vchk dump.exfat 'exfatprogs version' -V
+vchk mkfs.fat '^mkfs\.fat [0-9]' --help
+vchk fsck.fat 'Usage: .*fsck\.fat \[OPTIONS\]' --help
+vchk fatlabel '^fatlabel [0-9]' -V
 
 echo "== functional"
 TMUXDIR_EXISTED=0

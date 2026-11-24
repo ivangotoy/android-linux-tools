@@ -225,5 +225,86 @@ case "$out" in
   "NONROOT ") ok "phone-test --nonroot with an inherited root-only TMPDIR works in /data/local/tmp" ;;
   *) bad "phone-test --nonroot inherited TMPDIR: $(echo "$out" | tr '\n' '|')" ;;
 esac
+
+# version/usage checks of the v2.4-v2.7 commands: each command is a stub that accepts only the arguments the check
+# must pass and prints the banner the program prints there (made from each print site of the pinned sources; a
+# banner built from argv[0] carries the wrapper's libexec path). Every check must PASS. tldr: in the non-root part.
+L=/system/etc/android-linux-tools/libexec
+mkdir -p "$h/ver/bin"
+python3 -I - "$h/ver/bin" "$L" <<'PY' || { bad "cannot write the banner stubs"; exit 1; }
+import os, sys
+d, L = sys.argv[1:]
+table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | exit code
+    ('nmap', '--version', 'Nmap version 7.993 ( https://nmap.org )', 0),
+    ('nping', '--version', '\nNping version 0.7.993 ( https://nmap.org/nping )', 0),
+    ('openssl', 'version', 'OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)', 0),
+    ('dropbear', '-r /dev/null -V', '>Dropbear v2026.94', 0),
+    ('dbclient', '-V', '>Dropbear v2026.94', 0),
+    ('ssh', '-V', '>Dropbear v2026.94', 0),
+    ('dropbearkey', '', '>Usage: %s/dropbearkey -t <type> -f <filename> [-s bits]' % L, 1),
+    ('dropbearconvert', '', '>All arguments must be specified\n>Usage: %s/dropbearconvert <inputtype> <outputtype> <inputfile> <outputfile>' % L, 1),
+    ('iw', '--version', 'iw version 6.17', 0),
+    ('gdbserver', '--version', 'GNU gdbserver (GDB) 18.1\nCopyright (C) 2026 Free Software Foundation, Inc.', 0),
+    ('ltrace', '-V', 'ltrace 0.8.1', 0),
+    ('fio', '--version', 'fio-3.43', 0),
+] + [(t, '--version', '%s (elfutils) 0.197' % t, 0) for t in ('eu-stack', 'eu-readelf', 'eu-nm', 'eu-unstrip', 'eu-addr2line')] \
+  + [(t, '--version', 'GNU %s (GNU Binutils) 2.47' % t, 0) for t in ('objdump', 'nm', 'addr2line', 'readelf', 'strings')] + [
+    ('patchelf', '--version', 'patchelf 0.19.3', 0),
+    ('dtc', '-v', 'Version: DTC 1.8.1', 0),
+] + [(t, '-V', 'Version: DTC 1.8.1', 0) for t in ('fdtdump', 'fdtget', 'fdtput', 'fdtoverlay')] \
+  + [(t, '-V', '%s (erofs-utils) 1.9.4' % t, 0) for t in ('mkfs.erofs', 'fsck.erofs', 'dump.erofs')] + [
+    ('mksquashfs', '-version', 'mksquashfs version 4.7.5 (2026/03/01)', 0),
+    ('unsquashfs', '-version', 'unsquashfs version 4.7.5 (2026/03/01)', 0),
+    ('fatrace', '-h', 'Usage: fatrace [options...] ', 0),
+    ('ecapture', '--version', 'ecapture version:\tecap_android_arm64:v2.10.0:6.18.62', 0),
+    ('zip', '-h', 'Copyright (c) 1990-2008 Info-ZIP - Type \'zip "-L"\' for software license.\nZip 3.0 (July 5th 2008). Usage:', 0),
+    ('unzip', '', 'UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by C. Spieler.  Send', 0),
+    ('7zz', '', '\n7-Zip (z) 26.06 (arm64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06', 0),
+    ('vim', '--version', 'VIM - Vi IMproved 9.2 (2026 Feb 14)', 0),
+    ('zsh', '--version', 'zsh 5.9.2 (aarch64-unknown-linux-android)', 0),
+    ('mosh-server', '--version', 'mosh-server (mosh 1.4.0) [build mosh 1.4.0]', 0),
+    ('mosh-client', '--version', 'mosh-client (mosh 1.4.0) [build mosh 1.4.0]', 0),
+] + [(t, '-V', '>exfatprogs version : 1.4.4 (2026-01-01)', 1 if t == 'mkfs.exfat' else 0)
+     for t in ('mkfs.exfat', 'fsck.exfat', 'tune.exfat', 'exfatlabel', 'dump.exfat')] + [
+    ('mkfs.fat', '--help', 'mkfs.fat 4.2 (2021-01-31)\n>Usage: mkfs.fat [OPTIONS] TARGET [BLOCKS]', 1),
+    ('fsck.fat', '--help', '>Usage: %s/fsck.fat [OPTIONS] DEVICE' % L, 0),
+    ('fatlabel', '-V', 'fatlabel 4.2 (2021-01-31)', 0),
+    ('tldr', '--help', 'tealdeer 1.9.1: A fast TLDR client', 0),
+]
+with open(os.path.join(d, 'alt-list'), 'w') as f:
+    f.write('#!/bin/sh\n[ "$1" = -m ] || exit 0\n' + ''.join('echo "%s %s -"\n' % (t, t) for t, _, _, _ in table))
+with open(os.path.join(d, 'labels'), 'w') as f:
+    f.write(''.join(t + '\n' for t, _, _, _ in table))
+for t, args, banner, rc in table:
+    out = []
+    for l in banner.split('\n'):
+        q = "'" + l.lstrip('>').replace("'", "'\\''") + "'"
+        out.append('printf "%%s\\n" %s%s' % (q, ' >&2' if l.startswith('>') else ''))
+    with open(os.path.join(d, t), 'w') as f:
+        f.write('#!/bin/sh\n[ "$*" = %s ] || { echo "unexpected arguments: $*"; exit 1; }\n%s\nexit %d\n'
+                % ("'" + args + "'", '\n'.join(out), rc))
+PY
+cat > "$h/ver/run.sh" <<'SH'
+s=/system/etc/android-linux-tools/share/android-linux-tools
+mkdir -p /data/adb/modules/android-linux-tools /data/local/tmp /system/bin "$s"
+echo version=v0.0-r1 > /data/adb/modules/android-linux-tools/module.prop
+printf '{\n "version": "v0.0-r1"\n}\n' > "$s/MANIFEST.json"
+ln -s /bin/sh /system/bin/sh
+for f in /w/ver/bin/*; do cp "$f" /usr/local/bin/; done
+chmod 755 /usr/local/bin/*
+sh /w/phone-test.sh > /root.out 2>&1
+sh /w/phone-test.sh --nonroot > /nr.out 2>&1
+while read -r t; do
+  if [ "$t" = tldr ]; then grep -q '^PASS uid0:tldr-help$' /nr.out && echo "pass $t" || echo "miss $t: $(grep 'tldr' /nr.out | head -n 1)"
+  else grep -qx "PASS $t" /root.out && echo "pass $t" || echo "miss $t: $(grep -E "^(FAIL|SKIP) $t( |$)" /root.out | head -n 1)"; fi
+done < /w/ver/bin/labels
+SH
+out=$(drun ver --network none -v "$h:/w:ro" alpine:3.22 sh /w/ver/run.sh 2>&1)
+n=$(echo "$out" | grep -c '^pass ')
+if [ "$n" -gt 0 ] && ! echo "$out" | grep -qv '^pass '; then
+  ok "phone-test: $n version/usage checks of the v2.4-v2.7 commands pass on their banners"
+else
+  bad "phone-test version checks: $(echo "$out" | grep -v '^pass ' | head -n 8 | tr '\n' '|')"
+fi
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]
