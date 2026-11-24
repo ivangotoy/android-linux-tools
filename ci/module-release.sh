@@ -129,7 +129,6 @@ import json, re, sys
 path, man, tag, zipn = sys.argv[1:]
 m = json.load(open(man))
 s = open(path).read()
-n = 0
 for pat, rep in ((r"^## Contents \(v[0-9.]+-r[0-9]+\)$", f"## Contents ({tag})"),
                  (r"`dist/MANIFEST-v2\.json` of the v[0-9.]+-r[0-9]+ build\.", f"`dist/MANIFEST-v2.json` of the {tag} build."),
                  (r"^\| `android-linux-tools-v[0-9.]+-r[0-9]+\.zip` \| [0-9]+ \| [0-9.]+ MB \|$",
@@ -137,7 +136,6 @@ for pat, rep in ((r"^## Contents \(v[0-9.]+-r[0-9]+\)$", f"## Contents ({tag})")
     s, k = re.subn(pat, rep, s, count=1, flags=re.M)
     if k != 1:
         sys.exit(f"README: no line matching {pat}")
-    n += k
 open(path, "w").write(s)
 PY
 cp dist/update.json update.json
