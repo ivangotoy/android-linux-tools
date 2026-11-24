@@ -43,7 +43,9 @@ EOF
   chmod +x "$h/repo/build-ndk.sh"
   cat > "$h/bin/git" <<'EOF'
 #!/usr/bin/env bash
-# records argv; ls-remote: no such tag; push: recorded, not sent; workflow mode (WF=1): clone/checkout faked
+# records argv; the forge's refs are files in $STATE (remote-main: sha of main, remote-tags: "tag sha" lines):
+# ls-remote answers from them, push updates them (FORGE_MODE main_moved: main is another commit, push_main_fail:
+# the push of main is rejected); workflow mode (WF=1): clone/checkout faked
 printf 'git %s\n' "$*" >> "$STATE/argv"
 a=("$@"); sub=; auth=none; i=0
 while [ "$i" -lt "${#a[@]}" ]; do
@@ -56,9 +58,26 @@ done
 printf '%s lowspeed=%s/%s\n' "$sub" "${GIT_HTTP_LOW_SPEED_LIMIT:-}" "${GIT_HTTP_LOW_SPEED_TIME:-}" >> "$STATE/gitenv"
 [ "${GIT_CONFIG_COUNT:-}" = 1 ] && [ "${GIT_CONFIG_KEY_0:-}" = http.extraHeader ] &&
   [ "${GIT_CONFIG_VALUE_0:-}" = "Authorization: token $ALT_TEST_TOKEN" ] && auth=env
+last=${a[-1]}
 case "$sub:${WF:-}" in
-  ls-remote:*) exit 2 ;;
-  push:*) echo "push auth=$auth" >> "$STATE/calls"; exit 0 ;;
+  ls-remote:*)
+    case "$last" in
+      refs/heads/main) if [ "${FORGE_MODE:-}" = main_moved ]; then m=1111111111111111111111111111111111111111; else m=$(cat "$STATE/remote-main"); fi
+                       printf '%s\trefs/heads/main\n' "$m"; exit 0 ;;
+      refs/tags/*) t=$(awk -v t="${last#refs/tags/}" '$1 == t {print $2}' "$STATE/remote-tags" 2>/dev/null)
+                   [ -n "$t" ] || exit 2; printf '%s\t%s\n' "$t" "$last"; exit 0 ;;
+    esac
+    exit 2 ;;
+  push:*)
+    echo "push $last auth=$auth" >> "$STATE/calls"
+    case "$last" in
+      HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
+                            "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
+      refs/tags/*) echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last^{commit}")" >> "$STATE/remote-tags" ;;
+      :refs/tags/*) awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/remote-tags" > "$STATE/remote-tags.new"
+                    mv "$STATE/remote-tags.new" "$STATE/remote-tags" ;;
+    esac
+    exit 0 ;;
   clone:1)
     echo "clone auth=$auth" >> "$STATE/calls"
     mkdir -p "${a[-1]}/ci"
@@ -72,7 +91,7 @@ EOF
   cat > "$h/bin/curl" <<'EOF'
 #!/usr/bin/env python3
 # the forge: state in $STATE/forge.json; one line per call in $STATE/calls (method, path, how the token came)
-import json, os, shutil, stat, subprocess, sys
+import json, os, shutil, stat, sys
 st = os.environ["STATE"]
 mode = os.environ.get("FORGE_MODE", "ok")
 want = "Authorization: token " + os.environ["ALT_TEST_TOKEN"]
@@ -112,8 +131,10 @@ def save(): json.dump(s, open(sp, "w"))
 def reply(obj): print(json.dumps(obj)); save(); sys.exit(0)
 def fail(rc, body=""): save(); body and print(body); sys.exit(rc)
 tag = "v9.9-r1"
+tags = dict(l.split() for l in open(st + "/remote-tags")) if os.path.exists(st + "/remote-tags") else {}
 if wfmt:
-    if path in (f"/tags/{tag}", f"/releases/tags/{tag}"): print("404", end=""); sys.exit(0)
+    if path == f"/tags/{tag}": print("200" if tag in tags else "404", end=""); sys.exit(0)
+    if path == f"/releases/tags/{tag}": print("200" if s["draft"] is False else "404", end=""); sys.exit(0)
 elif meth == "POST" and path == "/releases":
     if mode == "post_fail": fail(22, '{"message":"rejected"}')
     s["draft"] = True
@@ -145,15 +166,16 @@ elif meth == "DELETE" and path == "/releases/7":
     s["draft"] = "deleted"
     fail(0)
 elif meth == "GET" and path == f"/tags/{tag}":
-    sha = subprocess.run([os.environ["REAL_GIT"], "rev-parse", tag + "^{commit}"], capture_output=True, text=True).stdout.strip()
-    reply({"commit": {"sha": sha}})
+    if tag not in tags: fail(22, '{"message":"not found"}')
+    reply({"commit": {"sha": tags[tag]}})
 print(f"stub curl: unknown request {meth} {url}", file=sys.stderr)
 sys.exit(99)
 EOF
   chmod +x "$h/bin/git" "$h/bin/curl"
   (cd "$h/repo" && "$REAL_GIT" init -q -b main && "$REAL_GIT" add -A &&
     "$REAL_GIT" -c user.name=t -c user.email=t@example.invalid commit -qm fixture &&
-    "$REAL_GIT" remote add origin https://forge.example.invalid/o/r.git) || { echo "tests: fixture repo failed" >&2; exit 2; }
+    "$REAL_GIT" remote add origin https://forge.example.invalid/o/r.git &&
+    "$REAL_GIT" rev-parse HEAD > "$h/state/remote-main") || { echo "tests: fixture repo failed" >&2; exit 2; }
   echo "$h"
 }
 # run_release H MODE: run the script in H/repo against the stub forge in MODE; prints its exit code
@@ -215,7 +237,7 @@ case_token() {
   local h rc m calls bad_calls; m=$1; h=$(new_fixture)
   rc=$(run_release "$h" "$m")
   calls=$(grep -c . "$h/state/calls")
-  bad_calls=$(grep -v -e '^[A-Z]* .* auth=file fmode=600 dmode=700$' -e '^push auth=env$' "$h/state/calls")
+  bad_calls=$(grep -v -e '^[A-Z]* .* auth=file fmode=600 dmode=700$' -e '^push [^ ]* auth=env$' "$h/state/calls")
   if grep -qF "$tok" "$h/state/argv" "$h/out.txt"; then
     bad "token ($m): in a command line or the output: $(grep -hF "$tok" "$h/state/argv" "$h/out.txt" | cut -c1-60 | head -3)"
   elif [ -n "$bad_calls" ]; then
@@ -318,7 +340,75 @@ case_bounded() {
   rm -rf "$h"
 }
 
+# order (after the early check that the tag is new): tag pushed first, then draft, uploads, the forge's tag checked, publish, and main pushed last
+case_order() {
+  local h rc seq; h=$(new_fixture)
+  rc=$(run_release "$h" ok)
+  seq=$(sed -n -e 's|^\(push [^ ]*\) .*|\1|p' -e 's|^\(POST /releases\) .*|\1|p' -e 's|^\(POST /releases/7/assets\)?.*|\1|p' \
+        -e 's|^\(GET /tags/[^ ]*\) .*|\1|p' -e 's|^\(PATCH /releases/7\) .*|\1|p' "$h/state/calls" | uniq | tr '\n' ',')
+  if [ "$rc" = 0 ] && [ "$seq" = "GET /tags/$TAG,push refs/tags/$TAG,POST /releases,POST /releases/7/assets,GET /tags/$TAG,PATCH /releases/7,push HEAD:refs/heads/main," ] &&
+    [ "$(cat "$h/state/remote-main")" = "$(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG^{commit}")" ]; then
+    ok "order: tag, draft, uploads, tag check, publish, then main (update.json) last"
+  else
+    bad "order: rc=$rc sequence $seq"
+  fi
+  rm -rf "$h"
+}
+
+# a failure before publish never moves main; the pushed tag is deleted when no release can be on it (no draft
+# request sent, or the draft deleted), else kept and named to check by hand
+case_no_main() {
+  local h rc m=$1 tag_want=$2 base tags; h=$(new_fixture)
+  base=$(cat "$h/state/remote-main")
+  rc=$(run_release "$h" "$m")
+  tags=$(awk '{print $1}' "$h/state/remote-tags" 2>/dev/null)
+  if [ "$rc" = 0 ] || grep -q '^push HEAD:refs/heads/main' "$h/state/calls" || [ "$(cat "$h/state/remote-main")" != "$base" ]; then
+    bad "no main ($m): rc=$rc, main pushed or moved: $(grep '^push' "$h/state/calls" | tr '\n' ' ')"
+  elif [ "$tag_want" = deleted ] && [ -z "$tags" ] && grep -q "deleted tag $TAG on the forge; main was not moved" "$h/out.txt"; then
+    ok "no main ($m): rc=$rc, main not pushed, tag deleted"
+  elif [ "$tag_want" = kept ] && [ "$tags" = "$TAG" ] && grep -q "tag $TAG kept on the forge: a release may be on it" "$h/out.txt"; then
+    ok "no main ($m): rc=$rc, main not pushed, tag kept and named to check by hand"
+  else
+    bad "no main ($m): tag on the forge '${tags:-none}' (want $tag_want): $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
+# after a failure before publish the same version runs again from a fresh clone (nothing on the forge blocks it)
+case_rerun() {
+  local h rc1 rc2 first; h=$(new_fixture)
+  first=$(cat "$h/state/remote-main")
+  rc1=$(run_release "$h" upload_fail)
+  (cd "$h/repo" && "$REAL_GIT" tag -d "$TAG" >/dev/null 2>&1; "$REAL_GIT" reset -q --hard "$first" && rm -rf dist)
+  rc2=$(run_release "$h" ok)
+  if [ "$rc1" = 1 ] && [ "$rc2" = 0 ] && [ "$(draft "$h")" = False ]; then
+    ok "rerun after a failed upload: the same version publishes"
+  else
+    bad "rerun: first rc=$rc1, second rc=$rc2, release $(draft "$h"): $(tail -n 1 "$h/out.txt")"
+  fi
+  rm -rf "$h"
+}
+
+# published, but the push of main is rejected: the release stays, the error says main still names the old version
+case_push_main_fail() {
+  local h rc; h=$(new_fixture)
+  rc=$(run_release "$h" push_main_fail)
+  if [ "$rc" = 1 ] && [ "$(draft "$h")" = False ] && ! grep -q '^DELETE' "$h/state/calls" &&
+    grep -q "release $TAG is published, but the push of main failed" "$h/out.txt"; then
+    ok "main push rejected after publish: rc=1, release kept, error names the hand step"
+  else
+    bad "main push rejected: rc=$rc, release $(draft "$h"): $(tail -n 1 "$h/out.txt")"
+  fi
+  rm -rf "$h"
+}
+
 case_ok
+case_order
+for m in upload_fail:deleted corrupt:deleted foreign_url:deleted main_moved:deleted post_fail:kept post_lost:kept post_noid:kept patch_lost:kept get_fail:kept; do
+  case_no_main "${m%:*}" "${m#*:}"
+done
+case_rerun
+case_push_main_fail
 for m in ok upload_fail; do case_retry "$m"; done
 for m in ok corrupt; do case_bounded "$m"; done
 case_draft_request post_fail

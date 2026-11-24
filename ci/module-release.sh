@@ -6,9 +6,12 @@
 # changelog bullet "- vX.Y-rN: ..." under "## History" in README.md.
 #
 # build (./build-ndk.sh, cache in ALT_BUILD_CACHE) -> check the ZIP -> release commit
-# (README Contents/size lines, root update.json = dist/update.json) -> annotated tag ->
-# push main, then the tag -> draft release on the tag -> upload ZIP + .sha256 ->
-# download back and compare -> publish.
+# (README Contents/size lines, root update.json = dist/update.json) and annotated tag, both
+# local -> push the tag -> draft release on the tag -> upload ZIP + .sha256 -> download back
+# and compare -> check the forge's tag and that main has not moved -> publish -> push main
+# (fast-forward) last, so update.json on main names the new version only once its release is
+# published. A failure before publish deletes the draft (once the forge confirms it is one) and
+# then the pushed tag, and leaves main as it was: the same version can be run again.
 set -euo pipefail
 
 : "${RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
@@ -46,25 +49,39 @@ jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d[int(k)] if k.isdigit() else d[k]
 print(d)' "$1"; }
 conf() { sed -n "s/^$1=//p" ndk/build.conf; }
-# on exit: on failure delete the release only if the forge says it is still a draft (a publish whose reply
-# was lost leaves a published release), remove the private dir and the downloaded-back assets; keeps the
-# exit code
+# on exit, after a failure before publish: delete the release only if the forge says it is still a draft (a
+# publish whose reply was lost leaves a published release); then delete the pushed tag, but only when no release
+# can be on it (no draft request was sent, or the draft is deleted). Always: remove the private dir and the
+# downloaded-back assets; keeps the exit code
 cleanup() {
-    local rc=$?
+    local rc=$? gone=1
     set +e
-    if [ "${PUBLISHED:-0}" != 1 ] && [[ "${RELEASE_ID:-}" =~ ^[0-9]+$ ]]; then
-        if [ "$(api GET "/releases/$RELEASE_ID" 2>/dev/null | jget draft 2>/dev/null)" != True ]; then
-            log "release $RELEASE_ID ($TAG) not deleted: the forge did not confirm it is a draft, check $URL/releases by hand"
-        elif api DELETE "/releases/$RELEASE_ID" >/dev/null; then
-            log "deleted draft release $RELEASE_ID ($TAG)"
-        else
-            log "deleting draft release $RELEASE_ID ($TAG) failed, check $URL/releases by hand"
+    if [ "$PUBLISHED" != 1 ]; then
+        [ "$DRAFT_SENT" = 1 ] && gone=0
+        if [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]; then
+            if [ "$(api GET "/releases/$RELEASE_ID" 2>/dev/null | jget draft 2>/dev/null)" != True ]; then
+                log "release $RELEASE_ID ($TAG) not deleted: the forge did not confirm it is a draft, check $URL/releases by hand"
+            elif api DELETE "/releases/$RELEASE_ID" >/dev/null; then
+                log "deleted draft release $RELEASE_ID ($TAG)"
+                gone=1
+            else
+                log "deleting draft release $RELEASE_ID ($TAG) failed, check $URL/releases by hand"
+            fi
+        fi
+        if [ "$TAG_PUSHED" = 1 ]; then
+            if [ "$gone" != 1 ]; then
+                log "tag $TAG kept on the forge: a release may be on it, check $URL/releases by hand"
+            elif gitauth push -q origin ":refs/tags/$TAG"; then
+                log "deleted tag $TAG on the forge; main was not moved"
+            else
+                log "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
+            fi
         fi
     fi
     rm -rf "$PRIV" "$ROOT"/.work/back-*
     exit "$rc"
 }
-RELEASE_ID= PUBLISHED=0
+RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_PUSHED=0
 PRIV=$(mktemp -d)
 trap cleanup EXIT
 (umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth")
@@ -128,13 +145,10 @@ git add README.md update.json
 git commit -q -m "Release $TAG"
 git tag -a "$TAG" -m "$TAG"
 REL_SHA=$(git rev-parse HEAD)
-log "release commit $REL_SHA, tag $TAG"
+BASE_MAIN=$(git rev-parse HEAD^)
+log "release commit $REL_SHA, tag $TAG (local)"
 
-# push main (fast-forward only), then the tag
-gitauth push -q origin "HEAD:refs/heads/main" || die "push of main failed (main moved?)"
-gitauth push -q origin "refs/tags/$TAG" || die "push of tag $TAG failed"
-
-# draft release on the tag, upload, download back, publish
+# release text and request, before anything is pushed
 BODY=$(python3 -I - README.md "$TAG" "$ZIP" dist/MANIFEST-v2.json <<'PY'
 import json, re, sys
 path, tag, zipn, man = sys.argv[1:]
@@ -152,8 +166,15 @@ print(f"Android Linux tools {tag}: one module ZIP with {cmds} Linux command-line
 PY
 )
 REQ=$(python3 -I -c 'import json,sys;print(json.dumps({"tag_name":sys.argv[1],"name":sys.argv[1],"body":sys.argv[2],"draft":True}))' "$TAG" "$BODY")
+
+# push the tag (and its commit); main stays where it is until the release is published
+gitauth push -q origin "refs/tags/$TAG" || die "push of tag $TAG failed"
+TAG_PUSHED=1
+
+# draft release on the tag, upload, download back
 # a rejected request, or one the forge applied but whose reply was lost, may leave a draft on the forge
 nodraft="creating the draft release failed: the forge may hold a draft release for tag $TAG, check $URL/releases by hand"
+DRAFT_SENT=1
 RELEASE_ID=$(api POST /releases -H 'Content-Type: application/json' -d "$REQ" | jget id) || die "$nodraft"
 [[ "$RELEASE_ID" =~ ^[0-9]+$ ]] || die "$nodraft (reply id '$RELEASE_ID')"
 log "draft release $RELEASE_ID"
@@ -167,9 +188,18 @@ for f in "$ZIP" "$ZIP.sha256"; do
     rm -f ".work/back-$f"
     log "uploaded and compared $f"
 done
+
+# before publishing: the forge's tag is the release commit, and main is still the commit the release commit was
+# made on (so the push of main below is a fast-forward)
+[ "$(api GET "/tags/$TAG" | jget commit.sha)" = "$REL_SHA" ] || die "tag $TAG on the forge does not point at $REL_SHA"
+[ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_MAIN" ] || die "main on the forge moved since $BASE_MAIN: not publishing $TAG"
+
+# publish, then push main with update.json naming the new version
 api PATCH "/releases/$RELEASE_ID" -H 'Content-Type: application/json' -d '{"draft":false}' >/dev/null
 PUBLISHED=1
-[ "$(api GET "/tags/$TAG" | jget commit.sha)" = "$REL_SHA" ] || die "tag $TAG does not point at $REL_SHA"
 log "published $TAG"
+gitauth push -q origin "HEAD:refs/heads/main" ||
+    die "release $TAG is published, but the push of main failed: update.json on main still names the previous version; push $REL_SHA to main by hand (fast-forward)"
+log "pushed main $REL_SHA"
 
 log "done: $UPDATE_URL -> $TAG"
