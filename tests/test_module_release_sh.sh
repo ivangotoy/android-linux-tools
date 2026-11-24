@@ -128,7 +128,8 @@ elif meth == "POST" and path.startswith("/releases/7/assets?name="):
     reply({"id": len(s["assets"])})
 elif meth == "GET" and path.startswith("/releases/7/assets/"):
     name = s["assets"][path.rsplit("/", 1)[1]]
-    reply({"browser_download_url": f"https://forge.example.invalid/o/r/releases/download/{tag}/{name}"})
+    host = "elsewhere.example.invalid" if mode == "foreign_url" else "forge.example.invalid"
+    reply({"browser_download_url": f"https://{host}/o/r/releases/download/{tag}/{name}"})
 elif meth == "GET" and path.startswith(f"https://forge.example.invalid/o/r/releases/download/{tag}/"):
     shutil.copy(st + "/asset-" + path.rsplit("/", 1)[1], out)
     if mode == "corrupt": open(out, "ab").write(b"x")
@@ -327,7 +328,21 @@ case_cleanup upload_fail 1 deleted
 case_cleanup patch_lost 56 False
 case_cleanup get_fail 56 False
 for m in ok post_fail post_lost post_noid upload_fail patch_lost get_fail corrupt; do case_token "$m"; done
+# a download URL on another host: stop before sending the token there; the draft is deleted
+case_foreign_url() {
+  local h rc; h=$(new_fixture)
+  rc=$(run_release "$h" foreign_url)
+  if [ "$rc" = 1 ] && [ "$(draft "$h")" = deleted ] && ! grep -q 'elsewhere\.example' "$h/state/calls" &&
+    grep -q 'download URL of .* is not on https://forge.example.invalid' "$h/out.txt"; then
+    ok "foreign download URL: rc=1, no request to that host, draft deleted"
+  else
+    bad "foreign download URL: rc=$rc, release $(draft "$h"): $(grep elsewhere "$h/state/calls" | head -n 1) $(tail -n 1 "$h/out.txt")"
+  fi
+  rm -rf "$h"
+}
+
 case_build_env
+case_foreign_url
 case_workflow
 case_corrupt
 [ "$FAILS" -eq 0 ]

@@ -18,6 +18,7 @@ export -n RELEASE_TOKEN
 MODID=android-linux-tools
 API="$SERVER_URL/api/v1/repos/$REPOSITORY"
 URL="$SERVER_URL/$REPOSITORY"
+ORIGIN=$(sed -E 's|^([a-z]+://[^/]+).*|\1|' <<<"$SERVER_URL")
 ROOT=$(git rev-parse --show-toplevel)
 cd "$ROOT"
 export GIT_AUTHOR_NAME="Ivan Angelov" GIT_AUTHOR_EMAIL="ivangotoy@gmail.com"
@@ -159,6 +160,8 @@ log "draft release $RELEASE_ID"
 for f in "$ZIP" "$ZIP.sha256"; do
     id=$(api POST "/releases/$RELEASE_ID/assets?name=$f" -F "attachment=@dist/$f" | jget id)
     u=$(api GET "/releases/$RELEASE_ID/assets/$id" | jget browser_download_url)
+    # the token header goes only to this forge (scheme and host of SERVER_URL), not to a host the reply names
+    [[ "$u" == "$ORIGIN"/* ]] || die "download URL of $f is not on $ORIGIN: $u"
     "${FCURL[@]}" -L --fail-with-body --retry 3 -H "@$PRIV/auth" -o ".work/back-$f" "$u"
     cmp -s "dist/$f" ".work/back-$f" || die "uploaded $f differs from dist/$f"
     rm -f ".work/back-$f"
