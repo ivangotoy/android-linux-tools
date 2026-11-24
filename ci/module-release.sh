@@ -12,6 +12,9 @@
 set -euo pipefail
 
 : "${RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
+# the token stays a shell variable: no child gets it in its environment (./build-ndk.sh, docker, python3); curl
+# reads it from a private header file, git push gets it for that one command (gitauth)
+export -n RELEASE_TOKEN
 MODID=android-linux-tools
 API="$SERVER_URL/api/v1/repos/$REPOSITORY"
 URL="$SERVER_URL/$REPOSITORY"

@@ -38,6 +38,7 @@ json.dump({"version": tag, "versionCode": 909001, "host_check_errors": 0, "zip_b
            "unpacked_mb": 0.1}, open("dist/MANIFEST-v2.json", "w"))
 PY
 cd dist && sha256sum android-linux-tools-v9.9-r1.zip > android-linux-tools-v9.9-r1.zip.sha256
+env > "$STATE/build-env"
 EOF
   chmod +x "$h/repo/build-ndk.sh"
   cat > "$h/bin/git" <<'EOF'
@@ -47,14 +48,14 @@ printf 'git %s\n' "$*" >> "$STATE/argv"
 a=("$@"); sub=; auth=none; i=0
 while [ "$i" -lt "${#a[@]}" ]; do
   case ${a[$i]} in
-    -c) [ "${a[$((i + 1))]}" = "http.extraHeader=Authorization: token $RELEASE_TOKEN" ] && auth=argv; i=$((i + 2)) ;;
+    -c) [ "${a[$((i + 1))]}" = "http.extraHeader=Authorization: token $ALT_TEST_TOKEN" ] && auth=argv; i=$((i + 2)) ;;
     -*) i=$((i + 1)) ;;
     *) sub=${a[$i]}; break ;;
   esac
 done
 printf '%s lowspeed=%s/%s\n' "$sub" "${GIT_HTTP_LOW_SPEED_LIMIT:-}" "${GIT_HTTP_LOW_SPEED_TIME:-}" >> "$STATE/gitenv"
 [ "${GIT_CONFIG_COUNT:-}" = 1 ] && [ "${GIT_CONFIG_KEY_0:-}" = http.extraHeader ] &&
-  [ "${GIT_CONFIG_VALUE_0:-}" = "Authorization: token $RELEASE_TOKEN" ] && auth=env
+  [ "${GIT_CONFIG_VALUE_0:-}" = "Authorization: token $ALT_TEST_TOKEN" ] && auth=env
 case "$sub:${WF:-}" in
   ls-remote:*) exit 2 ;;
   push:*) echo "push auth=$auth" >> "$STATE/calls"; exit 0 ;;
@@ -74,7 +75,7 @@ EOF
 import json, os, shutil, stat, subprocess, sys
 st = os.environ["STATE"]
 mode = os.environ.get("FORGE_MODE", "ok")
-want = "Authorization: token " + os.environ["RELEASE_TOKEN"]
+want = "Authorization: token " + os.environ["ALT_TEST_TOKEN"]
 with open(st + "/argv", "a") as f:
     f.write("curl " + " ".join(sys.argv[1:]) + "\n")
 sp = st + "/forge.json"
@@ -157,7 +158,7 @@ EOF
 # run_release H MODE: run the script in H/repo against the stub forge in MODE; prints its exit code
 run_release() {
   (cd "$1/repo" && printf -v RELEASE_TOKEN %s "$tok" && export RELEASE_TOKEN &&
-    PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" FORGE_MODE=$2 REAL_GIT=$REAL_GIT \
+    PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" FORGE_MODE=$2 REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
     SERVER_URL=https://forge.example.invalid REPOSITORY=o/r ALT_BUILD_CACHE="$1/cache" bash ci/module-release.sh) > "$1/out.txt" 2>&1
   echo $?
 }
@@ -226,6 +227,20 @@ case_token() {
   rm -rf "$h"
 }
 
+# the build (./build-ndk.sh and everything it starts: docker, the compilers) does not get the token
+case_build_env() {
+  local h rc; h=$(new_fixture)
+  rc=$(run_release "$h" ok)
+  if [ ! -s "$h/state/build-env" ]; then
+    bad "build env: the stub build did not run (rc=$rc): $(tail -n 2 "$h/out.txt")"
+  elif grep -v '^ALT_TEST_TOKEN=' "$h/state/build-env" | grep -qF "$tok"; then
+    bad "build env: the token is in the environment of ./build-ndk.sh: $(grep -v '^ALT_TEST_TOKEN=' "$h/state/build-env" | grep -F "$tok" | cut -d= -f1 | tr '\n' ' ')"
+  else
+    ok "build env: ./build-ndk.sh runs without the token in its environment (rc=$rc)"
+  fi
+  rm -rf "$h"
+}
+
 # F3: the workflow's clone and checkout carry no token; the release script still gets it in its environment
 case_workflow() {
   local h; h=$(new_fixture)
@@ -249,7 +264,7 @@ for l in env[env.index("env:") + 1:] if "env:" in env else []:
 print(textwrap.dedent("\n".join(body)))
 PY2
   (cd "$h/wf" && printf -v RELEASE_TOKEN %s "$tok" && export RELEASE_TOKEN &&
-    PATH="$h/bin:$PATH" HOME="$h/home" STATE="$h/state" WF=1 REAL_GIT=$REAL_GIT \
+    PATH="$h/bin:$PATH" HOME="$h/home" STATE="$h/state" WF=1 REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
     SERVER_URL=https://forge.example.invalid REPOSITORY=o/r BASE_SHA=0123abcd bash "$h/run.sh") > "$h/out.txt" 2>&1
   if grep -qF "$tok" "$h/state/argv" "$h/out.txt"; then
     bad "workflow: token in a command line: $(grep -hF "$tok" "$h/state/argv" | cut -c1-60 | head -2)"
@@ -312,6 +327,7 @@ case_cleanup upload_fail 1 deleted
 case_cleanup patch_lost 56 False
 case_cleanup get_fail 56 False
 for m in ok post_fail post_lost post_noid upload_fail patch_lost get_fail corrupt; do case_token "$m"; done
+case_build_env
 case_workflow
 case_corrupt
 [ "$FAILS" -eq 0 ]
