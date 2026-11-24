@@ -1,0 +1,33 @@
+trace-cmd: temporary files of compressed trace data in /data/local/tmp
+
+Reading a trace.dat whose CPU data is compressed (trace-cmd record compresses by default when built with zlib or
+zstd) decompresses each CPU's data, and latency data, into a mkstemp() file made from COMPR_TEMP_FILE,
+/tmp/trace_cpu_dataXXXXXX. Android has no /tmp: the template is /data/local/tmp/trace_cpu_dataXXXXXX, and the
+buffer that holds it (fixed at 26 bytes, the length of the old template) is sized by the template.
+
+Source: written for android-linux-tools (/data/local/tmp: the temporary directory of the shell user and root on
+Android, also the wrappers' default TMPDIR)
+
+--- a/lib/trace-cmd/trace-input.c
++++ b/lib/trace-cmd/trace-input.c
+@@ -73,17 +73,18 @@
+ 	int				ref;
+ };
+ 
++#define COMPR_TEMP_FILE "/data/local/tmp/trace_cpu_dataXXXXXX"
++
+ struct cpu_zdata {
+ 	/* uncompressed cpu data */
+ 	int			fd;
+-	char			file[26]; /* strlen(COMPR_TEMP_FILE) */
++	char			file[sizeof(COMPR_TEMP_FILE)];
+ 	unsigned int		count;
+ 	unsigned int		last_chunk;
+ 	struct trace_rbtree	cache;
+ 	struct tracecmd_compress_chunk	*chunks;
+ };
+ 
+-#define COMPR_TEMP_FILE "/tmp/trace_cpu_dataXXXXXX"
+ struct cpu_data {
+ 	/* the first two never change */
+ 	unsigned long long	file_offset;

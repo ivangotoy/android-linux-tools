@@ -281,3 +281,4 @@ rview           vim              vim          -RZ   -
 zsh             zsh              zsh          -     -
 tldr            tealdeer         tldr         -     -
 perf            perf             perf         -     -
+trace-cmd       trace-cmd        trace-cmd    -     -

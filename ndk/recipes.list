@@ -100,3 +100,5 @@ zsh
 tealdeer
 libtraceevent
 perf
+libtracefs
+trace-cmd

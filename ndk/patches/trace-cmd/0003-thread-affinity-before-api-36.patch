@@ -1,0 +1,40 @@
+trace-cmd: thread CPU affinity without pthread_*affinity_np() before Android API 36
+
+The time synchronisation code of trace-cmd (lib/trace-cmd/trace-timesync.c, used by trace-cmd agent and the
+host/guest tracing commands) pins threads with pthread_getaffinity_np() and pthread_setaffinity_np(). bionic has
+both from API 36 on. Before that, the same calls are served by sched_getaffinity()/sched_setaffinity() on the
+thread's kernel task id (pthread_gettid_np()), as bionic's <pthread.h> suggests, with the pthread functions'
+return convention (0 or an errno value).
+
+Source: written for android-linux-tools (AOSP's external/trace-cmd builds the file unchanged with the platform's
+current API level)
+
+--- a/lib/trace-cmd/trace-timesync.c
++++ b/lib/trace-cmd/trace-timesync.c
+@@ -17,6 +17,26 @@
+ #include <pthread.h>
+ 
+ #include "trace-cmd-private.h"
++
++#if defined(__ANDROID__) && __ANDROID_API__ < 36
++/*
++ * bionic has pthread_getaffinity_np() and pthread_setaffinity_np() from API 36 on; before that, the affinity of
++ * the thread's kernel task (pthread_gettid_np()), as bionic's <pthread.h> suggests. Same return convention.
++ */
++#include <sched.h>
++
++static int alt_pthread_getaffinity_np(pthread_t thread, size_t size, cpu_set_t *set)
++{
++	return sched_getaffinity(pthread_gettid_np(thread), size, set) ? errno : 0;
++}
++
++static int alt_pthread_setaffinity_np(pthread_t thread, size_t size, const cpu_set_t *set)
++{
++	return sched_setaffinity(pthread_gettid_np(thread), size, set) ? errno : 0;
++}
++#define pthread_getaffinity_np alt_pthread_getaffinity_np
++#define pthread_setaffinity_np alt_pthread_setaffinity_np
++#endif
+ #include "trace-cmd-local.h"
+ #include "tracefs.h"
+ #include "event-utils.h"

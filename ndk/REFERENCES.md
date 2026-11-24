@@ -2546,10 +2546,12 @@ headers and `libtraceevent.pc` go into the package. No plugins.
   `LICENSE.GPL-2.0`.
 
 Why:
-- No plugins: the programs that use the library are static (perf) or link it statically (trace-cmd), the module
-  ships no shared objects (`check.py` allows ELF files only as programs in `$ALTDIR/libexec`), and the NDK's
-  static `libdl.a` is a stub whose `dlopen()` always fails ("libdl.a is a stub --- use libdl.so instead"). The
-  plugins only add pretty-printers for some events; without them the raw fields are printed.
+- No plugins: the module ships no shared objects (`check.py` allows ELF files only as programs in
+  `$ALTDIR/libexec`). perf is static, and the NDK's static `libdl.a` is a stub whose `dlopen()` always fails
+  ("libdl.a is a stub --- use libdl.so instead"). trace-cmd is dynamic and looks for plugins in the compiled-in
+  `/usr/lib/traceevent/plugins` (not present on Android), `$TRACEEVENT_PLUGIN_DIR` and
+  `$HOME/.local/lib/traceevent/plugins`; `trace-cmd report -N` loads none. The plugins add print handlers for
+  some events; without them those events are printed from their format fields.
 - A patch instead of a declaration of the `libc.a` symbol (as the bpftool recipe does for its own `qsort_r()`
   call): libtraceevent is also linked into trace-cmd, which is dynamic, and the API 35 `libc.so` has no
   `qsort_r()`.
@@ -2639,3 +2641,62 @@ Why:
   root and the shell user.
 - The build-id cache is `$HOME/.debug` (or `$PERF_BUILDID_DIR`); when it cannot be written (root's `HOME` is
   often `/`), `perf record` goes on without caching (`perf record --no-buildid-cache` skips it).
+
+### libtracefs 1.8.4 (library for trace-cmd)
+| Source | Observed |
+|---|---|
+| AOSP external/libtracefs | METADATA `libtracefs-1.8.1`; Soong `cc_library` of `src/*.c` (`-D_GNU_SOURCE`), the static variant links libtraceevent statically |
+| Alpine community/libtracefs | 1.8.3, meson `--default-library=shared`, no patches [U] |
+| Arch libtracefs | 1.8.4, plain make; two patches (Documentation include path, `$(LDFLAGS)` for sqlhist) |
+| Debian libtracefs | 1.8.3-1 (sid), plain make `all doc` with `libdir_relative=lib/<multiarch>` |
+| OpenWrt package/libs/libtracefs | 1.8.3, plain make, `.a` and `.so` |
+| buildroot package/libtracefs | 1.8.4, meson `-Ddoc=false -Dsamples=false -Dutest=false` |
+| nixpkgs libtracefs | 1.8.4, meson, no patches |
+
+Chosen approach: the git.kernel.org snapshot of the signed tag `libtracefs-1.8.4` (tag object
+`067f9a81520dd98361fc762b36e204babbf0a443`, commit `85030efcf90a775f07453d7eab835681c0ad7187`, Steven Rostedt's key
+as for libtraceevent); the snapshot's files equal `git archive` of the tag. `make libtracefs.a` and the `.pc` file
+with `prefix=/usr libdir_relative=lib`, against libtraceevent through pkg-config. No patches. Licence: the
+library's sources are LGPL-2.1; the text is in `LICENSES/` only and is copied as `LICENSE.LGPL-2.1`.
+
+### trace-cmd 3.4 (dynamic)
+| Source | Observed |
+|---|---|
+| AOSP external/trace-cmd | METADATA `trace-cmd-v3.3.1`; Soong: `libtracecmd` with zlib only, `-D__bswap_64=__swap64 -D_GNU_SOURCE -DPERF -DVSOCK`; programs with `-DNO_AUDIT -DVSOCK -Dstrstrip=strstrip_trace`; `trace-cmd` (vendor) and `trace-cmd_static` (`static_executable: true`) |
+| Alpine testing/trace-cmd | 3.3.1, meson, audit and zstd, no patches [U] |
+| Arch trace-cmd | 3.4, `make prefix=/usr libdir_relative=lib all libs`, audit, zlib, zstd, python bindings; two patches (bash completion install, python3 shebang) |
+| Debian trace-cmd | 3.4-2 (sid), plain make, zstd and python bindings; `0001-Revert-trace-cmd-Add-rpath-libdir-for-trace-cmd-to-f.patch` drops `-Wl,-rpath=$(libdir)` from the program's link |
+| OpenWrt package/devel/trace-cmd | 3.3.3, `NO_PYTHON=1 NO_AUDIT=1 NO_LIBZSTD=1 prefix=/usr`, zlib |
+| buildroot package/trace-cmd | 3.4, plain make `prefix=/usr etcdir=/etc`, optional audit and python; `depends on !BR2_STATIC_LIBS # dlopen()` |
+| nixpkgs trace-cmd | 3.4, plain make with libtraceevent, libtracefs and zstd |
+
+Chosen approach: the git.kernel.org snapshot of the signed tag `trace-cmd-v3.4` (tag object
+`679e33631371eec676561dd884898d473568558c`, commit `3ce20923b3efa60d417da7acc8a327615fbd1419`, Steven Rostedt's key as
+for libtraceevent); the snapshot's files equal `git archive` of the tag. `make trace-cmd` with `CC` of the NDK,
+`CFLAGS` from the environment (the Makefile appends its feature defines to it) plus `-D__bswap_64=__swap64` (glibc's
+name; bionic's `__swap64`, as AOSP's Android.bp), `prefix=/usr libdir_relative=lib LPTHREAD= LRT= NO_AUDIT=1
+NO_PYTHON=1`. libtracecmd (built by the Makefile), libtracefs, libtraceevent and zstd are linked statically, zlib
+from the system `libz.so` (the Makefile detects zlib with a test link; `trace-cmd record` compresses trace data
+with zstd, the available algorithm with the lowest weight, and reads zlib- or zstd-compressed files). VSOCK (agent and
+host/guest tracing over vsock) and ptrace support are built; `linux/perf_event.h` is found, so `-DPERF` is set.
+- Patch 0001: no `-Wl,-rpath=$(libdir)` in the program's link (Debian's revert of upstream commit `9db37044`); a
+  RUNPATH is not wanted in a module program.
+- Patch 0002: the decompressed CPU and latency data of a compressed `trace.dat` go to mkstemp() files from
+  `/data/local/tmp/trace_cpu_dataXXXXXX` instead of `/tmp/...`, in a buffer sized by the template (it was fixed at
+  26 bytes).
+- Patch 0003: before API 36, `pthread_getaffinity_np()`/`pthread_setaffinity_np()` of the time synchronisation code
+  are served by `sched_getaffinity()`/`sched_setaffinity()` on the thread's kernel task id (`pthread_gettid_np()`).
+- Licences: `COPYING` (GPL-2.0, the program) and `COPYING.LIB` (LGPL-2.1, libtracecmd).
+
+Why:
+- Dynamic: `trace-cmd record -N host:port` and `trace-cmd listen` resolve host names with `getaddrinfo()`, which
+  needs netd (the tree's linkage rule).
+- Unchanged `/tmp` and `/var` sites: `trace-cmd setup-guest` (a host command that runs virsh,
+  `/tmp/pipexmlXXXXXX`); the message cache of the agent/listen protocol (`/tmp/trace_msg_cacheXXXXXX`, used only
+  where `memfd_create()` is missing; bionic has it); the pid files of `trace-cmd record --daemonize`
+  (`/var/run/trace-cmd-record.pid`) and `trace-cmd listen -D` (`/var/run/trace-cmd-net.pid`), compiled-in
+  `VAR_DIR=/var`. Android has no `/var`: trace-cmd prints the open error and runs without the pid file.
+- `strstrip`: AOSP renames trace-cmd's `strstrip()` (`-Dstrstrip=strstrip_trace`); the NDK link here has no
+  second definition, so no rename is needed.
+- No audit (no libaudit recipe; `trace-cmd profile` uses it to print system call names instead of numbers), no
+  python bindings.

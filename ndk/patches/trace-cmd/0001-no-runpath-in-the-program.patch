@@ -1,0 +1,20 @@
+trace-cmd: no RUNPATH in the program
+
+The trace-cmd link adds -Wl,-rpath=$(libdir) so that the program finds a shared libtracecmd.so. Here
+libtracecmd, libtracefs and libtraceevent are linked statically, and a RUNPATH in a module program is not
+wanted (ndk/scripts/check.py rejects it): the option is dropped, as Debian's patch does.
+
+Source: Debian trace-cmd 3.4-2, debian/patches/0001-Revert-trace-cmd-Add-rpath-libdir-for-trace-cmd-to-f.patch
+(Sudip Mukherjee, a revert of upstream commit 9db370444890e23feb71d4f3f44b696f89877561)
+
+--- a/scripts/utils.mk
++++ b/scripts/utils.mk
+@@ -64,7 +64,7 @@
+ 
+ do_app_build =						\
+ 	($(print_app_build)				\
+-	$(CC) $^ -rdynamic -Wl,-rpath=$(libdir) -o $@ $(LDFLAGS) $(CONFIG_LIBS) $(LIBS))
++	$(CC) $^ -rdynamic -o $@ $(LDFLAGS) $(CONFIG_LIBS) $(LIBS))
+ 
+ do_build_static_lib =				\
+ 	($(print_static_lib_build)		\
