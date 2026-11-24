@@ -64,7 +64,7 @@ RUN curl -fsSL --retry 5 --connect-timeout 30 --speed-limit 1 --speed-time 60 -o
  && apt-get clean && rm -rf /var/lib/apt/lists/* "/opt/${BC_DEB}" \
  && test "$(echo 2^10 | bc)" = 1024
 
-# Rust toolchain for ripgrep and fd (linker: the NDK clang). Pinned by release, size and the SHA-256 that
+# Rust toolchain for ripgrep, fd and tealdeer (linker: the NDK clang). Pinned by release, size and the SHA-256 that
 # static.rust-lang.org/dist/channel-rust-<version>.toml publishes (xz_hash); the detached signatures <tarball URL>.asc
 # (Rust Language Tag and Release Signing Key, 108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE) were verified at pin time.
 # rustc, cargo and the host std from the combined tarball; the aarch64-linux-android std from its own tarball.
