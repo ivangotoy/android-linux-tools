@@ -12,6 +12,8 @@ EXTRA_SRCS=(
 build() {
   local p
   tar -xf "$DL/unzip_6.0-31.debian.tar.xz"
+  # the series must list patches: a missing or empty one would build UnZip without them
+  [ -s debian/patches/series ]
   # every patch of the series except Debian's branding of the usage banner ("UnZip ... by Debian")
   for p in $(grep -v '^#' debian/patches/series | grep -vx this-is-debian-unzip.patch); do
     patch -p1 -s --no-backup-if-mismatch < "debian/patches/$p"

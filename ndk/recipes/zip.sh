@@ -12,6 +12,8 @@ EXTRA_SRCS=(
 build() {
   local p
   tar -xf "$DL/zip_3.0-16.debian.tar.xz"
+  # the series must list patches: a missing or empty one would build Zip without them
+  [ -s debian/patches/series ]
   for p in $(grep -v '^#' debian/patches/series); do
     patch -p1 -s --no-backup-if-mismatch < "debian/patches/$p"
   done

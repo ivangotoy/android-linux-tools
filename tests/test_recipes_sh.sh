@@ -10,4 +10,30 @@ if [ -z "$hits" ]; then
 else
   bad "recipes: checks that bash -e ignores: $(echo "$hits" | tr '\n' ' ')"
 fi
+
+# zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
+# must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
+# make, the configure script, install_bin) in a source dir that has the series and the files build() reads.
+h=$(alt_scratch)
+for r in zip unzip; do
+  for c in empty one; do
+    d="$h/$r-$c"
+    mkdir -p "$d/debian/patches"
+    case "$c" in empty) : > "$d/debian/patches/series" ;; one) echo 01-fix.patch > "$d/debian/patches/series" ;; esac
+    : > "$d/debian/patches/01-fix.patch"
+    echo '-DUNIX -DUNICODE_SUPPORT' > "$d/flags"
+    echo copyright > "$d/debian/copyright"
+    out=$(bash -eo pipefail -c 'DL=/nonexistent CC=cc CFLAGS= CPPFLAGS= LDFLAGS= JOBS=1
+      tar() { :; }; patch() { echo "patched"; }; sh() { :; }; make() { :; }; install_bin() { :; }
+      . "$1"; cd "$2"; build' _ "$ALT_TREE/ndk/recipes/$r.sh" "$d" 2>&1)
+    rc=$?
+    case "$c:$rc" in
+      empty:0) bad "$r: build() went on with an empty debian/patches/series" ;;
+      empty:*) ok "$r: an empty debian/patches/series stops build() (rc=$rc)" ;;
+      one:0) if [ "$out" = patched ]; then ok "$r: build() applies the listed patch"; else bad "$r: listed patch not applied: $out"; fi ;;
+      one:*) bad "$r: build() with a one-patch series failed (rc=$rc): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
+    esac
+  done
+done
+rm -rf "$h"
 [ "$FAILS" -eq 0 ]
