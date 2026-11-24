@@ -9,10 +9,11 @@ new_tree() {
   cp "$ALT_TREE/ndk/lib/env.sh" "$ALT_TREE/ndk/lib/api-site.py" "$h/src/ndk/lib/"
   echo "$h"
 }
-# tarball H NAME: src/fx/NAME-1.tar.gz with one file; prints its sha256
+# tarball H NAME [nolicence]: src/fx/NAME-1.tar.gz with hello.txt and (unless nolicence) a LICENSE; prints its sha256
 tarball() {
   mkdir -p "$1/fx-src/$2-1"
   echo "$2" > "$1/fx-src/$2-1/hello.txt"
+  [ "${3:-}" = nolicence ] || echo "MIT example" > "$1/fx-src/$2-1/LICENSE"
   tar -C "$1/fx-src" --sort=name --mtime=@0 --owner=0 --group=0 -czf "$1/src/fx/$2-1.tar.gz" "$2-1"
   sha256sum "$1/src/fx/$2-1.tar.gz" | cut -d' ' -f1
 }
@@ -153,6 +154,7 @@ case_dl_collision() {
   local h sa sb
   h=$(new_tree)
   mkdir -p "$h/src/fx/a" "$h/src/fx/b" "$h/fx-src/x-1"
+  echo "MIT example" > "$h/fx-src/x-1/LICENSE"
   echo a > "$h/fx-src/x-1/hello.txt"; tar -C "$h/fx-src" -czf "$h/src/fx/a/x-1.tar.gz" x-1
   echo b > "$h/fx-src/x-1/hello.txt"; tar -C "$h/fx-src" -czf "$h/src/fx/b/x-1.tar.gz" x-1
   sa=$(sha256sum "$h/src/fx/a/x-1.tar.gz" | cut -d' ' -f1); sb=$(sha256sum "$h/src/fx/b/x-1.tar.gz" | cut -d' ' -f1)
@@ -287,7 +289,30 @@ PY2
   rm -rf "$h"
 }
 
+# every package ships a licence text: a source without COPYING*/LICENSE*/... and no LICENSE.* from the recipe stops
+# the build, naming the recipe; a recipe that adds its own LICENSE.* file builds
+case_licence_required() {
+  local h sha; h=$(new_tree)
+  sha=$(tarball "$h" altnolic nolicence)
+  recipe "$h" altnolic file:///src/fx/altnolic-1.tar.gz "$sha" 'cat hello.txt'
+  if build "$h" altnolic > "$h/run1.txt" 2>&1; then
+    bad "licence required: a source without any licence file built"
+  elif grep -q 'NO LICENCE FILE altnolic' "$h/run1.txt" && [ -z "$(find "$h/work/build/stamps" -name 'altnolic.*')" ]; then
+    ok "licence required: a source without a licence file stops the build, naming the recipe, no stamp"
+  else
+    bad "licence required: failed without the message or with a stamp: $(tail -n 2 "$h/run1.txt" | tr '\n' ' ')"
+  fi
+  recipe "$h" altnolic file:///src/fx/altnolic-1.tar.gz "$sha" 'echo "MIT example" > LICENSE.altnolic'
+  if build "$h" altnolic > "$h/run2.txt" 2>&1 && [ -f "$h/work/out/licenses/altnolic/LICENSE.altnolic" ]; then
+    ok "licence required: a licence file the recipe adds is enough"
+  else
+    bad "licence required: recipe-added LICENSE.altnolic refused: $(tail -n 2 "$h/run2.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_module_input
+case_licence_required
 case_failed_rebuild
 case_source_date_epoch
 case_fetch_stall

@@ -134,6 +134,11 @@ build_one() {
     for f in $(cd "$B/src/$SRCDIR" && ls -d COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* README.md-license doc/COPYING* docs/COPYING* 2>/dev/null); do
       [ -f "$B/src/$SRCDIR/$f" ] && cp "$B/src/$SRCDIR/$f" "$lic/"
     done
+    # every package ships a licence text: a source without any of these files stops the build
+    if [ -z "$(ls -A "$lic")" ]; then
+      log "NO LICENCE FILE $n: none of COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* in its source"
+      exit 1
+    fi
     [ -d "/src/ndk/patches/$PATCHES_FROM" ] && cp /src/ndk/patches/"$PATCHES_FROM"/*.patch "$lic/" 2>/dev/null || true
     patches=$(ls "/src/ndk/patches/$PATCHES_FROM"/*.patch 2>/dev/null | xargs -r -n1 basename | sort | paste -sd, -) || true
     bins=$(cat "$B/meta/$n.bins" 2>/dev/null | sort -u | paste -sd, - || true)
