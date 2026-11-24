@@ -1978,7 +1978,10 @@ Chosen approach (as upstream's Android release: CO-RE and non-CO-RE objects in o
   objects are built from its headers and declare `Dual MIT/GPL`). `github.com/gojue/ecapture_decryptor` v1.4.0 is
   proprietary with an "eCapture Integration Exception" that allows compiling, linking and redistributing it as part
   of eCapture binaries if its notices are kept (its `LICENSE`, `LICENSE-BINARY` and `COPYRIGHT` are shipped);
-  `github.com/jschwinger233/elibpcap` v1.1.0 has no licence file.
+  `github.com/jschwinger233/elibpcap` v1.1.0 declares no licence: no licence file and no licence notice in the
+  module or in its repository at tag `v1.1.0` (commit `ff7fa218d831353f09f04aa019af00d417586361`, read 2026-11-24);
+  `LICENSE.go-github.com_jschwinger233_elibpcap-NO-LICENCE-DECLARED.txt` says so in the module. Any other linked Go
+  module without a licence file stops the build.
 - CHECKSUM_SOURCE: tag `v2.10.0` = commit `eb363adcaeb094eb82c943f60297a2629d14420f` (GitHub-verified signature);
   GitHub tag archive, sha256 recorded at pin time.
 
@@ -2243,6 +2246,17 @@ install).
   `--blob-main=<program>`; the `rz-*` rows of `ndk/tools.tsv` pass it. One 52 MB program instead of eleven.
 - Static like upstream's Android build; host names in `rizin` URIs (`gdb://host:port`, `http://`) therefore need
   numeric addresses.
+- Licences: rizin's `LICENSES/` (REUSE) and `COPYING.LESSER`, and for every subproject meson configured
+  (`alt-build/meson-info/intro-projectinfo.json`) its top-level `COPYING*`/`LICENSE*`/`LICENCE*`/`License*`/
+  `NOTICE*` and `LICENSES/*` files as `LICENSE.subproject-<dir>-<file>`. Texts kept elsewhere: libmspack's
+  `libmspack/COPYING.LIB` (LGPL-2.1; its sources say "LGPL version 2.1"), zydis' MIT block at the top of
+  `amalgamated-dist/Zydis.c` (the in-tree copy has no licence file and no copyright line), plus the upstream
+  `LICENSE` files of zydis 4.1.0 (GitHub archive of tag `v4.1.0`, commit `569320ad3c4856da13b9dbf1f0d9e20bda63870e`)
+  and of the Zycore it bundles (zycore-c commit `74620eefd233bec20daeb66e78e744ff06e273b7`, the `dependencies/zycore`
+  submodule at that tag), pinned by sha256 in `EXTRA_SRCS`. rzar, rzgdb, rzheap, rzqnx, rzwinkd (rizin's
+  own code), rizin-shell-parser (`grammar.js`, `src/scanner.c`: SPDX LGPL-3.0-only; its `package.json` says ISC and
+  its `Cargo.toml` MIT) and nettle (rizin's copy of GNU Nettle 3.7.3, every file SPDX LGPL-3.0-only) are covered by
+  rizin's `LICENSES/` texts. Any other configured subproject without a licence text stops the build.
 
 ### Not ported
 None since v2.1: every tool of v1 (and wg-quick, awg, awg-quick, drill, ethtool-ng, and the v2.4, v2.5 and v2.6 additions) is an NDK build. Since

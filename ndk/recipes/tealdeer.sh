@@ -57,16 +57,23 @@ alt_rust_std_licenses() {
 alt_crate_licenses() {
   env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cargo tree --locked --offline --target aarch64-linux-android \
     --no-default-features --features rustls-with-webpki-roots -e normal,build --prefix none --format '{p}|{l}' | grep -v "($PWD" | sed -e 's/ (proc-macro)//' -e 's/ (\*)$//' | sort -u > alt-crates.txt
-  local n v l d f
+  local n v l d f c
   echo 'Rust crates linked into this program (name version licence):' > LICENSE.crates.txt
   while IFS='|' read -r n l; do
     v=${n#* v}; n=${n%% *}
     echo "$n $v $l" >> LICENSE.crates.txt
+    c=0
     for d in "$CARGO_HOME"/registry/src/*/"$n-$v"; do
       for f in $(cd "$d" && find . -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'unlicense*' -o -iname 'copyright*' -o -iname 'notice*' \) | sed 's|^\./||' | sort); do
         cp "$d/$f" "LICENSE.crate-$n-$v-$f"
+        c=$((c + 1))
       done
     done
+    # a linked crate without a licence file stops the build (its text would be missing from the module)
+    if [ "$c" = 0 ]; then
+      echo "no licence file for crate $n $v" >&2
+      exit 1
+    fi
   done < alt-crates.txt
   [ "$(wc -l < alt-crates.txt)" -gt 5 ]
 }

@@ -39,9 +39,21 @@ build() {
   CGO_ENABLED=1 GOOS=linux GOARCH=arm64 go list -deps -tags 'netgo,osusergo' \
     -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' . | sort -u > alt-go-modules.txt
   cp "$(go env GOROOT)/LICENSE" LICENSE.golang-toolchain
+  alt_go_licenses
+}
+# licence files of every Go module in alt-go-modules.txt ("path version dir" per line) as LICENSE.go-<module>-<file>
+alt_go_licenses() {
+  local p v d f c
   while read -r p v d; do
+    c=0
     for f in $(cd "$d" && find . -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' \) | sed 's|^\./||' | sort); do
       cp "$d/$f" "LICENSE.go-$(echo "$p" | tr '/' '_')-$f"
+      c=$((c + 1))
     done
+    # a linked Go module without a licence file stops the build (its text would be missing from the module)
+    if [ "$c" = 0 ]; then
+      echo "no licence file for Go module $p $v" >&2
+      exit 1
+    fi
   done < alt-go-modules.txt
 }

@@ -85,11 +85,30 @@ build() {
   CGO_ENABLED=1 GOOS=linux GOARCH=arm64 go list -deps -tags 'ecap_android,netgo,ebpfassets,dynamic' \
     -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' . | sort -u > alt-go-modules.txt
   cp "$(go env GOROOT)/LICENSE" LICENSE.golang-toolchain
-  while read -r p v d; do
-    for f in $(cd "$d" && find . -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' \) | sed 's|^\./||' | sort); do
-      cp "$d/$f" "LICENSE.go-$(echo "$p" | tr '/' '_')-$f"
-    done
-  done < alt-go-modules.txt
+  alt_go_licenses
   # the kernel headers' licence (GPL-2.0 with the syscall note) for the BPF objects built from them
   cp alt-linux/COPYING LICENSE.linux-COPYING
+}
+# licence files of every Go module in alt-go-modules.txt ("path version dir" per line) as LICENSE.go-<module>-<file>
+alt_go_licenses() {
+  local p v d f c
+  # A module without a licence file stops the build, except:
+  #   github.com/jschwinger233/elibpcap v1.1.0: declares no licence: no licence file and no licence notice in the
+  #     module (go.sum-verified zip) or in its repository at tag v1.1.0 (commit ff7fa218d831353f09f04aa019af00d417586361);
+  #     a note saying so is shipped in its place (ndk/REFERENCES.md)
+  while read -r p v d; do
+    c=0
+    for f in $(cd "$d" && find . -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' -o -iname 'copyright*' -o -iname 'notice*' \) | sed 's|^\./||' | sort); do
+      cp "$d/$f" "LICENSE.go-$(echo "$p" | tr '/' '_')-$f"
+      c=$((c + 1))
+    done
+    if [ "$c" = 0 ] && [ "$p $v" = "github.com/jschwinger233/elibpcap v1.1.0" ]; then
+      printf '%s\n' "github.com/jschwinger233/elibpcap v1.1.0 (linked into ecapture) declares no licence: neither the module" \
+        "nor its repository at tag v1.1.0 (commit ff7fa218d831353f09f04aa019af00d417586361) has a licence file or a" \
+        "licence notice in a source file, so no licence text can be shipped for it." > LICENSE.go-github.com_jschwinger233_elibpcap-NO-LICENCE-DECLARED.txt
+    elif [ "$c" = 0 ]; then
+      echo "no licence file for Go module $p $v" >&2
+      exit 1
+    fi
+  done < alt-go-modules.txt
 }
