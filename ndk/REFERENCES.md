@@ -1551,6 +1551,11 @@ v2.5 (the programs; the approach above is replaced, the shipped `libelf.a` keeps
   `libdw='../libdw/libdw.a -lz ../libelf/libelf.a' libelf='../libelf/libelf.a -lz'` and empty
   `<prog>_DEPENDENCIES` (the generated Makefile names the .so files). Installed as `eu-<prog>`. No patches.
 
+v2.8 (libdw for perf): the recipe also copies `libdw/libdw.a` and the headers elfutils installs for it (`dwarf.h`,
+`elfutils/libdw.h`, `known-dwarf.h`, `libdwfl.h`, `libdwelf.h`, `version.h`) into `libdw/` of its package, a
+subdirectory that only the perf recipe names (`LIBDW_DIR`). The other dependants (bpftool, bcc, bpftrace,
+libbpf-tools, ltrace) see the same `include/` and `lib/` as before, so none of them can pick up a libdw.
+
 ### bpftool 7.8.1 (no LLVM)
 Sources checked:
 | Source | Observed |
@@ -2505,3 +2510,132 @@ Why:
 - A pinned commit archive instead of the release asset: the asset is replaced.
 - The pages are read-only in `/system`, so the shipped copy cannot be the user cache (`--update` deletes and
   re-creates the cache directory); the patch makes the read path fall back to it instead.
+
+## v2.8 additions
+
+Sources surveyed on 2026-11-24: AOSP `platform/external/*` (main), Termux packages (master
+`124d0edd09260ff52cc2db6a37584f5e2967039b`: none of the v2.8 tools is packaged), Alpine aports (master
+`b85d581c74aeee0a1a470413062456ad332c599a`), Arch Linux packaging (main), Debian (sid, salsa kernel-team/linux
+`debian/latest` `f54d42aa5429949d6190ccb4072497a3439a41b6`), OpenWrt (openwrt
+`71d45d777ba25f0d783290559aa7188c2c9e7ccc`,
+packages `a831d8d08229e2ab2258c9c8a5eee196c98e6423`), buildroot (master `a5f3c5d1a42bec0df855753e6c85848d8fdf5746`),
+nixpkgs (master `8f5eabb1c04c0061baed9e4818886072fcd5e0f9`) and the upstream sources.
+
+### libtraceevent 1.9.1 (library for perf and trace-cmd)
+| Source | Observed |
+|---|---|
+| AOSP external/libtraceevent | METADATA `libtraceevent-1.8.4`; Soong `cc_library` of `src/*.c` (`-D_GNU_SOURCE`), no plugins, no `PLUGIN_DIR` |
+| Alpine main/libtraceevent | 1.9.1, meson `--default-library=shared`, plugins in a subpackage, no patches |
+| Arch libtraceevent | 1.9.1, `make EXTRA_CFLAGS=... libdir_relative=lib prefix=/usr`, one documentation patch |
+| Debian libtraceevent | 1:1.9.0-2 (sid), plain make with `libdir_relative=lib/<multiarch>` |
+| OpenWrt package/libs/libtraceevent | 1.9.0, meson `-Ddoc=false`, ships four plugins |
+| buildroot package/libtraceevent | 1.9.1, meson; `depends on !BR2_STATIC_LIBS # dlfcn.h`; a patch that turns BTF support off with kernel headers older than 6.0 |
+| nixpkgs libtraceevent | 1.9.1, meson, no patches |
+| upstream `Makefile`, `src/event-plugin.c` | `make libtraceevent.a`; `libdir_relative` defaults to `lib64` on LP64; plugins are shared objects loaded with `dlopen()` from `PLUGIN_DIR`, `$TRACEEVENT_PLUGIN_DIR` and `$HOME/.local/lib/traceevent/plugins` |
+
+Chosen approach: the git.kernel.org snapshot of the signed tag `libtraceevent-1.9.1` (tag object
+`888c0e1e01f3e1d0c11802c972299fb0a665d0dc`, commit `34ee98e346e6c8f6586fa3a67db5ba2380403bc3`; Steven Rostedt key
+`5ED9A48FC54C0A22D1D0804CEBC26CDB5A56DE73`, signing subkey `514B0EDE3C387F944FB3799329E574109AEBFAAA` from kernel.org
+`pgpkeys.git`). The snapshot's files equal `git archive` of the tag; its sha256 was recorded at pin time.
+`make libtraceevent.a` and the `.pc` file with `prefix=/usr libdir_relative=lib`; the archive, the four public
+headers and `libtraceevent.pc` go into the package. No plugins.
+- Patch 0001: `src/trace-btf.c` sorts its BTF function table with `qsort_r()`, which bionic declares from API 36
+  on. Before API 36 the same comparison runs through `qsort()` and a thread-local context pointer.
+- Licences: the tarball has its texts only in `LICENSES/` (LGPL-2.1 for the library, GPL-2.0 for the
+  kernel-derived headers in `include/linux` and `include/asm`); they are copied as `LICENSE.LGPL-2.1` and
+  `LICENSE.GPL-2.0`.
+
+Why:
+- No plugins: the programs that use the library are static (perf) or link it statically (trace-cmd), the module
+  ships no shared objects (`check.py` allows ELF files only as programs in `$ALTDIR/libexec`), and the NDK's
+  static `libdl.a` is a stub whose `dlopen()` always fails ("libdl.a is a stub --- use libdl.so instead"). The
+  plugins only add pretty-printers for some events; without them the raw fields are printed.
+- A patch instead of a declaration of the `libc.a` symbol (as the bpftool recipe does for its own `qsort_r()`
+  call): libtraceevent is also linked into trace-cmd, which is dynamic, and the API 35 `libc.so` has no
+  `qsort_r()`.
+
+### perf 6.18.65 (static)
+| Source | Observed |
+|---|---|
+| AOSP external/linux-tools-perf | a stub whose README says "See system/extras/simpleperf/ instead"; AOSP's profiler is simpleperf (`system/extras/simpleperf`) |
+| Alpine main/linux-tools | perf of Linux 7.3.5, `make -C tools ... WERROR=0 prefix=/usr perf` with every feature autodetected (binutils, elfutils, libbpf, libcap, libtraceevent, libunwind, llvm, numactl, openssl, python3, slang, zstd); three musl patches (basename include, `uint`, the missing-tips message) |
+| Arch linux-tools (perf) | 7.3.6, `make -f Makefile.perf prefix=/usr lib=lib/perf perfexecdir=lib/perf WERROR=0 NO_SDT=1 BUILD_BPF_SKEL=1 PYTHON=python NO_LIBLLVM=1 PYTHON_CONFIG=python-config LIBPFM4=1`, no patches |
+| Debian src:linux `debian/rules.d/tools/perf/Makefile` | `VF=1 WERROR=0 NO_GTK2=1 feature-jvmti=0 perfexecdir=lib/perf-core tipdir=share/doc/linux-perf NO_LIBCRYPTO=1 CORESIGHT=1 ... PYTHON=/usr/bin/python3` |
+| OpenWrt package/devel/perf | the target kernel's perf with `NO_LIBPYTHON=1 NO_LZMA=1 NO_BACKTRACE=1 NO_LIBNUMA=1 NO_SLANG=1 NO_LIBUNWIND=1 NO_LIBZSTD=1 NO_JEVENTS=1 BUILD_BPF_SKEL= EXCLUDE_EXTLIBS="-lstdc++" EXTRA_PERFLIBS=<libstdc++.a> WERROR=0 prefix=/usr` |
+| buildroot package/linux-tools (perf) | `NO_GTK2=1 NO_LIBPERL=1 NO_LIBPYTHON=1 NO_LIBBIONIC=1 NO_SHELLCHECK=1 BUILD_BPF_SKEL=0` plus `NO_*` per missing library; `depends on !BR2_STATIC_LIBS # dlfcn.h` (no static perf) |
+| nixpkgs perf | `linux_latest`'s perf, `WERROR=0 NO_GTK2=1` with elfutils, slang, libtraceevent, libunwind, zlib, openssl, numactl, babeltrace, libopcodes, libpfm, zstd, libcap, python3 |
+| upstream `tools/perf/Documentation/Build.txt`, `Makefile.perf`, `Makefile.config` | a static perf is built with `LDFLAGS=-static`; `Makefile.config` detects bionic (`test-bionic.c`) and then drops `-lrt` and `-lpthread`; for clang it adds `--target=$(notdir $(CROSS_COMPILE:%-=%))` (with `ARCH=arm64` and no `CROSS_COMPILE` it would force `aarch64-linux-gnu`); `tools/perf/Makefile` unexports `MAKEFLAGS`, so make-line variables reach `Makefile.perf` as environment variables |
+
+Chosen approach: `linux-6.18.65.tar.xz` from cdn.kernel.org (the newest longterm release in kernel.org
+`releases.json` on the survey day; detached `.tar.sign` over the uncompressed tar, Greg Kroah-Hartman key
+`647F28654894E3BD457199BE38DBBDC86092693E`; the sha256 equals kernel.org's `sha256sums.asc` entry).
+`make -C tools/perf ARCH=arm64 CROSS_COMPILE=aarch64-linux-android35- CC=... WERROR=0
+prefix=/system/etc/android-linux-tools LIBDW_DIR=<elfutils package>/libdw EXCLUDE_EXTLIBS=-lstdc++ NO_LIBPYTHON=1
+NO_SLANG=1 NO_JVMTI=1 NO_LIBNUMA=1 NO_LIBPFM4=1 NO_BABELTRACE2=1 NO_CAPSTONE=1 NO_LIBLLVM=1 NO_LIBDEBUGINFOD=1
+NO_SDT=1 NO_SHELLCHECK=1` with the static `LDFLAGS` of `ndk/lib/env.sh`; dependencies elfutils (libelf, libdw),
+libtraceevent, zstd and xz (liblzma), plus the NDK `libz.a`. The kernel tree's own libbpf, libperf, libapi,
+libsubcmd and libsymbol are built and linked in by perf's makefiles.
+- BPF skeletons (`perf stat --bpf-counters`, `perf record --off-cpu`, `perf lock contention -b`, `perf trace`'s
+  BPF syscall augmentation, `perf kwork`, `perf ftrace latency --use-bpf`, sample filters): the BPF programs are
+  compiled by the NDK clang with the build directory mapped out of their BTF line info, against perf's bundled
+  minimal `vmlinux.h`. The skeleton generator (bootstrap bpftool) runs on the build host; it is built first from
+  the bpftool 7.8.1 release source the bpftool recipe pins, with `SKIP_CRYPTO=1` and the builder's gcc, libelf
+  and zlib, because the kernel tree's `tools/bpf/bpftool` always links libcrypto and perf's own rule would hand
+  the target `LDFLAGS` to its host link.
+- jevents: the builder's python3 generates the arm64 PMU event tables (`pmu-events/arch/arm64`), so named events of
+  the arm64 cores are compiled in. No python is linked into perf.
+- C++ symbol demangling: `__cxa_demangle` from the NDK's static `libc++abi.a` (`-l:libc++abi.a`, as the ltrace
+  recipe), with `EXCLUDE_EXTLIBS=-lstdc++`.
+- Static link helpers: the static branch of perf's makefiles names `-lbz2` and `-lebl` for libdw (libebl is part
+  of `libdw.a` since elfutils 0.177, elfutils is built without bzip2) and the pthread-barrier probe names
+  `-lpthread` (part of bionic's libc); empty archives answer those names, as the ecapture recipe does for
+  `-lpthread`. libelf needs `-lz` in every feature probe. perf builds libbpf with `EXTRA_CFLAGS=-fPIC` only, so the
+  dependency headers come in through `CPATH`. bionic's `<sys/cdefs.h>` defines `__always_inline` without `inline`,
+  so `tools/include/linux/compiler.h` keeps that definition and its unused static helpers warn; libperf and libbpf
+  compile with their own `-Werror`, so that warning is passed as `-Wno-error=unused-function`. `qsort_r()`
+  (`util/symbol-elf.c`) is declared for the build (`-include`; it is in the static `libc.a`, as for bpftool).
+- The recipe stops unless `FEATURE-DUMP` shows libelf, libdw, libtraceevent, zlib, lzma and libzstd, the bionic
+  probe built, and `.config-detected` has `CONFIG_LIBELF`, `CONFIG_LIBDW`, `CONFIG_LIBDW_DWARF_UNWIND`,
+  `CONFIG_DWARF_UNWIND`, `CONFIG_LIBTRACEEVENT`, `CONFIG_TRACE`, `CONFIG_ZLIB`, `CONFIG_LZMA`, `CONFIG_ZSTD`,
+  `CONFIG_LIBBPF`, `CONFIG_PERF_BPF_SKEL` and `CONFIG_CXX_DEMANGLE`.
+- Patch 0001: perf's temporary files (`.gnu_debugdata` decompression, the vDSO copy, tracing data for a pipe, the
+  inject guest session, decompressed kernel modules, the kcore extract) are made in `/data/local/tmp` instead of
+  `/tmp`, in their fixed-size templates. `/tmp/perf-<pid>.map` (written by JIT runtimes) keeps its name.
+- Patch 0002: on Android, `tools/include/linux/types.h` defines `__poll_t` (bionic's `<sys/epoll.h>` uses it) and
+  `tools/include/uapi/linux/in.h` hands over to bionic's own `linux/in.h` (`#include_next`), whose types match
+  bionic's `<netinet/in.h>`.
+- Patch 0003: the Intel PT decoder's log buffer uses bionic's `funopen()` instead of glibc's `fopencookie()`.
+- Patch 0004: `util/genelf.h` (jitdump) uses glibc's expansions of the `ELF_ST_*` symbol macros, which bionic's
+  `linux/elf.h` defines differently (they would expand to themselves).
+- Patch 0005: runtime data under `share/perf`: the tips of `perf report` (`$ALTDIR/share/perf/tips/tips.txt`) and
+  the syscall groups of `perf trace -e` (`$ALTDIR/share/perf/strace/groups/`), shipped from the source tree; the
+  fallback tips directory (`DOCDIR`, upstream the build tree's `Documentation/`) is the same directory.
+- Features of the build (from `FEATURE-DUMP` and `.config-detected` of the build): libelf, libdw (DWARF line and
+  variable info, `perf probe`, DWARF unwinding with `--call-graph dwarf`), libbpf with the BPF skeletons,
+  libtraceevent (`perf trace`, `perf sched`, `perf kmem`, `perf lock`, tracepoint formats), jitdump, zlib, lzma, zstd
+  (`perf record -z`), C++ demangling, the arm64 PMU event tables. Probes that are 0 on bionic: `backtrace` (the static
+  link of bionic's `backtrace_symbols_fd()` needs `dladdr()`), `file-handle` (the probe's `struct file_handle` and
+  `name_to_handle_at()` are not declared by bionic's headers at API 35), `pthread-attr-setaffinity-np` (not in
+  bionic), `libaio` (no `<aio.h>`), `sdt` (no `<sys/sdt.h>`).
+- Licences: the kernel's `COPYING` and the `LICENSES/` texts the compiled sources name (GPL-2.0, LGPL-2.1,
+  BSD-2-Clause, Linux-syscall-note). The SPDX tags of the compiled files: GPL-2.0-only for perf and most of
+  `tools/`, GPL-2.0-or-later for the x86 instruction decoder of the Intel PT decoder, LGPL-2.1-only, (LGPL-2.1 OR
+  BSD-2-Clause) for libbpf, libperf, libapi and the generated skeletons, (GPL-2.0-only OR BSD-2-Clause) for the
+  BPF programs, the uapi headers with the Linux-syscall-note.
+
+Why:
+- Static: perf resolves no host names. The kernel's libraries and libdw are linked in, so the program needs no
+  files besides its tips and syscall groups.
+- Left out, each needing a library this tree does not build or a feature that cannot work in a static bionic program:
+  python and perl scripting (`perf script` with `-s`; perf-core scripts are not shipped), the slang TUI (`perf report`
+  and `perf top` print to the terminal as with `--stdio`), GTK, libunwind (DWARF unwinding uses libdw), libnuma (`perf
+  bench numa`), libpfm4, babeltrace2 (`perf data convert --to-ctf`), capstone, libbfd and debuginfod. LLVM: the tree's
+  llvm recipe builds only the BPF target (`LLVM_TARGETS_TO_BUILD=BPF`, for bpftrace), so perf's libLLVM support
+  (source lines and disassembly through LLVM) would not cover arm64 code; perf uses libdw and its own code instead.
+  dlopen-based parts (`perf script --dlfilter`, libtraceevent plugins) cannot load anything, because the static
+  `libdl.a` is a stub. libcap and lz4: this perf has no feature that uses them.
+- `/data/local/tmp` as a fixed path (patch 0001) instead of `$TMPDIR`: perf's templates are fixed-size buffers,
+  and perf needs root (or a lowered `perf_event_paranoid`) for system-wide work; `/data/local/tmp` is writable for
+  root and the shell user.
+- The build-id cache is `$HOME/.debug` (or `$PERF_BUILDID_DIR`); when it cannot be written (root's `HOME` is
+  often `/`), `perf record` goes on without caching (`perf record --no-buildid-cache` skips it).

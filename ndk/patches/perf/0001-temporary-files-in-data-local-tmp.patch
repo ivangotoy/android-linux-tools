@@ -1,0 +1,79 @@
+perf: temporary files in /data/local/tmp instead of /tmp
+
+Android has no /tmp. perf makes six kinds of mkstemp() files there: the decompressed
+.gnu_debugdata (MiniDebugInfo) of an ELF file while reading its symbols (util/symbol-elf.c), the copy of the vDSO
+for perf record (util/vdso.c), the tracing data of perf record to a pipe (util/trace-event-info.c), the guest
+session of perf inject --guest-data (builtin-inject.c), decompressed kernel modules (util/dso.h,
+KMOD_DECOMP_NAME) and the kcore extract for annotation (util/symbol.h, PERF_KCORE_EXTRACT). Each template keeps
+its fixed-size buffer (sized by the template), now with /data/local/tmp/. The /tmp/perf-<pid>.map files that JIT
+runtimes write are not temporary files of perf and keep their name; perf test's own files are unchanged.
+
+Source: written for android-linux-tools (/data/local/tmp: the temporary directory of the shell user and root on
+Android, also the wrappers' default TMPDIR)
+
+--- a/tools/perf/builtin-inject.c
++++ b/tools/perf/builtin-inject.c
+@@ -1492,7 +1492,7 @@
+ 
+ static int guest_session__start(struct guest_session *gs, const char *name, bool force)
+ {
+-	char tmp_file_name[] = "/tmp/perf-inject-guest_session-XXXXXX";
++	char tmp_file_name[] = "/data/local/tmp/perf-inject-guest_session-XXXXXX";
+ 	struct perf_session *session;
+ 	int ret;
+ 
+--- a/tools/perf/util/dso.h
++++ b/tools/perf/util/dso.h
+@@ -810,7 +810,7 @@
+ int filename__decompress(const char *name, char *pathname,
+ 			 size_t len, int comp, int *err);
+ 
+-#define KMOD_DECOMP_NAME  "/tmp/perf-kmod-XXXXXX"
++#define KMOD_DECOMP_NAME  "/data/local/tmp/perf-kmod-XXXXXX"
+ #define KMOD_DECOMP_LEN   sizeof(KMOD_DECOMP_NAME)
+ 
+ struct kmod_path {
+--- a/tools/perf/util/symbol-elf.c
++++ b/tools/perf/util/symbol-elf.c
+@@ -1108,7 +1108,7 @@
+ 	Elf_Data *scn_data;
+ 	FILE *wrapped;
+ 	size_t shndx;
+-	char temp_filename[] = "/tmp/perf.gnu_debugdata.elf.XXXXXX";
++	char temp_filename[] = "/data/local/tmp/perf.gnu_debugdata.elf.XXXXXX";
+ 	int ret, temp_fd;
+ 
+ 	if (gelf_getehdr(elf, &ehdr) == NULL) {
+--- a/tools/perf/util/symbol.h
++++ b/tools/perf/util/symbol.h
+@@ -194,7 +194,7 @@
+ int file__read_maps(int fd, bool exe, mapfn_t mapfn, void *data,
+ 		    bool *is_64_bit);
+ 
+-#define PERF_KCORE_EXTRACT "/tmp/perf-kcore-XXXXXX"
++#define PERF_KCORE_EXTRACT "/data/local/tmp/perf-kcore-XXXXXX"
+ 
+ struct kcore_extract {
+ 	char *kcore_filename;
+--- a/tools/perf/util/trace-event-info.c
++++ b/tools/perf/util/trace-event-info.c
+@@ -613,7 +613,7 @@
+ 		int temp_fd;
+ 
+ 		snprintf(tdata->temp_file, sizeof(tdata->temp_file),
+-			 "/tmp/perf-XXXXXX");
++			 "/data/local/tmp/perf-XXXXXX");
+ 		if (!mkstemp(tdata->temp_file)) {
+ 			pr_debug("Can't make temp file");
+ 			free(tdata);
+--- a/tools/perf/util/vdso.c
++++ b/tools/perf/util/vdso.c
+@@ -26,7 +26,7 @@
+  */
+ #include "find-map.c"
+ 
+-#define VDSO__TEMP_FILE_NAME "/tmp/perf-vdso.so-XXXXXX"
++#define VDSO__TEMP_FILE_NAME "/data/local/tmp/perf-vdso.so-XXXXXX"
+ 
+ struct vdso_file {
+ 	bool found;

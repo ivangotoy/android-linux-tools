@@ -1,0 +1,45 @@
+perf: Intel PT decoder log buffer with funopen() on Android
+
+util/intel-pt-decoder/intel-pt-log.c (built on every architecture: perf decodes Intel PT data recorded on x86)
+keeps the decoder log in a ring buffer behind a FILE made with glibc's fopencookie(). bionic has no
+fopencookie(); it has the BSD funopen(), whose write function takes and returns int sizes. On Android the same
+write and close functions are used through funopen() and a small int-size wrapper.
+
+Source: written for android-linux-tools (funopen() as declared in bionic's <stdio.h>)
+
+--- a/tools/perf/util/intel-pt-decoder/intel-pt-log.c
++++ b/tools/perf/util/intel-pt-decoder/intel-pt-log.c
+@@ -125,19 +125,33 @@
+ 	return 0;
+ }
+ 
++#ifdef __ANDROID__
++/* bionic has no fopencookie(); its funopen() takes a write function with int sizes */
++static int log_buf__write_int(void *cookie, const char *buf, int size)
++{
++	return log_buf__write(cookie, buf, size);
++}
++#endif
++
+ static FILE *log_buf__open(struct log_buf *b, FILE *backend, unsigned int sz)
+ {
++#ifndef __ANDROID__
+ 	cookie_io_functions_t fns = {
+ 		.write = log_buf__write,
+ 		.close = log_buf__close,
+ 	};
++#endif
+ 	FILE *file;
+ 
+ 	memset(b, 0, sizeof(*b));
+ 	b->buf_sz = sz;
+ 	b->buf = malloc(b->buf_sz);
+ 	b->backend = backend;
++#ifdef __ANDROID__
++	file = funopen(b, NULL, log_buf__write_int, NULL, log_buf__close);
++#else
+ 	file = fopencookie(b, "a", fns);
++#endif
+ 	if (!file)
+ 		zfree(&b->buf);
+ 	return file;

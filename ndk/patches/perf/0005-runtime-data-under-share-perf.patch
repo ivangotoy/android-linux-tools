@@ -1,0 +1,36 @@
+perf: runtime data under share/perf, no build directory compiled in
+
+perf reads two kinds of runtime data through its compiled-in prefix: the tips of perf report (tipdir,
+share/doc/perf-tip) and the syscall groups of perf trace -e (STRACE_GROUPS_DIR, share/perf-core/strace/groups).
+Both are under share/perf here (share/perf/tips, share/perf/strace/groups), the module's one directory per tool.
+builtin-report.o also gets DOCDIR = $(srcdir)/Documentation, the source tree perf was built in, as a fallback
+place for tips.txt "for people who don't install perf": that directory does not exist on the device and a build
+directory must not be compiled into the program, so DOCDIR is the tips directory as well.
+
+Source: written for android-linux-tools
+
+--- a/tools/perf/Build
++++ b/tools/perf/Build
+@@ -52,7 +52,7 @@
+ 			      -DPREFIX="BUILD_STR($(prefix_SQ))"
+ CFLAGS_builtin-trace.o	   += -DSTRACE_GROUPS_DIR="BUILD_STR($(STRACE_GROUPS_DIR_SQ))"
+ CFLAGS_builtin-report.o	   += -DTIPDIR="BUILD_STR($(tipdir_SQ))"
+-CFLAGS_builtin-report.o	   += -DDOCDIR="BUILD_STR($(srcdir_SQ)/Documentation)"
++CFLAGS_builtin-report.o	   += -DDOCDIR="BUILD_STR($(tipdir_SQ))"
+ 
+ perf-util-y += util/
+ perf-util-y += arch/
+--- a/tools/perf/Makefile.config
++++ b/tools/perf/Makefile.config
+@@ -1214,9 +1214,9 @@
+ perf_examples_dir = lib/perf/examples
+ sharedir = $(prefix)/share
+ template_dir = share/perf-core/templates
+-STRACE_GROUPS_DIR = share/perf-core/strace/groups
++STRACE_GROUPS_DIR = share/perf/strace/groups
+ htmldir = share/doc/perf-doc
+-tipdir = share/doc/perf-tip
++tipdir = share/perf/tips
+ srcdir = $(srctree)/tools/perf
+ ifeq ($(prefix),/usr)
+ sysconfdir = /etc

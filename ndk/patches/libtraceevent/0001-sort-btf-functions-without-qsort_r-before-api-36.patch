@@ -1,0 +1,43 @@
+libtraceevent: sort the BTF functions without qsort_r() before Android API 36
+
+bionic declares qsort_r() from API 36 on. Before that, trace-btf.c sorts with qsort() and a comparison wrapper
+that takes the BTF context from a thread-local pointer, set around the call (the sort runs in the calling
+thread only). Newer API levels and other C libraries keep qsort_r().
+
+Source: written for android-linux-tools (the bpftool recipe of this tree declares the hidden qsort_r() of the
+static libc.a instead; libtraceevent is also linked into the dynamic trace-cmd, and libc.so of API 35 has no
+qsort_r())
+
+--- a/src/trace-btf.c
++++ b/src/trace-btf.c
+@@ -159,6 +159,15 @@
+ 	return strcmp(name_a, name_b);
+ }
+ 
++#if defined(__ANDROID__) && __ANDROID_API__ < 36
++static __thread struct tep_btf *cmp_funcs_btf;
++
++static int cmp_funcs_qsort(const void *A, const void *B)
++{
++	return cmp_funcs(A, B, cmp_funcs_btf);
++}
++#endif
++
+ struct tcmd_search {
+ 	struct tep_btf		*btf;
+ 	const char		*name;
+@@ -217,7 +226,14 @@
+ 		type = (void *)type + size;
+ 	}
+ 
++#if defined(__ANDROID__) && __ANDROID_API__ < 36
++	/* bionic has qsort_r() from API 36 on */
++	cmp_funcs_btf = btf;
++	qsort(btf->funcs, btf->nr_funcs, sizeof(btf->funcs[0]), cmp_funcs_qsort);
++	cmp_funcs_btf = NULL;
++#else
+ 	qsort_r(btf->funcs, btf->nr_funcs, sizeof(btf->funcs[0]), cmp_funcs, btf);
++#endif
+ 	return 0;
+ }
+ 

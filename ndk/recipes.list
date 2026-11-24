@@ -98,3 +98,5 @@ mosh
 vim
 zsh
 tealdeer
+libtraceevent
+perf

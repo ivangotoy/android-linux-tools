@@ -1,0 +1,46 @@
+perf: bionic's linux/in.h and __poll_t with the tools/include headers
+
+perf and the libbpf it builds put the kernel tree's tools/include and tools/include/uapi before the system
+headers. Two of those copies clash with bionic, whose sysroot carries its own processed kernel headers:
+- bionic's <sys/epoll.h> includes linux/eventpoll.h, whose EPOLL* constants are casts to __poll_t. With
+  tools/include first, <linux/types.h> is tools/include/linux/types.h, which does not define __poll_t (the
+  kernel's include/uapi/linux/types.h does). Added there for Android.
+- bionic's <netinet/in.h> includes linux/in.h and expects bionic's version (struct sockaddr_storage); the tools
+  copy uses struct __kernel_sockaddr_storage, which bionic does not define, and breaks in_addr_t in
+  <arpa/inet.h>. On Android the tools copy hands over to bionic's linux/in.h (#include_next).
+
+Source: written for android-linux-tools (the __poll_t typedef is the line of the kernel's
+include/uapi/linux/types.h)
+
+--- a/tools/include/linux/types.h
++++ b/tools/include/linux/types.h
+@@ -75,6 +75,11 @@
+ typedef __u16 __bitwise __sum16;
+ typedef __u32 __bitwise __wsum;
+ 
++#ifdef __ANDROID__
++/* bionic's linux/eventpoll.h (included by <sys/epoll.h>) uses __poll_t */
++typedef unsigned __bitwise __poll_t;
++#endif
++
+ #ifdef CONFIG_PHYS_ADDR_T_64BIT
+ typedef u64 phys_addr_t;
+ #else
+--- a/tools/include/uapi/linux/in.h
++++ b/tools/include/uapi/linux/in.h
+@@ -16,6 +16,10 @@
+  *		as published by the Free Software Foundation; either version
+  *		2 of the License, or (at your option) any later version.
+  */
++#ifdef __ANDROID__
++/* bionic's own linux/in.h, whose types match <netinet/in.h> and <sys/socket.h> */
++#include_next <linux/in.h>
++#else
+ #ifndef _UAPI_LINUX_IN_H
+ #define _UAPI_LINUX_IN_H
+ 
+@@ -335,3 +339,4 @@
+ 
+ 
+ #endif /* _UAPI_LINUX_IN_H */
++#endif /* __ANDROID__ */

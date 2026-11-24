@@ -1,4 +1,4 @@
-# libelf (for libbpf/bpftool, bcc, bpftrace, ltrace) and the programs eu-stack, eu-readelf, eu-nm, eu-unstrip,
+# libelf (for libbpf/bpftool, bcc, bpftrace, ltrace, perf), libdw (for perf) and the programs eu-stack, eu-readelf, eu-nm, eu-unstrip,
 # eu-addr2line, eu-strip, eu-elflint, eu-elfcmp, eu-size, eu-elfclassify. argp (argp-standalone) and obstack (musl-obstack) are linked into the programs only.
 VERSION=0.197
 URL=https://sourceware.org/elfutils/ftp/$VERSION/elfutils-$VERSION.tar.bz2
@@ -65,4 +65,10 @@ build() {
   cp libelf/libelf.h libelf/gelf.h libelf/nlist.h "$PKGDIR/include/"
   mkdir -p "$PKGDIR/include/elfutils"
   cp libelf/elf-knowledge.h "$PKGDIR/include/elfutils/" 2>/dev/null || true
+  # libdw (libdw.a contains libdwfl, libdwelf, libebl, the backends and libcpu) and its installed headers for perf,
+  # in a subdirectory of the package that only perf names (LIBDW_DIR), so no other dependant finds a libdw
+  mkdir -p "$PKGDIR/libdw/lib" "$PKGDIR/libdw/include/elfutils"
+  cp libdw/libdw.a "$PKGDIR/libdw/lib/"
+  cp libdw/dwarf.h "$PKGDIR/libdw/include/"
+  cp libdw/libdw.h libdw/known-dwarf.h libdwfl/libdwfl.h libdwelf/libdwelf.h version.h "$PKGDIR/libdw/include/elfutils/"
 }
