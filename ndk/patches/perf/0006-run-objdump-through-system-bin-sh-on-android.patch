@@ -1,0 +1,23 @@
+perf: run objdump through /system/bin/sh on Android
+
+perf annotate (and perf report/top when they annotate) disassembles with an objdump command line started as
+"/bin/sh -c <command>" (util/disasm.c). The shell of Android is /system/bin/sh (the zsh patch 0002 of this tree
+makes the same change); on Android the command line is started with /system/bin/sh. The objdump itself is still
+found through PATH (or --objdump).
+
+Source: written for android-linux-tools
+
+--- a/tools/perf/util/disasm.c
++++ b/tools/perf/util/disasm.c
+@@ -1516,7 +1516,11 @@
+ 	char *line;
+ 	size_t line_len;
+ 	const char *objdump_argv[] = {
++#ifdef __ANDROID__
++		"/system/bin/sh",
++#else
+ 		"/bin/sh",
++#endif
+ 		"-c",
+ 		NULL, /* Will be the objdump command to run. */
+ 		"--",

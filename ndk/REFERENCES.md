@@ -2615,6 +2615,12 @@ libsubcmd and libsymbol are built and linked in by perf's makefiles.
 - Patch 0005: runtime data under `share/perf`: the tips of `perf report` (`$ALTDIR/share/perf/tips/tips.txt`) and
   the syscall groups of `perf trace -e` (`$ALTDIR/share/perf/strace/groups/`), shipped from the source tree; the
   fallback tips directory (`DOCDIR`, upstream the build tree's `Documentation/`) is the same directory.
+- Patch 0006: `perf annotate` (and the annotation in `perf report`/`perf top`) starts its objdump command line with
+  `/system/bin/sh -c` on Android instead of `/bin/sh -c`.
+- External programs: annotation runs `objdump` and source-line lookups (`perf report --sort srcline`,
+  `perf annotate -l`) run `addr2line`, both found through `PATH` (`--objdump` and `--addr2line` name others); without
+  libLLVM and libbfd perf has no built-in disassembler or addr2line. The module's GNU binutils `objdump` and
+  `addr2line` serve them.
 - Features of the build (from `FEATURE-DUMP` and `.config-detected` of the build): libelf, libdw (DWARF line and
   variable info, `perf probe`, DWARF unwinding with `--call-graph dwarf`), libbpf with the BPF skeletons,
   libtraceevent (`perf trace`, `perf sched`, `perf kmem`, `perf lock`, tracepoint formats), jitdump, zlib, lzma, zstd
@@ -2636,7 +2642,8 @@ Why:
   and `perf top` print to the terminal as with `--stdio`), GTK, libunwind (DWARF unwinding uses libdw), libnuma (`perf
   bench numa`), libpfm4, babeltrace2 (`perf data convert --to-ctf`), capstone, libbfd and debuginfod. LLVM: the tree's
   llvm recipe builds only the BPF target (`LLVM_TARGETS_TO_BUILD=BPF`, for bpftrace), so perf's libLLVM support
-  (source lines and disassembly through LLVM) would not cover arm64 code; perf uses libdw and its own code instead.
+  (source lines and disassembly through LLVM) would not cover arm64 code; perf runs the module's `objdump` and
+  `addr2line` (GNU binutils) instead.
   dlopen-based parts (`perf script --dlfilter`, libtraceevent plugins) cannot load anything, because the static
   `libdl.a` is a stub. libcap and lz4: this perf has no feature that uses them.
 - `/data/local/tmp` as a fixed path (patch 0001) instead of `$TMPDIR`: perf's templates are fixed-size buffers,
