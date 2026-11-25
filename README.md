@@ -535,11 +535,19 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `/var/run` pid file (Android has no `/var`). No libtraceevent plugins are shipped; trace-cmd looks for them in
   `$TRACEEVENT_PLUGIN_DIR` and `$HOME/.local/lib/traceevent/plugins` (`trace-cmd report -N` loads none). No
   libaudit (`trace-cmd profile` prints system call numbers) and no python bindings.
-- stress-ng 0.22.02 (`stress-ng`, static): upstream's static build. Stressors that need POSIX AIO, message queues
-  or `pthread_cancel()`, which bionic does not have, are stubs that report what they were built without. Temporary
-  files go to `--temp-path` (default: the current directory), so run it from a writable directory such as
-  `/data/local/tmp` or pass `--temp-path`. `stress-ng` is the upstream name, not an `-ng` rename by the
-  installer.
+- stress-ng 0.22.02 (`stress-ng`, static): upstream's static build. 73 stressors are built as stubs:
+  `stress-ng --<name> 1` skips them with "stressor will be skipped, it is not implemented on this system" and the
+  reason they were built without. stress-ng's probes for librt and pthread support fail on bionic (no `pthread_cancel()`, POSIX
+  AIO or message queues); the reason of 30 stubs names librt or pthread support: `bad-ioctl`, `clock`, `close`,
+  `dev`, `epoll`, `epollmany`, `exit-group`, `fd-race`, `flipflop`, `hrtimers`, `hugepage`, `inode-flags`,
+  `loadavg`, `mcontend`, `membarrier`, `memthrash`, `mq`, `mtx`, `mutex`, `nanosleep`, `prio-inv`, `procfs`,
+  `pthread`, `sem`, `shm`, `sleep`, `sleepstorm`, `sysfs`, `timer`, `vma`. The other 43 stubs: `acct`, `acl`, `aio`,
+  `aiol`, `apparmor`, `context`, `crypt`, `dfp`, `dynlib`, `eigen`, `eventfd`, `factor`, `fanotify`, `gpu`,
+  `handle`, `inotify`, `ioport`, `ipsec-mb`, `jpeg`, `judy`, `key`, `lockbus`, `mincore`, `mmaprandom`, `mpfr`,
+  `mremap`, `ovpn`, `pkey`, `plugin`, `prime`, `rdrand`, `readahead`, `regs`, `remap`, `rseq`, `sctp`, `sendfile`,
+  `smi`, `stackmmap`, `tlb-numa`, `tsc`, `x86cpuid`, `x86syscall`. Temporary files go to `--temp-path` (default: the
+  current directory), so run it from a writable directory such as `/data/local/tmp` or pass `--temp-path`.
+  `stress-ng` is the upstream name, not an `-ng` rename by the installer.
 - util-linux 2.42.4 also provides `nsenter-ng`, `unshare-ng`, `lsns`, `losetup`, `dmesg`, `wipefs`, `fallocate`,
   `zramctl`, `taskset`, `chrt`, `ionice`, `prlimit`, `rfkill`, `hexdump` and `script`; libcap `getcap`/`setcap`;
   libcap-ng `pscap`, `netcap`, `filecap`; e2fsprogs `debugfs`, `dumpe2fs`, `e2image`, `filefrag`; f2fs-tools
