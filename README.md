@@ -732,3 +732,7 @@ are in `share/licenses/ndk/<package>/`, next to the patches applied to it. The n
 library (bionic, linked into every program) and sysroot headers are in `share/licenses/ndk/android-ndk-sysroot/NOTICE`. The patches in `ndk/patches/` (and
 those copies) keep the terms of their upstream authors. The source of every bundled tool is the upstream
 tarball named, with its sha256, in its recipe and in `MANIFEST.json`, plus the patches in `ndk/patches/`.
+
+## More KernelSU modules
+
+Check out my other great KernelSU modules here: https://git.digtvbg.com/explore/repos?q=kernelsu-module&topic=1
