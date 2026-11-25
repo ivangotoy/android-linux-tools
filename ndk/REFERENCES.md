@@ -2700,3 +2700,37 @@ Why:
   second definition, so no rename is needed.
 - No audit (no libaudit recipe; `trace-cmd profile` uses it to print system call names instead of numbers), no
   python bindings.
+
+### stress-ng 0.22.02 (static)
+| Source | Observed |
+|---|---|
+| AOSP | absent (the repository index has no stress-ng) |
+| upstream `README.md`, `README.Android` | README.md's static build for Android: `CC=aarch64-linux-android<API>-clang`, `STATIC=1 make`; README.Android describes older GCC cross builds (`STATIC=1 make ARCH=arm`) |
+| Alpine community/stress-ng | 0.22.02, plain `make`, judy, libaio, libbsd, lksctp-tools, zlib [U] |
+| Arch stress-ng | 0.22.02, plain `make`, many optional libraries (acl, apparmor, gmp, judy, kmod, libbsd, libjpeg-turbo, lksctp-tools, mpfr, xxhash), no patches |
+| Debian stress-ng | 0.22.02-1 (sid), plain make [U] |
+| OpenWrt packages utils/stress-ng | 0.22.01, `KERNEL=Linux`, optional libraries switched off with empty `LIB_*=` variables |
+| buildroot package/stress-ng | 0.21.02, `PRESERVE_CFLAGS=1` |
+| nixpkgs stress-ng | 0.22.02, plain make |
+
+Chosen approach: the GitHub tag archive of the signed tag `V0.22.02` (tag object
+`e8e8443c56e7ea4054e4f12cbdff0ee195fd6120`, commit `e1a93515da37db1e1b0d07f6ed932c83b7cefd3d`, Colin Ian King key
+`7062DAA4F001B9C6616700CF68C287DFC6A80226`); the archive's files equal `git archive` of the tag. `make stress-ng
+STATIC=1 KERNEL=Linux PRESERVE_CFLAGS=1` with the NDK clang and the flags of `ndk/lib/env.sh` (`KERNEL` is pinned
+instead of the build host's `uname -s`; `SOURCE_DATE_EPOCH` replaces the build time). No dependencies: of the
+optional libraries that `Makefile.config` probes by linking, only the NDK's zlib (and libatomic) are found.
+- Patch 0001: on bionic, `struct ioctl_termios` of `stress-pty.c` and `stress-dev.c` is `struct termios`, which
+  bionic takes from the kernel's `asm/termbits.h` itself (the upstream rename of that header's struct would leave
+  one of the two names undefined).
+- Licence: `COPYING` (GPL-2.0); the sources are GPL-2.0-or-later.
+
+Why:
+- Static: no stressor in this build resolves host names (`stress-ovpn.c`'s `getaddrinfo()` is compiled only with
+  libnl, which is not linked).
+- Not detected on bionic: the `HAVE_LIB_PTHREAD` probe needs `pthread_cancel()`, which bionic does not have, and the
+  `HAVE_LIB_RT` probe needs POSIX AIO and message queues (`<aio.h>`, `<mqueue.h>`), which bionic does not have.
+  Stressors that need them are compiled as stubs that say what they were built without ("built without librt,
+  threads.h or pthread support" and similar). Empty `libpthread.a`/`librt.a` archives do not change that (the
+  probes fail on the missing functions), so none are added.
+- Temporary files go to `--temp-path`, default the current directory (upstream's default; Android's `/` is
+  read-only, so run it from a writable directory such as `/data/local/tmp` or pass `--temp-path`).

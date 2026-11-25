@@ -1,0 +1,44 @@
+stress-ng: struct ioctl_termios on bionic
+
+stress-pty.c and stress-dev.c include <asm/termbits.h> with termios renamed to ioctl_termios, to get the
+kernel's struct termios for the TCGETS/TCSETS ioctls next to the C library's struct termios. bionic's
+<termios.h> uses the kernel's struct itself (it includes asm/termbits.h): in stress-pty.c the renamed include
+comes first and leaves struct termios undefined, in stress-dev.c it comes after and leaves struct ioctl_termios
+undefined. On bionic both names are the same struct, so ioctl_termios is defined as termios there.
+
+Source: written for android-linux-tools
+
+--- a/stress-dev.c
++++ b/stress-dev.c
+@@ -176,7 +176,13 @@
+ #include <poll.h>
+ #endif
+ 
+-#if defined(HAVE_ASM_TERMBITS_H) &&		\
++#if defined(__BIONIC__)
++/*
++ *  bionic's struct termios is the kernel's (asm/termbits.h, included by
++ *  <termios.h>), so it is the ioctl termios as well
++ */
++#define ioctl_termios termios
++#elif defined(HAVE_ASM_TERMBITS_H) &&		\
+     defined(HAVE_ASM_TERMBITS_STRUCT_TERMIOS)
+ /*
+  *  rename termbits termios to ioctl_termios
+--- a/stress-pty.c
++++ b/stress-pty.c
+@@ -18,7 +18,13 @@
+ #include "stress-ng.h"
+ #include "core-ioctl.h"
+ 
+-#if defined(HAVE_ASM_TERMBITS_H) &&		\
++#if defined(__BIONIC__)
++/*
++ *  bionic's struct termios is the kernel's (asm/termbits.h, included by
++ *  <termios.h>), so it is the ioctl termios as well
++ */
++#define ioctl_termios termios
++#elif defined(HAVE_ASM_TERMBITS_H) &&		\
+     defined(HAVE_ASM_TERMBITS_STRUCT_TERMIOS)
+ /*
+  *  rename termbits termios to ioctl_termios

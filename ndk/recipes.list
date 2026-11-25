@@ -102,3 +102,4 @@ libtraceevent
 perf
 libtracefs
 trace-cmd
+stress-ng
