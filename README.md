@@ -10,7 +10,7 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 (adb, fastboot, sparse and super image tools), git, ripgrep, fd, fzf, ncdu, picocom, an NFS mount helper, util-linux
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
-vim), shells (bash, zsh), offline tldr pages (tealdeer))
+vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd and stress-ng)
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -58,6 +58,7 @@ runtime file is in the module's `system/` tree, which the root manager mounts ov
 | `system/etc/android-linux-tools/share/vim/` | `$ALTDIR/share/vim` | Vim runtime files (syntax, ftplugin, indent, colors, autoload, plugin, pack, doc, spell, tutor, ...; compiled-in `$VIM` and `$VIMRUNTIME`) |
 | `system/etc/android-linux-tools/share/zsh/functions/` | `$ALTDIR/share/zsh/functions` | zsh's function library (completion, prompts, VCS_Info, Zle widgets, ...; compiled-in `fpath`) |
 | `system/etc/android-linux-tools/share/tldr/` | `$ALTDIR/share/tldr` | English tldr-pages (`pages.en/<platform>/*.md`, tealdeer's cache layout) for `tldr` without a download |
+| `system/etc/android-linux-tools/share/perf/` | `$ALTDIR/share/perf` | `perf report` tips (`tips/tips.txt`) and the syscall groups of `perf trace -e` (`strace/groups/`) |
 | `system/etc/android-linux-tools/etc/netconfig` | `$ALTDIR/etc/netconfig` | libtirpc's transport database for `mount.nfs` |
 | `system/etc/android-linux-tools/etc/alt-tools.map` | `$ALTDIR/etc/alt-tools.map` | rename map written by `customize.sh`, read by `alt-list` |
 | `system/etc/android-linux-tools/share/android-linux-tools/` | `$ALTSHARE` | `dns-servers`, `origins.txt`, `MANIFEST.json`, `phone-test.sh` |
@@ -110,9 +111,9 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.7-r4)
 
-274 commands plus `alt-list`, 250 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+277 commands plus `alt-list`, 253 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
-(`libz.so` for curl, nmap, dropbear, ltrace, fio, git and the android-tools programs) only, every third-party library
+(`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
 (started by `sar`) and `git-remote-http`/`git-remote-https` (started by `git`). Generated from
 `dist/MANIFEST-v2.json` of the v2.7-r4 build.
@@ -397,6 +398,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim |
 | `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
+| `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note |
+| `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |
+| `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -410,7 +414,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   image also has Go 1.27.3 (dl.google.com, pinned size and SHA-256) for eCapture and fzf, `bc` for eCapture's kernel
   headers, Rust 1.99.1 (static.rust-lang.org: `rustc`, `cargo` and the `aarch64-linux-android` standard library, pinned
   sizes and SHA-256) for ripgrep, fd and tealdeer, and the builder's own libelf/zlib headers for the native bpftool that
-  generates the libbpf-tools skeletons.
+  generates the BPF skeletons of the libbpf-tools and perf.
 - Target `aarch64-linux-android35`. API 35 (Android 15) is the floor, so bionic functions up to API 35 are used directly. `ndk/lib/api-site.py` generates a `CONFIG_SITE` that
   marks every bionic function introduced after API 35 as unavailable (the static `libc.a` contains them, so
   configure link tests would otherwise find them).
@@ -420,7 +424,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   arping-ng, tracepath-ng, ncat, iftop, wg-quick, awg, awg-quick, nmap, nping, openssl, dropbear, dbclient/ssh, scp,
   dropbearkey, dropbearconvert, gdbserver, ltrace, fio, nstat, ifstat, lnstat, genl, devlink, rtmon, nslookup, delv,
   nsupdate, procan, filan, rg, fd, mount.nfs (and its three other names), git, adb, fastboot, simg2img, img2simg,
-  lpunpack, lpmake, vim, tldr. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
+  lpunpack, lpmake, vim, tldr, trace-cmd. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
   programs) link the NDK libc++ statically.
 - DNS: no resolv.conf is read or written. Dynamic tools resolve names through bionic/netd. `drill` (ldns) talks
   to a DNS server directly; without `@server` its wrapper adds `@<first DNS server of the active default
@@ -514,6 +518,28 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `HOME` is often `/`), the wrapper sets `XDG_CACHE_HOME` to `/data/local/android-linux-tools/cache` for root
   (created 0700; left unset if that fails) and to `$TMPDIR/.cache` for other users. No pages are downloaded
   unless `--update` is given or auto-update is turned on in tealdeer's config file.
+- perf 6.18.65 (`perf`, from the longterm kernel's `tools/perf`, static): libelf and libdw (elfutils; DWARF line and
+  variable info, `perf probe`, `--call-graph dwarf`), libtraceevent 1.9.1 (`perf trace`, `perf sched`, `perf kmem`,
+  `perf lock`), the kernel tree's libbpf with the BPF skeletons (`perf stat --bpf-counters`, `perf record --off-cpu`,
+  `perf lock contention -b`, ...), the arm64 PMU event tables, zstd (`perf record -z`), xz and C++ demangling. No
+  python or perl scripting, no TUI (reports print to the terminal), no libunwind, libnuma, libpfm4, babeltrace2,
+  capstone, libLLVM or libbfd; `perf script --dlfilter` and libtraceevent plugins cannot be loaded by a static
+  program. Temporary files (MiniDebugInfo decompression, the vDSO copy, decompressed kernel modules, ...) go to
+  `/data/local/tmp`. perf needs root (or a lowered `/proc/sys/kernel/perf_event_paranoid`) for system-wide and
+  kernel profiling; when `HOME` is not writable the build-id cache (`$HOME/.debug`, or `$PERF_BUILDID_DIR`) is
+  skipped (`perf record --no-buildid-cache` skips it always).
+- trace-cmd 3.4 (`trace-cmd`, dynamic): the ftrace front end (`record`, `report`, `start`/`stop`/`show`, `stat`,
+  `list`, `profile`, `stream`, `listen`, `agent`, ...) with libtracefs 1.8.4, libtraceevent and zstd linked in and
+  the system `libz.so`; trace files are compressed with zstd by default. It needs root and tracefs. Decompressed
+  data of compressed trace files goes to `/data/local/tmp`; `record --daemonize` and `listen -D` run without their
+  `/var/run` pid file (Android has no `/var`). No libtraceevent plugins are shipped; trace-cmd looks for them in
+  `$TRACEEVENT_PLUGIN_DIR` and `$HOME/.local/lib/traceevent/plugins` (`trace-cmd report -N` loads none). No
+  libaudit (`trace-cmd profile` prints system call numbers) and no python bindings.
+- stress-ng 0.22.02 (`stress-ng`, static): upstream's static build. Stressors that need POSIX AIO, message queues
+  or `pthread_cancel()`, which bionic does not have, are stubs that report what they were built without. Temporary
+  files go to `--temp-path` (default: the current directory), so run it from a writable directory such as
+  `/data/local/tmp` or pass `--temp-path`. `stress-ng` is the upstream name, not an `-ng` rename by the
+  installer.
 - util-linux 2.42.4 also provides `nsenter-ng`, `unshare-ng`, `lsns`, `losetup`, `dmesg`, `wipefs`, `fallocate`,
   `zramctl`, `taskset`, `chrt`, `ionice`, `prlimit`, `rfkill`, `hexdump` and `script`; libcap `getcap`/`setcap`;
   libcap-ng `pscap`, `netcap`, `filecap`; e2fsprogs `debugfs`, `dumpe2fs`, `e2image`, `filefrag`; f2fs-tools
@@ -591,14 +617,14 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR`/`PATCHES_FROM` (download name, source directory,
   patch directory) and a `build()` function. Runtime data of a program (nmap's,
   ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
-  library, tealdeer's tldr pages, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
+  library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from
   `ndk/module/<recipe>/` (git's `gitconfig`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
   and dependency hashes.
   A failed recipe stops the build before packaging. All recipes share `.work/ndk/dl/`: the build stops before any
   download if two recipes name different files (different SHA256) the same.
 - Patches are applied in order; each starts with a header saying why and citing its source (termux-packages,
-  buildroot, or written for this module).
+  buildroot, Debian, or written for this module).
 - Reproducible: two `./build-ndk.sh --clean` runs give byte-identical binaries, ZIP and MANIFEST
   (`SOURCE_DATE_EPOCH`, `-ffile-prefix-map`, sorted ZIP entries, fixed mtimes, `zip -X -D` in TZ=UTC; for `ecapture`,
   go-bindata's `-modtime` records `SOURCE_DATE_EPOCH` instead of the build-time mtimes of the embedded BPF objects).
@@ -677,6 +703,9 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   caller's `TMPDIR`, for root the root-only `/data/local/android-linux-tools/tmp`), the self-check has version
   checks for the commands added since v2.4, and the licence files add the texts of rizin's bundled capstone-next,
   libdemangle, libmspack, zydis and Zycore, and a note that eCapture's Go module elibpcap declares no licence.
+- v2.8-r1: adds perf 6.18.65 (with libtraceevent 1.9.1 and libdw), trace-cmd 3.4 (with libtracefs 1.8.4) and
+  stress-ng 0.22.02, and the self-check has version checks for them; the other programs are built from the same
+  sources as in v2.7-r4.
 
 ## Licences
 
