@@ -89,8 +89,9 @@ RUN curl -fsSL --retry 5 --connect-timeout 30 --speed-limit 1 --speed-time 60 -o
  && test "$(/opt/rust/bin/rustc --version | cut -d' ' -f2)" = "${RUST_VERSION}" \
  && test -d /opt/rust/lib/rustlib/aarch64-linux-android/lib
 
-# Host libelf and zlib headers for the native bootstrap bpftool that generates the BPF skeletons of the bcc
-# libbpf-tools (libbpf-tools recipe). From the same snapshot, a separate layer after the ones above.
+# Host libelf and zlib headers for the native bootstrap bpftools that generate the BPF skeletons of the bcc
+# libbpf-tools (libbpf-tools recipe) and of perf (perf recipe). From the same snapshot, a separate layer after the
+# ones above.
 RUN apt-get -o Acquire::Retries=5 update \
  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends libelf-dev zlib1g-dev \
  && apt-get clean && rm -rf /var/lib/apt/lists/*

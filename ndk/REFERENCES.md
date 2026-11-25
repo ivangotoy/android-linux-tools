@@ -39,7 +39,7 @@ Builder facts (`ndk/Dockerfile`, `ndk/lib/env.sh`):
   `108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE`, from static.rust-lang.org/rust-key.gpg.ascii) were verified at pin
   time. Installed in `/opt/rust` with the tarballs' `install.sh`; no rustup. And Debian trixie `libelf-dev` and
   `zlib1g-dev` from the same snapshot: headers and libraries of the builder itself, for the native bootstrap
-  bpftool of the libbpf-tools recipe.
+  bpftools of the libbpf-tools and perf recipes.
 - Target `aarch64-linux-android`, API 35, compiler `aarch64-linux-android35-clang`, `llvm-ar`/`ld.lld`.
 - CFLAGS `-O2 -g0 -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffunction-sections -fdata-sections` plus
   `-ffile-prefix-map` for the build paths; LDFLAGS `-Wl,--gc-sections -Wl,--build-id=sha1`; `pkgconf --static`
