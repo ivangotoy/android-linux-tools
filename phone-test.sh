@@ -536,6 +536,22 @@ vchk dump.exfat 'exfatprogs version' -V
 vchk mkfs.fat '^mkfs\.fat [0-9]' --help
 vchk fsck.fat 'Usage: .*fsck\.fat \[OPTIONS\]' --help
 vchk fatlabel '^fatlabel [0-9]' -V
+# v2.8 commands: version banner only, nothing on the device changes. trace-cmd prints its version with its usage
+# text, which exits with status 255 (usage() calls exit(-1)): that status is accepted together with the banner.
+vchk perf '^perf version [0-9]' --version
+vchk stress-ng '^stress-ng, version [0-9]' --version
+TCMD=$(tn trace-cmd)
+if [ -z "$TCMD" ]; then
+  missing trace-cmd trace-cmd
+else
+  out=$($TO "$TCMD" -h 2>&1 </dev/null)
+  rc=$?
+  if [ "$rc" -eq 255 ] && printf '%s\n' "$out" | grep -qiE 'trace-cmd version [0-9]'; then
+    result ok trace-cmd
+  else
+    result bad trace-cmd "$rc" "$out"
+  fi
+fi
 
 echo "== functional"
 TMUXDIR_EXISTED=0

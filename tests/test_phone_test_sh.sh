@@ -226,7 +226,7 @@ case "$out" in
   *) bad "phone-test --nonroot inherited TMPDIR: $(echo "$out" | tr '\n' '|')" ;;
 esac
 
-# version/usage checks of the v2.4-v2.7 commands: each command is a stub that accepts only the arguments the check
+# version/usage checks of the v2.4-v2.8 commands: each command is a stub that accepts only the arguments the check
 # must pass and prints the banner the program prints there (made from each print site of the pinned sources; a
 # banner built from argv[0] carries the wrapper's libexec path). Every check must PASS. tldr: in the non-root part.
 L=/system/etc/android-linux-tools/libexec
@@ -270,6 +270,9 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
     ('fsck.fat', '--help', '>Usage: %s/fsck.fat [OPTIONS] DEVICE' % L, 0),
     ('fatlabel', '-V', 'fatlabel 4.2 (2021-01-31)', 0),
     ('tldr', '--help', 'tealdeer 1.9.1: A fast TLDR client', 0),
+    ('perf', '--version', 'perf version 6.18.65', 0),
+    ('stress-ng', '--version', 'stress-ng, version 0.22.02 (clang 21.0.0, aarch64 Linux) \U0001F4BB\U0001F525', 0),
+    ('trace-cmd', '-h', '\ntrace-cmd version 3.4.0 (not-a-git-repo)\n\nusage:\n  trace-cmd [COMMAND] ...', 255),
 ]
 with open(os.path.join(d, 'alt-list'), 'w') as f:
     f.write('#!/bin/sh\n[ "$1" = -m ] || exit 0\n' + ''.join('echo "%s %s -"\n' % (t, t) for t, _, _, _ in table))
@@ -302,7 +305,7 @@ SH
 out=$(drun ver --network none -v "$h:/w:ro" alpine:3.22 sh /w/ver/run.sh 2>&1)
 n=$(echo "$out" | grep -c '^pass ')
 if [ "$n" -gt 0 ] && ! echo "$out" | grep -qv '^pass '; then
-  ok "phone-test: $n version/usage checks of the v2.4-v2.7 commands pass on their banners"
+  ok "phone-test: $n version/usage checks of the v2.4-v2.8 commands pass on their banners"
 else
   bad "phone-test version checks: $(echo "$out" | grep -v '^pass ' | head -n 8 | tr '\n' '|')"
 fi
