@@ -8,6 +8,11 @@ KMOD_DECOMP_NAME) and the kcore extract for annotation (util/symbol.h, PERF_KCOR
 its fixed-size buffer (sized by the template), now with /data/local/tmp/. The /tmp/perf-<pid>.map files that JIT
 runtimes write are not temporary files of perf and keep their name; perf test's own files are unchanged.
 
+util/trace-event-info.c dropped the descriptor mkstemp() returned and opened the file again by name for
+writing; /tmp is sticky, but /data/local/tmp belongs to the shell user, who could replace the name between the
+two calls. The tracing data is now written through the mkstemp() descriptor (failure is mkstemp() < 0; the old
+test, !mkstemp(), took -1 for success).
+
 Source: written for android-linux-tools (/data/local/tmp: the temporary directory of the shell user and root on
 Android, also the wrappers' default TMPDIR)
 
@@ -57,15 +62,26 @@ Android, also the wrappers' default TMPDIR)
  	char *kcore_filename;
 --- a/tools/perf/util/trace-event-info.c
 +++ b/tools/perf/util/trace-event-info.c
-@@ -613,7 +613,7 @@
+@@ -613,16 +613,10 @@
  		int temp_fd;
  
  		snprintf(tdata->temp_file, sizeof(tdata->temp_file),
 -			 "/tmp/perf-XXXXXX");
+-		if (!mkstemp(tdata->temp_file)) {
+-			pr_debug("Can't make temp file");
+-			free(tdata);
+-			return NULL;
+-		}
+-
+-		temp_fd = open(tdata->temp_file, O_RDWR);
 +			 "/data/local/tmp/perf-XXXXXX");
- 		if (!mkstemp(tdata->temp_file)) {
- 			pr_debug("Can't make temp file");
++		temp_fd = mkstemp(tdata->temp_file);
+ 		if (temp_fd < 0) {
+-			pr_debug("Can't read '%s'", tdata->temp_file);
++			pr_debug("Can't make temp file");
  			free(tdata);
+ 			return NULL;
+ 		}
 --- a/tools/perf/util/vdso.c
 +++ b/tools/perf/util/vdso.c
 @@ -26,7 +26,7 @@

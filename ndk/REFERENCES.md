@@ -2603,6 +2603,9 @@ libsubcmd and libsymbol are built and linked in by perf's makefiles.
 - Patch 0001: perf's temporary files (`.gnu_debugdata` decompression, the vDSO copy, tracing data for a pipe, the
   inject guest session, decompressed kernel modules, the kcore extract) are made in `/data/local/tmp` instead of
   `/tmp`, in their fixed-size templates. `/tmp/perf-<pid>.map` (written by JIT runtimes) keeps its name.
+  The pipe tracing data (`util/trace-event-info.c`) is written through the descriptor `mkstemp()` returns; upstream
+  opened the name again for writing, which in the shell user's `/data/local/tmp` (not sticky like `/tmp`) could be
+  replaced between the two calls.
 - Patch 0002: on Android, `tools/include/linux/types.h` defines `__poll_t` (bionic's `<sys/epoll.h>` uses it) and
   `tools/include/uapi/linux/in.h` hands over to bionic's own `linux/in.h` (`#include_next`), whose types match
   bionic's `<netinet/in.h>`.
