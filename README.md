@@ -528,6 +528,11 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `/data/local/tmp`. perf needs root (or a lowered `/proc/sys/kernel/perf_event_paranoid`) for system-wide and
   kernel profiling; when `HOME` is not writable the build-id cache (`$HOME/.debug`, or `$PERF_BUILDID_DIR`) is
   skipped (`perf record --no-buildid-cache` skips it always).
+  Annotation (`perf annotate`, and in `perf report`/`perf top`) runs `objdump` and source-line lookups
+  (`--sort srcline`, `perf annotate -l`) run `addr2line`, both found through `PATH`: the module's GNU binutils
+  `objdump` and `addr2line`. Where the installer renamed them to `objdump-ng` and `addr2line-ng` because the device
+  ships its own (`alt-list -r` shows it), `PATH` finds the device's programs; pass `--objdump=objdump-ng` (annotate,
+  report, top) and `--addr2line=addr2line-ng` (annotate, report, script).
 - trace-cmd 3.4 (`trace-cmd`, dynamic): the ftrace front end (`record`, `report`, `start`/`stop`/`show`, `stat`,
   `list`, `profile`, `stream`, `listen`, `agent`, ...) with libtracefs 1.8.4, libtraceevent and zstd linked in and
   the system `libz.so`; trace files are compressed with zstd by default. It needs root and tracefs. Decompressed

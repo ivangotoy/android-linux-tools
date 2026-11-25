@@ -2618,9 +2618,10 @@ libsubcmd and libsymbol are built and linked in by perf's makefiles.
 - Patch 0006: `perf annotate` (and the annotation in `perf report`/`perf top`) starts its objdump command line with
   `/system/bin/sh -c` on Android instead of `/bin/sh -c`.
 - External programs: annotation runs `objdump` and source-line lookups (`perf report --sort srcline`,
-  `perf annotate -l`) run `addr2line`, both found through `PATH` (`--objdump` and `--addr2line` name others); without
-  libLLVM and libbfd perf has no built-in disassembler or addr2line. The module's GNU binutils `objdump` and
-  `addr2line` serve them.
+  `perf annotate -l`) run `addr2line`, both found through `PATH` (`--objdump` and `--addr2line` name others). The
+  built-in disassemblers need libLLVM or capstone and the built-in source-line lookup needs libLLVM or libbfd, none
+  of which is linked. The module's GNU binutils `objdump` and `addr2line` serve them (`objdump-ng` and
+  `addr2line-ng` where the installer renamed them).
 - Features of the build (from `FEATURE-DUMP` and `.config-detected` of the build): libelf, libdw (DWARF line and
   variable info, `perf probe`, DWARF unwinding with `--call-graph dwarf`), libbpf with the BPF skeletons,
   libtraceevent (`perf trace`, `perf sched`, `perf kmem`, `perf lock`, tracepoint formats), jitdump, zlib, lzma, zstd
