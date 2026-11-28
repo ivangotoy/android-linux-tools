@@ -24,7 +24,8 @@ else
       </dev/null >/dev/null 2>&1
     case "$c:$(cat "$h/out/$c.txt" 2>/dev/null)" in
       set:*E303*) bad "vimrc: E303 with ALT_VIM_SWAPDIR set: $(tr '\n' ' ' < "$h/out/$c.txt")" ;;
-      set:*"$h/swap/"*) ok "vimrc: swap file in ALT_VIM_SWAPDIR when the cwd, ~/tmp, /var/tmp and /tmp are not writable" ;;
+      # the swap file name (swapname, written before the dir= line, which names ALT_VIM_SWAPDIR anyway)
+      set:*"$h/swap/"*"dir="*) ok "vimrc: swap file in ALT_VIM_SWAPDIR when the cwd, ~/tmp, /var/tmp and /tmp are not writable" ;;
       unset:*E303*"dir=.,"*) case "$(cat "$h/out/$c.txt")" in
                                *"dir=.,"*",$h"*|*"dir=.,"*",//"*) bad "vimrc: 'directory' changed with ALT_VIM_SWAPDIR unset" ;;
                                *) ok "vimrc: without ALT_VIM_SWAPDIR 'directory' is vim's own (E303 as before)" ;;
