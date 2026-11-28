@@ -550,8 +550,10 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `aiol`, `apparmor`, `context`, `crypt`, `dfp`, `dynlib`, `eigen`, `eventfd`, `factor`, `fanotify`, `gpu`,
   `handle`, `inotify`, `ioport`, `ipsec-mb`, `jpeg`, `judy`, `key`, `lockbus`, `mincore`, `mmaprandom`, `mpfr`,
   `mremap`, `ovpn`, `pkey`, `plugin`, `prime`, `rdrand`, `readahead`, `regs`, `remap`, `rseq`, `sctp`, `sendfile`,
-  `smi`, `stackmmap`, `tlb-numa`, `tsc`, `x86cpuid`, `x86syscall`. Temporary files go to `--temp-path` (default: the
-  current directory), so run it from a writable directory such as `/data/local/tmp` or pass `--temp-path`.
+  `smi`, `stackmmap`, `tlb-numa`, `tsc`, `x86cpuid`, `x86syscall`. Temporary files and the UNIX domain sockets of
+  the socket stressors (`sockfd`, and `sock`/`udp`/`dccp` with `--sock-domain unix` and so on) go to `--temp-path`
+  (default: the current directory; a socket path longer than 107 bytes stops the stressor), so run it from a
+  writable directory such as `/data/local/tmp` or pass `--temp-path`.
   `stress-ng` is the upstream name, not an `-ng` rename by the installer.
 - util-linux 2.42.4 also provides `nsenter-ng`, `unshare-ng`, `lsns`, `losetup`, `dmesg`, `wipefs`, `fallocate`,
   `zramctl`, `taskset`, `chrt`, `ionice`, `prlimit`, `rfkill`, `hexdump` and `script`; libcap `getcap`/`setcap`;

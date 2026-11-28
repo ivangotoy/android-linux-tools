@@ -2738,6 +2738,9 @@ optional libraries that `Makefile.config` probes by linking, only the NDK's zlib
 - Patch 0001: on bionic, `struct ioctl_termios` of `stress-pty.c` and `stress-dev.c` is `struct termios`, which
   bionic takes from the kernel's `asm/termbits.h` itself (the upstream rename of that header's struct would leave
   one of the two names undefined).
+- Patch 0002: the AF_UNIX socket names of the socket stressors (`core-net.c`; `sockfd`, and `sock`, `udp`, `dccp`
+  with the unix domain) and of the syscall stressor's client socket are made in the temp-path instead of `/tmp`;
+  a name longer than `sun_path` fails the stressor with a message.
 - Licence: `COPYING` (GPL-2.0); the sources are GPL-2.0-or-later.
 
 Why:
@@ -2748,5 +2751,6 @@ Why:
   Stressors that need them are compiled as stubs that say what they were built without ("built without librt,
   threads.h or pthread support" and similar). Empty `libpthread.a`/`librt.a` archives do not change that (the
   probes fail on the missing functions), so none are added.
-- Temporary files go to `--temp-path`, default the current directory (upstream's default; Android's `/` is
-  read-only, so run it from a writable directory such as `/data/local/tmp` or pass `--temp-path`).
+- Temporary files and, with patch 0002, the AF_UNIX sockets go to `--temp-path`, default the current directory
+  (upstream's default; Android's `/` is read-only, so run it from a writable directory such as `/data/local/tmp` or
+  pass `--temp-path`).

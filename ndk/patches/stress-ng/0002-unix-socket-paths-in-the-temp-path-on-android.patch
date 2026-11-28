@@ -1,0 +1,57 @@
+stress-ng: AF_UNIX socket paths in the temp-path on Android
+
+The AF_UNIX addresses of the socket stressors are /tmp/stress-ng-<pid>-<instance> (core-net.c, used by sockfd,
+which always uses AF_UNIX, and by sock, udp and dccp with --sock-domain/--udp-domain/--dccp-domain unix) and the
+syscall stressor's client socket is /tmp/stress-ng-client-<pid> (stress-syscall.c). Android has no /tmp, so bind()
+fails with ENOENT: the sockfd stressor fails on every device and the syscall stressor records errors for its socket
+calls. On Android both names are made in the temp-path (--temp-path, default the current directory, where the other
+stressors put their files; stress-ng refuses to start when it is not writable). A temp-path too long for sun_path
+(107 bytes) fails the stressor with a message instead of binding a truncated name.
+
+Source: written for android-linux-tools (upstream master has the same /tmp names)
+
+--- a/core-net.c
++++ b/core-net.c
+@@ -240,9 +240,25 @@
+ 		struct sockaddr_un *addr_un = (struct sockaddr_un *)addr;
+ 
+ 		addr_un->sun_family = AF_UNIX;
++#if defined(__ANDROID__)
++		{
++			/* Android has no /tmp: the socket goes to the temp-path (default: the current directory) */
++			const char *tmp = stress_fs_temp_path_get();
++			const int n = snprintf(addr_un->sun_path, sizeof(addr_un->sun_path),
++				"%s/stress-ng-%" PRIdMAX "-%" PRIu32,
++				tmp, (intmax_t)pid, instance);
++
++			if ((n < 0) || ((size_t)n >= sizeof(addr_un->sun_path))) {
++				pr_fail("%s: AF_UNIX socket path in temp-path '%s' is longer than %zu bytes\n",
++					name, tmp, sizeof(addr_un->sun_path) - 1);
++				return -1;
++			}
++		}
++#else
+ 		(void)snprintf(addr_un->sun_path, sizeof(addr_un->sun_path),
+ 			"/tmp/stress-ng-%" PRIdMAX "-%" PRIu32,
+ 			(intmax_t)pid, instance);
++#endif
+ 		*len = sizeof(*addr_un);
+ 		break;
+ 	}
+--- a/stress-syscall.c
++++ b/stress-syscall.c
+@@ -654,7 +654,14 @@
+ 	(void)shim_memset(buffer, 0, sizeof(buffer));
+ 	(void)shim_memset(&addr, 0, sizeof(addr));
+ 	addr.sun_family = AF_UNIX;
++#if defined(__ANDROID__)
++	/* Android has no /tmp: the socket goes to the temp-path (default: the current directory) */
++	if (snprintf(addr.sun_path, sizeof(addr.sun_path), "%s/stress-ng-client-%" PRIdMAX,
++		     stress_fs_temp_path_get(), (intmax_t)getpid()) >= (int)sizeof(addr.sun_path))
++		return -1;
++#else
+ 	(void)snprintf(addr.sun_path, sizeof(addr.sun_path), "/tmp/stress-ng-client-%" PRIdMAX, (intmax_t)getpid());
++#endif
+ 
+ 	syscall_shared_error(-1);
+ 
