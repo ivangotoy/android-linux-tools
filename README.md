@@ -143,11 +143,11 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `strace` | strace | 7.3 | static | 1601 | LGPL-2.1-or-later |
 | `capsh` | libcap | 2.78 | static | 937 | BSD-3-Clause OR GPL-2.0-only |
 | `getpcaps` | libcap | 2.78 | static | 893 | BSD-3-Clause OR GPL-2.0-only |
-| `setpriv` | util-linux | 2.42.4 | static | 337 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `lsblk` | util-linux | 2.42.4 | static | 1142 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `blkid-ng` | util-linux | 2.42.4 | static | 849 (=blkid) | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `findmnt` | util-linux | 2.42.4 | static | 1081 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `lscpu` | util-linux | 2.42.4 | static | 781 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| `setpriv` | util-linux | 2.42.4 | static | 337 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `lsblk` | util-linux | 2.42.4 | static | 1142 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `blkid-ng` | util-linux | 2.42.4 | static | 849 (=blkid) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `findmnt` | util-linux | 2.42.4 | static | 1081 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `lscpu` | util-linux | 2.42.4 | static | 781 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `curl` | curl | 8.23.0 | dynamic | 1392 | curl |
 | `dig` | bind | 9.20.30 | dynamic | 8161 | MPL-2.0 |
 | `host` | bind | 9.20.30 | dynamic | 8128 | MPL-2.0 |
@@ -172,8 +172,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `mke2fs-ng` | e2fsprogs | 1.47.4 | static | 715 (=mke2fs) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
 | `tune2fs-ng` | e2fsprogs | 1.47.4 | static | 707 (=tune2fs) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
 | `resize2fs-ng` | e2fsprogs | 1.47.4 | static | 563 (=resize2fs) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
-| `fsck.f2fs-ng` | f2fs-tools | 1.17.0 | static | 648 (=fsck.f2fs) | GPL-2.0-or-later OR LGPL-2.1-or-later |
-| `dump.f2fs-ng` | f2fs-tools | 1.17.0 | static | 648 (=dump.f2fs) | GPL-2.0-or-later OR LGPL-2.1-or-later |
+| `fsck.f2fs-ng` | f2fs-tools | 1.17.0 | static | 648 (=fsck.f2fs) | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
+| `dump.f2fs-ng` | f2fs-tools | 1.17.0 | static | 648 (=dump.f2fs) | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
 | `traceroute-ng` | traceroute | 2.1.6 | dynamic | 62 (=traceroute) | GPL-2.0-or-later |
 | `arping-ng` | iputils | 20250605 | dynamic | 17 (=arping) | BSD-3-Clause AND GPL-2.0-or-later |
 | `tracepath-ng` | iputils | 20250605 | dynamic | 13 (=tracepath) | BSD-3-Clause AND GPL-2.0-or-later |
@@ -185,7 +185,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `ncat` | nmap | 7.993 | dynamic | 153 | LicenseRef-NPSL |
 | `iftop` | iftop | 1.0pre4 | dynamic | 426 | GPL-2.0-or-later |
 | `tree` | tree | 2.3.2 | static | 369 | GPL-2.0-or-later |
-| `pv` | pv | 1.12.7 | static | 433 | Artistic-2.0 |
+| `pv` | pv | 1.12.7 | static | 433 | GPL-3.0-or-later |
 | `wg-quick` | wireguard-tools | 1.0.20260223 | dynamic | 29 | GPL-2.0-only |
 | `awg` | amneziawg-tools | 3.1.20260812 | dynamic | 96 | GPL-2.0-only |
 | `awg-quick` | amneziawg-tools | 3.1.20260812 | dynamic | 29 | GPL-2.0-only |
@@ -227,34 +227,34 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `unsquashfs` | squashfs-tools | 4.7.5 | static | 1091 | GPL-2.0-or-later |
 | `fatrace` | fatrace | 0.19.1 | static | 321 | GPL-3.0-or-later |
 | `ecapture` | ecapture | 2.10.0 | static | 19181 | Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND MPL-2.0 AND LicenseRef-ecapture_decryptor |
-| `nsenter-ng` | util-linux | 2.42.4 | static | 318 (=nsenter) | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `unshare-ng` | util-linux | 2.42.4 | static | 330 (=unshare) | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `lsns` | util-linux | 2.42.4 | static | 1037 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `losetup` | util-linux | 2.42.4 | static | 746 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `dmesg` | util-linux | 2.42.4 | static | 386 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `wipefs` | util-linux | 2.42.4 | static | 862 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `fallocate` | util-linux | 2.42.4 | static | 262 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `zramctl` | util-linux | 2.42.4 | static | 722 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `taskset` | util-linux | 2.42.4 | static | 273 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `chrt` | util-linux | 2.42.4 | static | 272 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `ionice` | util-linux | 2.42.4 | static | 260 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `prlimit` | util-linux | 2.42.4 | static | 695 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `rfkill` | util-linux | 2.42.4 | static | 683 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `hexdump` | util-linux | 2.42.4 | static | 324 | GPL-2.0-or-later AND LGPL-2.1-or-later |
-| `script` | util-linux | 2.42.4 | static | 320 | GPL-2.0-or-later AND LGPL-2.1-or-later |
+| `nsenter-ng` | util-linux | 2.42.4 | static | 318 (=nsenter) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `unshare-ng` | util-linux | 2.42.4 | static | 330 (=unshare) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `lsns` | util-linux | 2.42.4 | static | 1037 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `losetup` | util-linux | 2.42.4 | static | 746 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `dmesg` | util-linux | 2.42.4 | static | 386 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `wipefs` | util-linux | 2.42.4 | static | 862 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `fallocate` | util-linux | 2.42.4 | static | 262 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `zramctl` | util-linux | 2.42.4 | static | 722 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `taskset` | util-linux | 2.42.4 | static | 273 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `chrt` | util-linux | 2.42.4 | static | 272 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `ionice` | util-linux | 2.42.4 | static | 260 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `prlimit` | util-linux | 2.42.4 | static | 695 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `rfkill` | util-linux | 2.42.4 | static | 683 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `hexdump` | util-linux | 2.42.4 | static | 324 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
+| `script` | util-linux | 2.42.4 | static | 320 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `getcap` | libcap | 2.78 | static | 917 | BSD-3-Clause OR GPL-2.0-only |
 | `setcap` | libcap | 2.78 | static | 897 | BSD-3-Clause OR GPL-2.0-only |
-| `pscap` | libcap-ng | 0.9.6 | static | 309 | LGPL-2.1-or-later |
-| `netcap` | libcap-ng | 0.9.6 | static | 351 | LGPL-2.1-or-later |
-| `filecap` | libcap-ng | 0.9.6 | static | 304 | LGPL-2.1-or-later |
+| `pscap` | libcap-ng | 0.9.6 | static | 309 | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| `netcap` | libcap-ng | 0.9.6 | static | 351 | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| `filecap` | libcap-ng | 0.9.6 | static | 304 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `debugfs` | e2fsprogs | 1.47.4 | static | 811 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
 | `dumpe2fs` | e2fsprogs | 1.47.4 | static | 542 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
 | `e2image` | e2fsprogs | 1.47.4 | static | 534 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
 | `filefrag` | e2fsprogs | 1.47.4 | static | 256 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT |
-| `mkfs.f2fs` | f2fs-tools | 1.17.0 | static | 407 | GPL-2.0-or-later OR LGPL-2.1-or-later |
-| `resize.f2fs` | f2fs-tools | 1.17.0 | static | 648 | GPL-2.0-or-later OR LGPL-2.1-or-later |
-| `sload.f2fs` | f2fs-tools | 1.17.0 | static | 648 | GPL-2.0-or-later OR LGPL-2.1-or-later |
-| `f2fs_io` | f2fs-tools | 1.17.0 | static | 299 | GPL-2.0-or-later OR LGPL-2.1-or-later |
+| `mkfs.f2fs` | f2fs-tools | 1.17.0 | static | 407 | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
+| `resize.f2fs` | f2fs-tools | 1.17.0 | static | 648 | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
+| `sload.f2fs` | f2fs-tools | 1.17.0 | static | 648 | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
+| `f2fs_io` | f2fs-tools | 1.17.0 | static | 299 | GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib |
 | `nstat` | iproute2 | 7.3.0 | dynamic | 21 | GPL-2.0-or-later |
 | `ifstat` | iproute2 | 7.3.0 | dynamic | 37 | GPL-2.0-or-later |
 | `lnstat` | iproute2 | 7.3.0 | dynamic | 17 | GPL-2.0-or-later |

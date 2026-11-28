@@ -2,7 +2,10 @@ VERSION=1.17.0
 URL=https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git/snapshot/f2fs-tools-$VERSION.tar.gz
 SHA256=1dbc89ada373b43cc9130b47ad3f575117583ca74715e952046c88a121a2a469
 CHECKSUM_SOURCE="no release tarballs or checksums upstream; cgit snapshot of tag 1.17.0 (commit 83fd39a184df96db5def895ddc55bf68e720ef76), sha256 pinned at download"
-LICENSE="GPL-2.0-or-later OR LGPL-2.1-or-later"
+# licences of the compiled sources (COPYING and the file headers): the tools GPL version 2 (fsck/, files without a
+# licence line: COPYING); lib/libf2fs*.c, mkfs/f2fs_format*.c and include/f2fs_fs.h dual GPL or LGPL version 2.1;
+# lib/nls_utf8.c GPL with no version named; fsck/dict.c the kazlib licence
+LICENSE="GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib"
 build() {
   ./autogen.sh
   # preadv2() is API 33 (in libc.a): CONFIG_SITE says no

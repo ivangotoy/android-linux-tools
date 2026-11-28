@@ -2,7 +2,13 @@ VERSION=2.42.4
 URL=https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-$VERSION.tar.xz
 SHA256=fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec
 CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org checksum autosigner B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1)"
-LICENSE="GPL-2.0-or-later AND LGPL-2.1-or-later"
+# licences of the compiled sources (SPDX lines and licence headers of the files built; README.licensing): most
+# programs GPL-2.0-or-later; nsenter, lscpu-dmi, chrt, taskset and ionice GPL-2.0-only; fallocate, zramctl and
+# lib/ismounted.c GPL-1.0-or-later (no version named); hexdump and script BSD-4-Clause-UC; rfkill ISC; libblkid,
+# libmount, libsmartcols and parts of lib/ LGPL-2.1-or-later; libuuid and lib/logindefs.c BSD-3-Clause;
+# lib/xxhash.c BSD-2-Clause; lib/crc64.c MIT; libsmartcols' bison parser GPL-3.0-or-later WITH Bison-exception-2.2;
+# the lib/ files that say so public domain; files without a licence line GPL-2.0-or-later (COPYING)
+LICENSE="GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain"
 DEPS="libcap-ng"
 build() {
   # no --disable-all-programs: findmnt has no --enable switch and would stay disabled; only the
@@ -34,4 +40,10 @@ build() {
   # paths relative to prefix= (build.sh rewrites prefix= to the private sysroot of the dependant)
   sed -e 's|^exec_prefix=.*|exec_prefix=${prefix}|' -e 's|^libdir=.*|libdir=${exec_prefix}/lib|' \
       -e 's|^includedir=.*|includedir=${prefix}/include|' libblkid/blkid.pc > "$PKGDIR/lib/pkgconfig/blkid.pc"
+  # licence texts besides COPYING (GPL-2.0-or-later, read by build.sh): the ones of LICENSE above, from
+  # Documentation/licenses/
+  local l
+  for l in GPL-2.0-only LGPL-2.1-or-later BSD-4-Clause-UC BSD-3-Clause BSD-2-Clause ISC MIT GPL-3.0-or-later; do
+    cp "Documentation/licenses/COPYING.$l" "LICENSE.$l"
+  done
 }
