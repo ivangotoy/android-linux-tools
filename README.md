@@ -134,7 +134,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `tc-ng` | iproute2 | 7.3.0 | dynamic | 451 (=tc) | GPL-2.0-or-later |
 | `ss-ng` | iproute2 | 7.3.0 | dynamic | 107 (=ss) | GPL-2.0-or-later |
 | `bpftool` | bpftool | 7.8.1 | static | 1020 | GPL-2.0-only OR BSD-2-Clause |
-| `bpftrace` | bpftrace | 0.27.1 | static | 83930 | Apache-2.0 AND (LGPL-2.1-only OR BSD-2-Clause) |
+| `bpftrace` | bpftrace | 0.27.1 | static | 83929 | Apache-2.0 AND (LGPL-2.1-only OR BSD-2-Clause) |
 | `getfacl` | acl | 2.4.0 | static | 294 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `setfacl` | acl | 2.4.0 | static | 345 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `mount.cifs` | cifs-utils | 7.9 | dynamic | 60 | GPL-3.0-or-later |
