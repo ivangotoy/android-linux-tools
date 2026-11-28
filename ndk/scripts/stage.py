@@ -332,8 +332,16 @@ write(os.path.join(SHARE, 'origins.txt'), '\n'.join(origins) + '\n', 0o644)
 copyfile(os.path.join(SRC, 'LICENSE'), os.path.join(ST, 'share', 'licenses', MODID, 'LICENSE'), 0o644)
 lic_rows = [{'source': 'module', 'name': MODID, 'version': VERSION, 'license': 'MIT', 'url': REPO_URL,
              'license_files': ['share/licenses/%s/LICENSE' % MODID]}]
-for rname in sorted({e['recipe'] for e in entries} | {d for e in entries for d in meta[e['recipe']]['deps']} |
-                    {'ncurses', 'cacert'}):
+# every recipe linked into a program: ndk/build.sh links the transitive DEPS (mk_sysroot), so the licences follow
+# the whole chain, not only the DEPS a tool's recipe names itself
+linked = set()
+todo = [e['recipe'] for e in entries] + ['ncurses', 'cacert']
+while todo:
+    r = todo.pop()
+    if r not in linked:
+        linked.add(r)
+        todo.extend(meta[r]['deps'])
+for rname in sorted(linked):
     mt = meta[rname]
     ldir = os.path.join(OUT, 'licenses', rname)
     files = []

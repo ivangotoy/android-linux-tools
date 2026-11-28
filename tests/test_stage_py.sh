@@ -1,6 +1,8 @@
 # ndk/scripts/stage.py (real script, in bwrap) against a synthetic /work/out: every tools.tsv program is a copy of
 # a host ELF, one meta record per recipe, a fake NDK sysroot. The module must ship the NDK sysroot NOTICE (bionic,
-# linked into every program) with a licence row in NOTICE.txt and MANIFEST.json.
+# linked into every program) with a licence row in NOTICE.txt and MANIFEST.json, and the licence of a library that
+# a tool links only through another library (jq -> alt-test-a -> alt-test-b; build.sh links every transitive
+# dependency).
 . "$ALT_TESTS/lib.sh"
 ALT_TOOLS="$ALT_TOOLS readelf"
 h=$(alt_scratch)
@@ -14,10 +16,14 @@ for line in open(tsv):
         name, recipe, binary = line.split()[:3]
         recipes.add(recipe)
         shutil.copyfile(elf, os.path.join(out, 'bin', binary))
-for r in recipes:
+deps = {'jq': ['alt-test-a'], 'alt-test-a': ['alt-test-b'], 'alt-test-b': []}
+for r in recipes | set(deps):
     json.dump({'recipe': r, 'version': '1.0', 'url': 'https://example.org/%s-1.0.tar.gz' % r, 'sha256': '0' * 64,
-               'checksum_source': 'example', 'license': 'MIT', 'deps': [], 'patches': [], 'bins': [],
+               'checksum_source': 'example', 'license': 'MIT', 'deps': deps.get(r, []), 'patches': [], 'bins': [],
                'recipe_hash': '0' * 16, 'linkage': 'static'}, open(os.path.join(out, 'meta', r + '.json'), 'w'))
+for r in ('alt-test-a', 'alt-test-b'):
+    os.makedirs(os.path.join(out, 'licenses', r))
+    open(os.path.join(out, 'licenses', r, 'COPYING'), 'w').write('example licence of %s\n' % r)
 open(os.path.join(out, 'data', 'cacert.pem'), 'w').write('# example CA bundle\n')
 PY
 printf 'Copyright (c) example\nRedistribution and use in source and binary forms ...\n' > "$h/sysroot/NOTICE"
@@ -36,6 +42,17 @@ import json, sys
 rows = [r for r in json.load(open(sys.argv[1]))['licenses'] if r['name'] == 'android-ndk-sysroot']
 assert len(rows) == 1 and rows[0]['license_files'] == ['share/licenses/ndk/android-ndk-sysroot/NOTICE'], rows
 assert rows[0]['version'] == 'r30' and len(rows[0]['sha256']) == 64, rows
+PY
+
+# a library reached only through another library: licence file, NOTICE.txt row and MANIFEST.json row
+python3 -I - "$st/system/etc/android-linux-tools/share/android-linux-tools/MANIFEST.json" "$st" <<'PY' && ok "licence of a transitive-only dependency shipped" || bad "no licence for a transitive-only dependency (alt-test-b)"
+import json, os, sys
+st = sys.argv[2]
+rows = {r['name']: r for r in json.load(open(sys.argv[1]))['licenses']}
+assert 'alt-test-a' in rows and 'alt-test-b' in rows, sorted(rows)
+assert rows['alt-test-b']['license_files'] == ['share/licenses/ndk/alt-test-b/COPYING'], rows['alt-test-b']
+assert os.path.isfile(os.path.join(st, 'share/licenses/ndk/alt-test-b/COPYING'))
+assert any(l.startswith('alt-test-b ') for l in open(os.path.join(st, 'share/licenses/NOTICE.txt')))
 PY
 
 # uninstall.sh is staged in the module root next to customize.sh, mode 0644 like it
