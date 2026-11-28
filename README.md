@@ -450,6 +450,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `dbclient` (also installed as `ssh`) and `scp` keep `known_hosts` and the default identity `id_dropbear` in
   `$HOME/.ssh`, or in `/data/local/dropbear` when `HOME` is unset, `/` or not writable; `scp` runs the module's
   `dbclient`. Client password and keyboard-interactive authentication read the password from the terminal.
+  `dropbearkey` does not overwrite an existing key file.
 - iw uses libnl 3.12 (static). gdbserver is GNU gdb 18.1's (no in-process agent). ltrace is upstream 0.8.1 with
   its aarch64 backend and the bionic linker's library list; its prototype files are in `$ALTDIR/share/ltrace`.
   fio is built without SysV shared memory (bionic has none), so it runs jobs as threads.

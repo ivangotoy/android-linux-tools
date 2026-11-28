@@ -1747,7 +1747,9 @@ Chosen approach:
   its directory only (`/data` is owned by system); login shell `/system/bin/sh` without /etc/shells; dbclient
   known_hosts and `id_dropbear` in `$HOME/.ssh`, or `/data/local/dropbear` when HOME is unset, `/` or not
   writable; a `getpass()` for bionic (client password and keyboard-interactive auth).
-- Patch `dropbear/0002-gensignkey-rename-from-termux.patch`: Termux's gensignkey.c.patch at 4e132cc7.
+- No gensignkey patch (Termux's gensignkey.c.patch at 4e132cc7, a `rename()` in place of `link()`, was applied
+  until v2.8-r1): upstream writes the key file directly when the hard link is refused with EPERM, EACCES or ENOSYS,
+  and like the link that write does not replace an existing key file, which the rename did.
 - Wrapper: as root and without `-r`, `dropbear` runs `mkdir -p -m 700 /data/local/dropbear` and adds `-R`
   (keys generated on the first connection). The module starts nothing.
 - CHECKSUM_SOURCE: `.asc`, Dropbear SSH Release Signing key `F7347EF2EE2E07A267628CA944931494F29C6773`.
