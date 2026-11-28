@@ -31,9 +31,10 @@ LT_LDFLAGS="$LDFLAGS -all-static"
 
 # set_linkage: called after the recipe is sourced. LINKAGE=static (default): fully static against the NDK
 # libc.a. LINKAGE=dynamic: PIE linked against the system bionic libc.so/libm.so/libdl.so (API $API stubs)
-# only; every third-party library is still linked statically from $DEPROOT. Used for tools that resolve
-# names, because static bionic has no netd client (libc/bionic/NetdClient.cpp is not built for libc.a),
-# so getaddrinfo() in a static binary cannot reach the Android DNS resolver.
+# only, plus the system libz.so for programs that use zlib; every third-party library is still linked statically
+# from $DEPROOT. Used for tools that resolve names, because static bionic has no netd client
+# (libc/bionic/NetdClient.cpp is not built for libc.a), so getaddrinfo() in a static binary cannot reach the
+# Android DNS resolver.
 set_linkage() {
   case "${LINKAGE:=static}" in
     static) export LDFLAGS="$LDFLAGS_BASE -static"; LT_LDFLAGS="$LDFLAGS -all-static" ;;
