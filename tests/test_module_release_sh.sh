@@ -43,10 +43,13 @@ EOF
   chmod +x "$h/repo/build-ndk.sh"
   cat > "$h/bin/git" <<'EOF'
 #!/usr/bin/env bash
-# records argv; the forge's refs are files in $STATE (remote-main: sha of main, remote-tags: "tag sha" lines):
+# records argv; the forge's refs are files in $STATE (remote-main: sha of main, remote-tags: one line per tag):
 # ls-remote answers from them, push updates them (FORGE_MODE main_moved: main is another commit, push_main_fail:
-# the push of main is rejected, tag_delete_fail: deleting the tag is rejected); workflow mode (WF=1):
-# clone/checkout faked
+# the push of main is rejected, tag_push_fail: the push of the tag is rejected, tag_push_lost: the tag is pushed
+# but git fails (reply lost), tag_push_noask: like tag_push_lost and every later ls-remote of the tag fails,
+# tag_push_foreign: rejected because another tag of that name is there,
+# tag_delete_fail: deleting the tag is rejected); remote-tags lines are "tag commit tag-object", ls-remote prints
+# the tag object as git does for an annotated tag; workflow mode (WF=1): clone/checkout faked
 printf 'git %s\n' "$*" >> "$STATE/argv"
 a=("$@"); sub=; auth=none; i=0
 while [ "$i" -lt "${#a[@]}" ]; do
@@ -65,8 +68,10 @@ case "$sub:${WF:-}" in
     case "$last" in
       refs/heads/main) if [ "${FORGE_MODE:-}" = main_moved ]; then m=1111111111111111111111111111111111111111; else m=$(cat "$STATE/remote-main"); fi
                        printf '%s\trefs/heads/main\n' "$m"; exit 0 ;;
-      refs/tags/*) t=$(awk -v t="${last#refs/tags/}" '$1 == t {print $2}' "$STATE/remote-tags" 2>/dev/null)
-                   [ -n "$t" ] || exit 2; printf '%s\t%s\n' "$t" "$last"; exit 0 ;;
+      refs/tags/*) [ -e "$STATE/noask" ] && exit 128
+                   t=$(awk -v t="${last#refs/tags/}" '$1 == t {print $3}' "$STATE/remote-tags" 2>/dev/null)
+                   if [ -z "$t" ]; then case " $* " in *" --exit-code "*) exit 2 ;; *) exit 0 ;; esac; fi
+                   printf '%s\t%s\n' "$t" "$last"; exit 0 ;;
     esac
     exit 2 ;;
   push:*)
@@ -74,7 +79,14 @@ case "$sub:${WF:-}" in
     case "$last" in
       HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
                             "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
-      refs/tags/*) echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last^{commit}")" >> "$STATE/remote-tags" ;;
+      refs/tags/*) [ "${FORGE_MODE:-}" = tag_push_fail ] && exit 1
+                   if [ "${FORGE_MODE:-}" = tag_push_foreign ]; then
+                     printf '%s %s %s\n' "${last#refs/tags/}" "$(printf '2%.0s' $(seq 40))" "$(printf '3%.0s' $(seq 40))" >> "$STATE/remote-tags"
+                     exit 1
+                   fi
+                   echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last^{commit}") $("$REAL_GIT" rev-parse "$last")" >> "$STATE/remote-tags"
+                   [ "${FORGE_MODE:-}" = tag_push_lost ] && exit 1
+                   [ "${FORGE_MODE:-}" = tag_push_noask ] && { touch "$STATE/noask"; exit 1; } ;;
       :refs/tags/*) [ "${FORGE_MODE:-}" = tag_delete_fail ] && exit 1
                     awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/remote-tags" > "$STATE/remote-tags.new"
                     mv "$STATE/remote-tags.new" "$STATE/remote-tags" ;;
@@ -133,7 +145,7 @@ def save(): json.dump(s, open(sp, "w"))
 def reply(obj): print(json.dumps(obj)); save(); sys.exit(0)
 def fail(rc, body=""): save(); body and print(body); sys.exit(rc)
 tag = "v9.9-r1"
-tags = dict(l.split() for l in open(st + "/remote-tags")) if os.path.exists(st + "/remote-tags") else {}
+tags = {l.split()[0]: l.split()[1] for l in open(st + "/remote-tags")} if os.path.exists(st + "/remote-tags") else {}
 if wfmt:
     if path == f"/tags/{tag}": print("200" if tag in tags else "404", end=""); sys.exit(0)
     if path == f"/releases/tags/{tag}": print("200" if s["draft"] is False else "404", end=""); sys.exit(0)
@@ -434,9 +446,12 @@ case_foreign_url() {
   rm -rf "$h"
 }
 
-# cleanup paths not covered above. delete_fail: the draft cannot be deleted: the tag stays and both are named.
-# tag_delete_fail: the tag cannot be deleted: named for a hand delete. build_fail: nothing is sent to the forge.
-# Every case keeps the failing step's exit code and leaves no private dir.
+# cleanup paths not covered above. tag_push_fail / tag_push_lost / tag_push_noask / tag_push_foreign: the tag
+# push fails before any draft request; a tag the forge took anyway (lost reply) must not stay behind (a rerun of the
+# version would stop at "tag exists"), a tag of that name that is not this run's stays, and when the forge cannot be
+# asked the tag is named for a hand check. delete_fail: the draft cannot be deleted: the tag stays and both are
+# named. tag_delete_fail: the tag cannot be deleted: named for a hand delete. build_fail: nothing is sent to the
+# forge. Every case keeps the failing step's exit code and leaves no private dir.
 case_tag_cleanup() {
   local h rc m=$1 want_rc=$2 want_tags=$3 want_line=$4 tags; h=$(new_fixture)
   [ "$m" = build_fail ] && printf '%s\n' '#!/usr/bin/env bash' 'exit 3' > "$h/repo/build-ndk.sh"
@@ -451,6 +466,10 @@ case_tag_cleanup() {
   fi
   rm -rf "$h"
 }
+case_tag_cleanup tag_push_fail 1 none "ERROR: push of tag $TAG failed"
+case_tag_cleanup tag_push_lost 1 none "deleted tag $TAG on the forge (its push had failed); main was not moved"
+case_tag_cleanup tag_push_noask 1 "$TAG" "the push of tag $TAG failed and the forge could not be asked for the tag: check https://forge.example.invalid/o/r/tags by hand"
+case_tag_cleanup tag_push_foreign 1 "$TAG" "tag $TAG on the forge is not the tag this run made: not deleted"
 case_tag_cleanup delete_fail 1 "$TAG" "deleting draft release 7 ($TAG) failed, check https://forge.example.invalid/o/r/releases by hand"
 case_tag_cleanup tag_delete_fail 1 "$TAG" "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
 case_tag_cleanup build_fail 3 none "release $TAG (versionCode 909001)"

@@ -52,8 +52,9 @@ print(d)' "$1"; }
 conf() { sed -n "s/^$1=//p" ndk/build.conf; }
 # on exit, after a failure before publish: delete the release only if the forge says it is still a draft (a
 # publish whose reply was lost leaves a published release); then delete the pushed tag, but only when no release
-# can be on it (no draft request was sent, or the draft is deleted). Always: remove the private dir and the
-# downloaded-back assets; keeps the exit code
+# can be on it (no draft request was sent, or the draft is deleted). A failed tag push may still have reached the
+# forge (a lost reply): the forge's tag is deleted only if it is this run's tag object, so a tag someone else
+# pushed meanwhile stays. Always: remove the private dir and the downloaded-back assets; keeps the exit code
 cleanup() {
     local rc=$? gone=1
     set +e
@@ -77,12 +78,24 @@ cleanup() {
             else
                 log "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
             fi
+        elif [ "$TAG_SENT" = 1 ]; then
+            if ! fl=$(git ls-remote --tags origin "refs/tags/$TAG" 2>/dev/null); then
+                log "the push of tag $TAG failed and the forge could not be asked for the tag: check $URL/tags by hand"
+            elif [ -z "$fl" ]; then
+                :
+            elif [ "${fl%%[[:space:]]*}" != "$(git rev-parse -q --verify "refs/tags/$TAG")" ]; then
+                log "tag $TAG on the forge is not the tag this run made: not deleted"
+            elif gitauth push -q origin ":refs/tags/$TAG"; then
+                log "deleted tag $TAG on the forge (its push had failed); main was not moved"
+            else
+                log "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
+            fi
         fi
     fi
     rm -rf "$PRIV" "$ROOT"/.work/back-*
     exit "$rc"
 }
-RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_PUSHED=0
+RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0
 PRIV=$(mktemp -d)
 trap cleanup EXIT
 (umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth")
@@ -167,6 +180,7 @@ PY
 REQ=$(python3 -I -c 'import json,sys;print(json.dumps({"tag_name":sys.argv[1],"name":sys.argv[1],"body":sys.argv[2],"draft":True}))' "$TAG" "$BODY")
 
 # push the tag (and its commit); main stays where it is until the release is published
+TAG_SENT=1
 gitauth push -q origin "refs/tags/$TAG" || die "push of tag $TAG failed"
 TAG_PUSHED=1
 
