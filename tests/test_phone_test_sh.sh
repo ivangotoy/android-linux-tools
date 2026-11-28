@@ -172,7 +172,7 @@ done
 # the root run's work directory is under the root-only /data/local/android-linux-tools/tmp, not in /data/local/tmp
 # (where the shell user could rename it). Inspected mid-run while the stub tmux blocks in `tmux ls` (fifos, no
 # sleeps): the work directory, nothing named alttoolstest* in /data/local/tmp, both levels 0700 under umask 000
-# (phone-test.sh makes them first), and uid 2000 can neither list nor rename in there. A planted symlink for the
+# (phone-test.sh makes them first), and another uid (nobody here) can neither list nor rename in there. A planted symlink for the
 # tmp level makes the run fall back to /data/local/tmp with a note. The non-root run that inherited the root-only
 # TMPDIR (not writable for it) works in /data/local/tmp.
 cat > "$h/sig/where.sh" <<'SH'

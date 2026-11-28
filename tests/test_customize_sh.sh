@@ -43,8 +43,8 @@ for mode in manager fallback; do
 done
 
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory
-# holding this module's module.prop: "", "/", a trailing-slash path, a symlink, a dir without module.prop and a
-# dir with another module's id are left alone. The fallback is taken from customize.sh (everything before the
+# holding this module's module.prop (also when given with a trailing slash): "", "/", "//", a symlink (also with a
+# trailing slash), a dir without module.prop and a dir with another module's id are left alone. The fallback is taken from customize.sh (everything before the
 # MODPATH check) and called directly, each call in its own subshell.
 sed '/^\[ -n "\$MODPATH" \]/,$d' "$ALT_TREE/ndk/module/customize.sh" > "$h/fallback.sh"
 cat > "$h/abort.sh" <<'SH'
