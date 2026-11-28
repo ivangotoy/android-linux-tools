@@ -27,8 +27,11 @@ ZIP="android-linux-tools-$TAG.zip"
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=120
 
 log() { printf '==> github: %s\n' "$*" >&2; }
+# every failure ends with this message (fail, or any other non-zero exit through the EXIT trap)
+FAILED=0
 fail() {
-    printf 'ERROR: GitHub copy of release %s failed: %s. The Forgejo release is published and main is pushed; retry by hand from the release clone: GH_RELEASE_TOKEN=<token> SERVER_URL=%s REPOSITORY=%s bash ci/github-copy.sh %s\n' \
+    FAILED=1
+    printf 'ERROR: GitHub copy of release %s failed: %s. The Forgejo release is published and main is pushed; retry by hand from the release clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=%s REPOSITORY=%s bash ci/github-copy.sh %s\n' \
         "$TAG" "$*" "$SERVER_URL" "$REPOSITORY" "$TAG" >&2
     exit 1
 }
@@ -44,6 +47,10 @@ RID='' CREATED=0 PUBLISHED=0
 cleanup() {
     local rc=$?
     set +e
+    if [ "$rc" != 0 ] && [ "$FAILED" != 1 ]; then
+        FAILED=1
+        (fail "exit status $rc")
+    fi
     if [ "$CREATED" = 1 ] && [ "$PUBLISHED" != 1 ] && [[ "$RID" =~ ^[0-9]+$ ]]; then
         if [ "$(gh GET "$GHAPI/releases/$RID" 2>/dev/null | jget draft 2>/dev/null)" != True ]; then
             log "release $RID ($TAG) not deleted: GitHub did not confirm it is a draft, check https://github.com/$GH_REPO/releases by hand"

@@ -1,6 +1,7 @@
 # ci/module-release.sh (real script) in a throwaway fixture repo: a stub ./build-ndk.sh makes the module files,
 # a stub git answers ls-remote/push (everything else is the real git on the fixture), a stub curl plays the forge
-# (FORGE_MODE picks the failure). No network.
+# (FORGE_MODE picks the failure) and GitHub (GH_MODE). Both stubs record in $STATE/childenv when a token reaches
+# their environment. No network.
 . "$ALT_TESTS/lib.sh"
 REAL_GIT=$(command -v git)
 tok="t-$$-example"
@@ -53,6 +54,7 @@ EOF
 # tag_delete_fail: deleting the tag is rejected); remote-tags lines are "tag commit tag-object", ls-remote prints
 # the tag object as git does for an annotated tag; workflow mode (WF=1): clone/checkout faked
 printf 'git %s\n' "$*" >> "$STATE/argv"
+[ -z "${RELEASE_TOKEN:-}${GH_RELEASE_TOKEN:-}" ] || echo "git $1 has a token in its environment" >> "$STATE/childenv"
 a=("$@"); sub=; auth=none; i=0
 while [ "$i" -lt "${#a[@]}" ]; do
   case ${a[$i]} in
@@ -77,6 +79,7 @@ case "$sub:${WF:-}" in
       refs/heads/main) if [ "${FORGE_MODE:-}" = main_moved ]; then m=1111111111111111111111111111111111111111; else m=$(cat "$STATE/remote-main"); fi
                        printf '%s\trefs/heads/main\n' "$m"; exit 0 ;;
       refs/tags/*) [ -e "$STATE/noask" ] && exit 128
+                   [ "${GH_MODE:-}" = forge_lsremote_fail ] && [ -e "$STATE/main-pushed" ] && exit 128
                    t=$(awk -v t="${last#refs/tags/}" '$1 == t {print $3}' "$STATE/remote-tags" 2>/dev/null)
                    if [ -z "$t" ]; then case " $* " in *" --exit-code "*) exit 2 ;; *) exit 0 ;; esac; fi
                    printf '%s\t%s\n' "$t" "$last"; exit 0 ;;
@@ -86,6 +89,7 @@ case "$sub:${WF:-}" in
     echo "push $last auth=$auth" >> "$STATE/calls"
     case "$last" in
       HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
+                            touch "$STATE/main-pushed"
                             "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
       refs/tags/*) [ "${FORGE_MODE:-}" = tag_push_fail ] && exit 1
                    if [ "${FORGE_MODE:-}" = tag_push_foreign ]; then
@@ -126,6 +130,8 @@ ghwant = "Authorization: Bearer " + os.environ.get("ALT_TEST_GH_TOKEN", "-")
 ghmode = os.environ.get("GH_MODE", "ok")
 with open(st + "/argv", "a") as f:
     f.write("curl " + " ".join(sys.argv[1:]) + "\n")
+if os.environ.get("RELEASE_TOKEN") or os.environ.get("GH_RELEASE_TOKEN"):
+    open(st + "/childenv", "a").write("curl has a token in its environment\n")
 sp = st + "/forge.json"
 s = json.load(open(sp)) if os.path.exists(sp) else {"draft": None, "assets": {}}
 args, meth, out, wfmt, form, url, auth, fm, dm, data = sys.argv[1:], "GET", None, None, None, None, "none", "-", "-", None
@@ -552,7 +558,7 @@ except FileNotFoundError: r=None
 print("none" if r is None else "%s %s" % ("deleted" if r.get("deleted") else "draft" if r["draft"] else "published", ",".join(sorted(r["assets"]))))' "$1/state/gh.json"; }
 fpub() { [ "$(draft "$1")" = False ] && [ "$(cat "$1/state/remote-main")" = "$(cd "$1/repo" && "$REAL_GIT" rev-parse "$TAG^{commit}")" ]; }
 GZ="android-linux-tools-$TAG.zip"
-retry_line="retry by hand from the release clone: GH_RELEASE_TOKEN=<token> SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh $TAG"
+retry_line="retry by hand from the release clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh $TAG"
 # a full copy: published on GitHub with both assets equal to dist/, every GitHub call after the Forgejo publish
 # and the push of main, the release text equal to the Forgejo one
 case_gh_ok() {
@@ -577,8 +583,9 @@ case_gh_token() {
   local h rc n; h=$(new_fixture)
   rc=$(run_release "$h" ok)
   n=$(grep -cE '^[A-Z]+ https://(api|uploads)\.github\.com/[^ ]* auth=ghfile fmode=600 dmode=700$' "$h/state/calls")
-  if grep -qF "$ghtok" "$h/state/argv" "$h/out.txt" || grep -v '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF "$ghtok"; then
-    bad "github token: in a command line, the output or the build env"
+  if grep -qF "$ghtok" "$h/state/argv" "$h/out.txt" || grep -v '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF "$ghtok" ||
+     [ -s "$h/state/childenv" ]; then
+    bad "github token: in a command line, the output, the build env or a child's env: $(head -n 2 "$h/state/childenv" 2>/dev/null | tr '\n' ' ')"
   elif [ "$n" -lt 5 ] || grep -E 'github\.com' "$h/state/calls" | grep -vE 'auth=ghfile fmode=600 dmode=700$|^GET https://github\.com/gh/r/releases/download/[^ ]* auth=none' | grep -q .; then
     bad "github token: $n API calls with the token file; other GitHub calls: $(grep -E 'github\.com' "$h/state/calls" | grep -v 'auth=ghfile' | head -n 2 | tr '\n' ' ')"
   else
@@ -622,10 +629,11 @@ case_gh_retry() {
     GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh "$TAG") > "$h/retry.txt" 2>&1
   rc2=$?
   if [ "$rc" = 1 ] && [ "$rc2" = 0 ] && [ "$(gh_state "$h")" = "published $GZ,$GZ.sha256" ] && ! grep -qF "$ghtok" "$h/state/argv" "$h/retry.txt" &&
+     [ ! -s "$h/state/childenv" ] &&
      grep -q '^GET /releases/tags/v9.9-r1 auth=none' "$h/state/calls" && [ -z "$(ls -A "$h/tmp")" ]; then
     ok "github copy: the hand retry copies the release (release text read anonymously from the forge)"
   else
-    bad "github retry: run rc=$rc, retry rc=$rc2, GitHub '$(gh_state "$h")': $(tail -n 2 "$h/retry.txt" | tr '\n' ' ')"
+    bad "github retry: run rc=$rc, retry rc=$rc2, GitHub '$(gh_state "$h")', child env: $(head -n 1 "$h/state/childenv" 2>/dev/null): $(tail -n 2 "$h/retry.txt" | tr '\n' ' ')"
   fi
   rm -rf "$h"
 }
@@ -635,6 +643,7 @@ case_gh_complete
 case_gh_fail partial "published $GZ" "GitHub already has a release 3 for $TAG (published, assets: $GZ) that is not a complete copy; nothing was deleted"
 case_gh_fail upload_fail "deleted $GZ" "upload of $GZ.sha256 failed"
 case_gh_fail tag_never none "GitHub does not have the forge's tag $TAG"
+case_gh_fail forge_lsremote_fail none "exit status 128"
 case_gh_fail download_mismatch "published $GZ,$GZ.sha256" "the ZIP downloaded from the public GitHub release differs from the built one"
 case_gh_retry
 
