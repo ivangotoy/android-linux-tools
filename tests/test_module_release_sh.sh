@@ -4,6 +4,7 @@
 . "$ALT_TESTS/lib.sh"
 REAL_GIT=$(command -v git)
 tok="t-$$-example"
+ghtok="g-$$-example"
 TAG=v9.9-r1
 
 # new_fixture: scratch dir with repo/ (fixture git repo with the script under test), bin/ (stubs), state/; prints it
@@ -11,6 +12,7 @@ new_fixture() {
   local h; h=$(alt_scratch)
   mkdir -p "$h/repo/ndk" "$h/repo/ci" "$h/bin" "$h/state" "$h/tmp" "$h/cache"
   cp "$ALT_TREE/ci/module-release.sh" "$h/repo/ci/"
+  [ ! -f "$ALT_TREE/ci/github-copy.sh" ] || cp "$ALT_TREE/ci/github-copy.sh" "$h/repo/ci/"
   printf 'V2_VERSION=9.9\nMODULE_RELEASE=1\n' > "$h/repo/ndk/build.conf"
   cat > "$h/repo/README.md" <<'EOF'
 # fixture
@@ -65,6 +67,12 @@ printf '%s lowspeed=%s/%s\n' "$sub" "${GIT_HTTP_LOW_SPEED_LIMIT:-}" "${GIT_HTTP_
 last=${a[-1]}
 case "$sub:${WF:-}" in
   ls-remote:*)
+    case " $* " in
+      *" https://github.com/"*)
+        t=$(awk -v t="${last#refs/tags/}" '$1 == t {print $2}' "$STATE/gh-tags" 2>/dev/null)
+        [ -n "$t" ] && printf '%s\t%s\n' "$t" "$last"
+        exit 0 ;;
+    esac
     case "$last" in
       refs/heads/main) if [ "${FORGE_MODE:-}" = main_moved ]; then m=1111111111111111111111111111111111111111; else m=$(cat "$STATE/remote-main"); fi
                        printf '%s\trefs/heads/main\n' "$m"; exit 0 ;;
@@ -86,17 +94,22 @@ case "$sub:${WF:-}" in
                    fi
                    echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last^{commit}") $("$REAL_GIT" rev-parse "$last")" >> "$STATE/remote-tags"
                    [ "${FORGE_MODE:-}" = tag_push_lost ] && exit 1
+                   [ "${GH_MODE:-}" = tag_never ] || echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last")" >> "$STATE/gh-tags"
                    [ "${FORGE_MODE:-}" = tag_push_noask ] && { touch "$STATE/noask"; exit 1; } ;;
       :refs/tags/*) [ "${FORGE_MODE:-}" = tag_delete_fail ] && exit 1
                     awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/remote-tags" > "$STATE/remote-tags.new"
-                    mv "$STATE/remote-tags.new" "$STATE/remote-tags" ;;
+                    mv "$STATE/remote-tags.new" "$STATE/remote-tags"
+                    # the push mirror deletes it on GitHub too
+                    awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/gh-tags" > "$STATE/gh-tags.new" 2>/dev/null
+                    mv "$STATE/gh-tags.new" "$STATE/gh-tags" ;;
     esac
     exit 0 ;;
   clone:1)
     echo "clone auth=$auth" >> "$STATE/calls"
     mkdir -p "${a[-1]}/ci"
     printf '%s\n' 'if [ -n "${RELEASE_TOKEN:-}" ]; then t=set; else t=unset; fi' \
-      'echo "script ran token=$t cache=${ALT_BUILD_CACHE:-}" >> "$STATE/calls"' > "${a[-1]}/ci/module-release.sh"
+      'if [ -n "${GH_RELEASE_TOKEN:-}" ]; then g=set; else g=unset; fi' \
+      'echo "script ran token=$t ghtoken=$g cache=${ALT_BUILD_CACHE:-}" >> "$STATE/calls"' > "${a[-1]}/ci/module-release.sh"
     exit 0 ;;
   checkout:1) exit 0 ;;
 esac
@@ -109,28 +122,32 @@ import json, os, shutil, stat, sys
 st = os.environ["STATE"]
 mode = os.environ.get("FORGE_MODE", "ok")
 want = "Authorization: token " + os.environ["ALT_TEST_TOKEN"]
+ghwant = "Authorization: Bearer " + os.environ.get("ALT_TEST_GH_TOKEN", "-")
+ghmode = os.environ.get("GH_MODE", "ok")
 with open(st + "/argv", "a") as f:
     f.write("curl " + " ".join(sys.argv[1:]) + "\n")
 sp = st + "/forge.json"
 s = json.load(open(sp)) if os.path.exists(sp) else {"draft": None, "assets": {}}
-args, meth, out, wfmt, form, url, auth, fm, dm = sys.argv[1:], "GET", None, None, None, None, "none", "-", "-"
+args, meth, out, wfmt, form, url, auth, fm, dm, data = sys.argv[1:], "GET", None, None, None, None, "none", "-", "-", None
 i = 0
 while i < len(args):
     a = args[i]
-    if a in ("-X", "-H", "-o", "-w", "-d", "-F", "--retry", "--connect-timeout", "--speed-limit", "--speed-time"):
+    if a in ("-X", "-H", "-o", "-w", "-d", "-F", "--retry", "--connect-timeout", "--speed-limit", "--speed-time", "--data-binary"):
         v = args[i + 1]
         i += 2
         if a == "-X": meth = v
         elif a == "-o": out = v
         elif a == "-w": wfmt = v
         elif a == "-F": form = v
+        elif a == "--data-binary": data = v
         elif a == "-H" and v.startswith("@"):
             p = v[1:]
-            if open(p).read().strip() == want:
-                auth = "file"
+            c = open(p).read().strip()
+            if c in (want, ghwant):
+                auth = "file" if c == want else "ghfile"
                 fm = "%o" % stat.S_IMODE(os.stat(p).st_mode)
                 dm = "%o" % stat.S_IMODE(os.stat(os.path.dirname(os.path.abspath(p))).st_mode)
-        elif a == "-H" and v == want:
+        elif a == "-H" and v in (want, ghwant):
             auth = "argv"
         continue
     if a.startswith("https://"): url = a
@@ -145,6 +162,45 @@ def save(): json.dump(s, open(sp, "w"))
 def reply(obj): print(json.dumps(obj)); save(); sys.exit(0)
 def fail(rc, body=""): save(); body and print(body); sys.exit(rc)
 tag = "v9.9-r1"
+# GitHub (api, uploads, public download): state in $STATE/gh.json, uploaded files gh-asset-<name>
+gp = st + "/gh.json"
+zipn = f"android-linux-tools-{tag}.zip"
+if os.path.exists(gp): g = json.load(open(gp))
+elif ghmode == "complete": g = {"rel": {"id": 3, "draft": False, "assets": {zipn: 1, zipn + ".sha256": 1}}}
+elif ghmode == "partial": g = {"rel": {"id": 3, "draft": False, "assets": {zipn: 1}}}
+else: g = {"rel": None}
+def gsave(): json.dump(g, open(gp, "w"))
+gapi, gup = "https://api.github.com/repos/gh/r", "https://uploads.github.com/repos/gh/r"
+if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "https://github.com/")):
+    r = g["rel"]
+    def greply(obj): print(json.dumps(obj)); gsave(); sys.exit(0)
+    def gfail(rc): gsave(); print('{"message":"stub"}'); sys.exit(rc)
+    if meth == "GET" and url == gapi + "/releases?per_page=100":
+        greply([] if r is None or r.get("deleted") else
+               [{"id": r["id"], "tag_name": tag, "draft": r["draft"], "assets": [{"name": n} for n in r["assets"]]}])
+    if meth == "POST" and url == gapi + "/releases":
+        if ghmode == "create_fail": gfail(22)
+        g["rel"] = {"id": 11, "draft": True, "assets": {}, "body": json.loads(args[args.index("-d") + 1])["body"]}
+        greply({"id": 11})
+    if meth == "POST" and r and url.startswith(gup + "/releases/%d/assets?name=" % r["id"]):
+        name = url.split("=", 1)[1]
+        if ghmode == "upload_fail" and name.endswith(".sha256"): gfail(22)
+        shutil.copy(data[1:], st + "/gh-asset-" + name)
+        r["assets"][name] = os.path.getsize(data[1:])
+        greply({"name": name, "size": r["assets"][name]})
+    if r and url == gapi + "/releases/%d" % r["id"]:
+        if meth == "PATCH": r["draft"] = False; greply({"id": r["id"], "draft": False})
+        if meth == "GET": greply({"id": r["id"], "draft": r["draft"]})
+        if meth == "DELETE": r["deleted"] = True; gsave(); sys.exit(0)
+    if meth == "GET" and url.startswith(f"https://github.com/gh/r/releases/download/{tag}/"):
+        name = url.rsplit("/", 1)[1]
+        src = st + "/gh-asset-" + name
+        if not os.path.exists(src): src = os.path.join(st, "..", "repo", "dist", name)
+        shutil.copy(src, out)
+        if ghmode == "download_mismatch": open(out, "ab").write(b"x")
+        sys.exit(0)
+    print(f"stub curl: unknown GitHub request {meth} {url}", file=sys.stderr)
+    sys.exit(99)
 tags = {l.split()[0]: l.split()[1] for l in open(st + "/remote-tags")} if os.path.exists(st + "/remote-tags") else {}
 if wfmt:
     if path == f"/tags/{tag}": print("200" if tag in tags else "404", end=""); sys.exit(0)
@@ -152,6 +208,7 @@ if wfmt:
 elif meth == "POST" and path == "/releases":
     if mode == "post_fail": fail(22, '{"message":"rejected"}')
     s["draft"] = True
+    s["body"] = json.loads(args[args.index("-d") + 1])["body"]
     if mode == "post_lost": fail(56)
     if mode == "post_noid": reply({"id": None})
     reply({"id": 7})
@@ -180,6 +237,9 @@ elif meth == "DELETE" and path == "/releases/7":
     if mode == "delete_fail": fail(22, '{"message":"delete rejected"}')
     s["draft"] = "deleted"
     fail(0)
+elif meth == "GET" and path == f"/releases/tags/{tag}":
+    if s["draft"] is not False: fail(22, '{"message":"not found"}')
+    reply({"tag_name": tag, "draft": False, "body": s.get("body", "")})
 elif meth == "GET" and path == f"/tags/{tag}":
     if tag not in tags: fail(22, '{"message":"not found"}')
     reply({"commit": {"sha": tags[tag]}})
@@ -195,8 +255,10 @@ EOF
 }
 # run_release H MODE: run the script in H/repo against the stub forge in MODE; prints its exit code
 run_release() {
-  (cd "$1/repo" && printf -v RELEASE_TOKEN %s "$tok" && export RELEASE_TOKEN &&
+  (cd "$1/repo" && printf -v RELEASE_TOKEN %s "$tok" && printf -v GH_RELEASE_TOKEN %s "$ghtok" &&
+    export RELEASE_TOKEN GH_RELEASE_TOKEN &&
     PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" FORGE_MODE=$2 REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
+    ALT_TEST_GH_TOKEN=$ghtok GH_MODE=${GH_MODE:-ok} GH_REPO=gh/r GH_TAG_WAIT=${GH_TAG_WAIT:-5} GH_TAG_POLL=1 \
     SERVER_URL=https://forge.example.invalid REPOSITORY=o/r ALT_BUILD_CACHE="$1/cache" bash ci/module-release.sh) > "$1/out.txt" 2>&1
   echo $?
 }
@@ -252,9 +314,12 @@ case_token() {
   local h rc m calls bad_calls; m=$1; h=$(new_fixture)
   rc=$(run_release "$h" "$m")
   calls=$(grep -c . "$h/state/calls")
-  bad_calls=$(grep -v -e '^[A-Z]* .* auth=file fmode=600 dmode=700$' -e '^push [^ ]* auth=env$' "$h/state/calls")
-  if grep -qF "$tok" "$h/state/argv" "$h/out.txt"; then
-    bad "token ($m): in a command line or the output: $(grep -hF "$tok" "$h/state/argv" "$h/out.txt" | cut -c1-60 | head -3)"
+  # the forge token only to the forge, the GitHub token only to api/uploads.github.com, public downloads anonymous
+  bad_calls=$(grep -v -E -e '^[A-Z]+ (/|https://forge\.example\.invalid/)[^ ]* auth=file fmode=600 dmode=700$' \
+    -e '^[A-Z]+ https://(api|uploads)\.github\.com/[^ ]* auth=ghfile fmode=600 dmode=700$' \
+    -e '^GET https://github\.com/gh/r/releases/download/[^ ]* auth=none' -e '^push [^ ]* auth=env$' "$h/state/calls")
+  if grep -qF -e "$tok" -e "$ghtok" "$h/state/argv" "$h/out.txt"; then
+    bad "token ($m): in a command line or the output: $(grep -hF -e "$tok" -e "$ghtok" "$h/state/argv" "$h/out.txt" | cut -c1-60 | head -3)"
   elif [ -n "$bad_calls" ]; then
     bad "token ($m): calls without the token from a private file or the environment: $(echo "$bad_calls" | head -3)"
   elif [ -n "$(ls -A "$h/tmp")" ]; then
@@ -271,8 +336,8 @@ case_build_env() {
   rc=$(run_release "$h" ok)
   if [ ! -s "$h/state/build-env" ]; then
     bad "build env: the stub build did not run (rc=$rc): $(tail -n 2 "$h/out.txt")"
-  elif grep -v '^ALT_TEST_TOKEN=' "$h/state/build-env" | grep -qF "$tok"; then
-    bad "build env: the token is in the environment of ./build-ndk.sh: $(grep -v '^ALT_TEST_TOKEN=' "$h/state/build-env" | grep -F "$tok" | cut -d= -f1 | tr '\n' ' ')"
+  elif grep -v -e '^ALT_TEST_TOKEN=' -e '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF -e "$tok" -e "$ghtok"; then
+    bad "build env: a token is in the environment of ./build-ndk.sh: $(grep -v -e '^ALT_TEST_TOKEN=' -e '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -F -e "$tok" -e "$ghtok" | cut -d= -f1 | tr '\n' ' ')"
   else
     ok "build env: ./build-ndk.sh runs without the token in its environment (rc=$rc)"
   fi
@@ -301,14 +366,19 @@ for l in env[env.index("env:") + 1:] if "env:" in env else []:
         print("export %s=%s" % (k, v))
 print(textwrap.dedent("\n".join(body)))
 PY2
-  (cd "$h/wf" && printf -v RELEASE_TOKEN %s "$tok" && export RELEASE_TOKEN &&
+  # the step's env maps both secrets (the ${{ }} values are set by this harness)
+  local secrets
+  secrets=$(grep -cE '^ +(RELEASE_TOKEN: \$\{\{ secrets\.MODULE_RELEASE_TOKEN \}\}|GH_RELEASE_TOKEN: \$\{\{ secrets\.GH_RELEASE_TOKEN \}\})$' "$ALT_TREE/.forgejo/workflows/module-release.yml")
+  (cd "$h/wf" && printf -v RELEASE_TOKEN %s "$tok" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export RELEASE_TOKEN GH_RELEASE_TOKEN &&
     PATH="$h/bin:$PATH" HOME="$h/home" STATE="$h/state" WF=1 REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
     SERVER_URL=https://forge.example.invalid REPOSITORY=o/r BASE_SHA=0123abcd bash "$h/run.sh") > "$h/out.txt" 2>&1
-  if grep -qF "$tok" "$h/state/argv" "$h/out.txt"; then
-    bad "workflow: token in a command line: $(grep -hF "$tok" "$h/state/argv" | cut -c1-60 | head -2)"
+  if grep -qF -e "$tok" -e "$ghtok" "$h/state/argv" "$h/out.txt"; then
+    bad "workflow: token in a command line: $(grep -hF -e "$tok" -e "$ghtok" "$h/state/argv" | cut -c1-60 | head -2)"
+  elif [ "$secrets" != 2 ]; then
+    bad "workflow: the step does not pass both MODULE_RELEASE_TOKEN and GH_RELEASE_TOKEN ($secrets of 2 env lines)"
   elif ! grep -qx 'clone lowspeed=1/120' "$h/state/gitenv"; then
     bad "workflow: the clone has no stall limit: $(grep '^clone' "$h/state/gitenv")"
-  elif grep -qx "script ran token=set cache=$h/home/.cache/android-linux-tools" "$h/state/calls" && grep -q '^clone ' "$h/state/calls"; then
+  elif grep -qx "script ran token=set ghtoken=set cache=$h/home/.cache/android-linux-tools" "$h/state/calls" && grep -q '^clone ' "$h/state/calls"; then
     ok "workflow: clone and checkout without the token, release script gets it in its environment"
   else
     bad "workflow: the run block did not clone and run the release script: $(cat "$h/state/calls" "$h/out.txt" | head -3)"
@@ -473,6 +543,100 @@ case_tag_cleanup tag_push_foreign 1 "$TAG" "tag $TAG on the forge is not the tag
 case_tag_cleanup delete_fail 1 "$TAG" "deleting draft release 7 ($TAG) failed, check https://forge.example.invalid/o/r/releases by hand"
 case_tag_cleanup tag_delete_fail 1 "$TAG" "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
 case_tag_cleanup build_fail 3 none "release $TAG (versionCode 909001)"
+
+# GitHub mirror copy (ci/github-copy.sh, run by module-release.sh last). gh_state H: the stub GitHub release
+# ("none", or "<draft|published|deleted> <asset names>"); fpub H: Forgejo release published and main pushed
+gh_state() { python3 -I -c 'import json,sys
+try: r=json.load(open(sys.argv[1]))["rel"]
+except FileNotFoundError: r=None
+print("none" if r is None else "%s %s" % ("deleted" if r.get("deleted") else "draft" if r["draft"] else "published", ",".join(sorted(r["assets"]))))' "$1/state/gh.json"; }
+fpub() { [ "$(draft "$1")" = False ] && [ "$(cat "$1/state/remote-main")" = "$(cd "$1/repo" && "$REAL_GIT" rev-parse "$TAG^{commit}")" ]; }
+GZ="android-linux-tools-$TAG.zip"
+retry_line="retry by hand from the release clone: GH_RELEASE_TOKEN=<token> SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh $TAG"
+# a full copy: published on GitHub with both assets equal to dist/, every GitHub call after the Forgejo publish
+# and the push of main, the release text equal to the Forgejo one
+case_gh_ok() {
+  local h rc first pub main; h=$(new_fixture)
+  rc=$(run_release "$h" ok)
+  first=$(grep -n -m1 -E 'github\.com' "$h/state/calls" | cut -d: -f1)
+  pub=$(grep -n -m1 '^PATCH /releases/7 ' "$h/state/calls" | cut -d: -f1)
+  main=$(grep -n -m1 '^push HEAD:refs/heads/main ' "$h/state/calls" | cut -d: -f1)
+  if [ "$rc" = 0 ] && [ "$(gh_state "$h")" = "published $GZ,$GZ.sha256" ] && cmp -s "$h/state/gh-asset-$GZ" "$h/repo/dist/$GZ" &&
+     cmp -s "$h/state/gh-asset-$GZ.sha256" "$h/repo/dist/$GZ.sha256" && [ -n "$first" ] && [ "$first" -gt "${main:-999999}" ] &&
+     [ "$main" -gt "${pub:-999999}" ] && grep -q "copied $TAG to the GitHub mirror" "$h/out.txt" &&
+     python3 -I -c 'import json,sys;b=json.load(open(sys.argv[1]))["rel"]["body"];sys.exit(0 if b.startswith("Android Linux tools v9.9-r1") and "Changes:" in b else 1)' "$h/state/gh.json"; then
+    ok "github copy: published with both assets and the release text, after the Forgejo publish and the push of main"
+  else
+    bad "github copy: rc=$rc state '$(gh_state "$h")' first GitHub call ${first:-none} after main ${main:-none}: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+# the GitHub token: in no command line or output, not in the build's environment, from a 0600 file only to
+# api/uploads.github.com; the public download carries no token (checked in case_token's call filter as well)
+case_gh_token() {
+  local h rc n; h=$(new_fixture)
+  rc=$(run_release "$h" ok)
+  n=$(grep -cE '^[A-Z]+ https://(api|uploads)\.github\.com/[^ ]* auth=ghfile fmode=600 dmode=700$' "$h/state/calls")
+  if grep -qF "$ghtok" "$h/state/argv" "$h/out.txt" || grep -v '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF "$ghtok"; then
+    bad "github token: in a command line, the output or the build env"
+  elif [ "$n" -lt 5 ] || grep -E 'github\.com' "$h/state/calls" | grep -vE 'auth=ghfile fmode=600 dmode=700$|^GET https://github\.com/gh/r/releases/download/[^ ]* auth=none' | grep -q .; then
+    bad "github token: $n API calls with the token file; other GitHub calls: $(grep -E 'github\.com' "$h/state/calls" | grep -v 'auth=ghfile' | head -n 2 | tr '\n' ' ')"
+  else
+    ok "github token: $n GitHub API calls from a private 0600 file, downloads anonymous, not in argv, output or the build env (rc=$rc)"
+  fi
+  rm -rf "$h"
+}
+# GH_MODE complete: the release is already a full copy: success without any write to GitHub
+case_gh_complete() {
+  local h rc; h=$(new_fixture)
+  rc=$(GH_MODE=complete run_release "$h" ok)
+  if [ "$rc" = 0 ] && grep -q "already holds $GZ" "$h/out.txt" && ! grep -qE '^(POST|PATCH|DELETE) https://(api|uploads)\.github\.com' "$h/state/calls"; then
+    ok "github copy: a complete release on GitHub is left as it is (rc=0, no write)"
+  else
+    bad "github complete: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+# a failed copy: rc=1, the message names the tag and the hand retry, the Forgejo release stays published and main
+# pushed, and on GitHub: WANT state ("partial": the existing release untouched, "upload_fail": this run's draft
+# deleted, "tag_never": nothing created, "download_mismatch": published release not deleted)
+case_gh_fail() {
+  local h rc m=$1 want=$2 line=$3; h=$(new_fixture)
+  rc=$(GH_MODE=$m GH_TAG_WAIT=2 run_release "$h" ok)
+  if [ "$rc" = 1 ] && fpub "$h" && [ "$(gh_state "$h")" = "$want" ] && grep -qF "GitHub copy of release $TAG failed: $line" "$h/out.txt" &&
+     grep -qF "$retry_line" "$h/out.txt" && grep -q "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed" "$h/out.txt" &&
+     { [ "$m" = upload_fail ] || ! grep -qE '^DELETE https://api\.github\.com' "$h/state/calls"; } && [ -z "$(ls -A "$h/tmp")" ]; then
+    ok "github copy ($m): rc=1, Forgejo release published and main pushed, GitHub $want, retry named"
+  else
+    bad "github copy ($m): rc=$rc, forgejo $(fpub "$h" && echo published || echo NOT), GitHub '$(gh_state "$h")' (want $want): $(grep -E 'ERROR' "$h/out.txt" | head -n 1 | cut -c1-200)"
+  fi
+  rm -rf "$h"
+}
+# a hand retry after a run whose copy timed out: ci/github-copy.sh with GH_RELEASE_TOKEN and the release clone
+case_gh_retry() {
+  local h rc rc2; h=$(new_fixture)
+  rc=$(GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$h" ok)
+  echo "$TAG $(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG")" >> "$h/state/gh-tags"
+  (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
+    PATH="$h/bin:$PATH" TMPDIR="$h/tmp" STATE="$h/state" REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok \
+    GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh "$TAG") > "$h/retry.txt" 2>&1
+  rc2=$?
+  if [ "$rc" = 1 ] && [ "$rc2" = 0 ] && [ "$(gh_state "$h")" = "published $GZ,$GZ.sha256" ] && ! grep -qF "$ghtok" "$h/state/argv" "$h/retry.txt" &&
+     grep -q '^GET /releases/tags/v9.9-r1 auth=none' "$h/state/calls" && [ -z "$(ls -A "$h/tmp")" ]; then
+    ok "github copy: the hand retry copies the release (release text read anonymously from the forge)"
+  else
+    bad "github retry: run rc=$rc, retry rc=$rc2, GitHub '$(gh_state "$h")': $(tail -n 2 "$h/retry.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+case_gh_ok
+case_gh_token
+case_gh_complete
+case_gh_fail partial "published $GZ" "GitHub already has a release 3 for $TAG (published, assets: $GZ) that is not a complete copy; nothing was deleted"
+case_gh_fail upload_fail "deleted $GZ" "upload of $GZ.sha256 failed"
+case_gh_fail tag_never none "GitHub does not have the forge's tag $TAG"
+case_gh_fail download_mismatch "published $GZ,$GZ.sha256" "the ZIP downloaded from the public GitHub release differs from the built one"
+case_gh_retry
 
 case_build_env
 case_foreign_url

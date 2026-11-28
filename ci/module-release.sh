@@ -13,12 +13,14 @@
 # published. A failure before publish never moves main; it deletes the draft (once the forge
 # confirms it is one) and then the pushed tag, so the same version can be run again; when the
 # forge may hold a release for the tag (a lost reply), both are kept and named for a hand check.
+# Last, ci/github-copy.sh copies the published release to the read-only GitHub mirror; a failed copy fails the job
+# with the hand retry command but never touches the Forgejo release or main.
 set -euo pipefail
 
-: "${RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
-# the token stays a shell variable: no child gets it in its environment (./build-ndk.sh, docker, python3); curl
-# reads it from a private header file, git push gets it for that one command (gitauth)
-export -n RELEASE_TOKEN
+: "${RELEASE_TOKEN:?}" "${GH_RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
+# the tokens stay shell variables: no child gets them in its environment (./build-ndk.sh, docker, python3); curl
+# reads them from private header files, git push gets the forge token for that one command (gitauth)
+export -n RELEASE_TOKEN GH_RELEASE_TOKEN
 MODID=android-linux-tools
 API="$SERVER_URL/api/v1/repos/$REPOSITORY"
 URL="$SERVER_URL/$REPOSITORY"
@@ -98,7 +100,8 @@ cleanup() {
 RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0
 PRIV=$(mktemp -d)
 trap cleanup EXIT
-(umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth")
+(umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth" &&
+    printf 'Authorization: Bearer %s\n' "$GH_RELEASE_TOKEN" > "$PRIV/ghauth")
 
 V2=$(conf V2_VERSION); REL=$(conf MODULE_RELEASE)
 [[ "$REL" =~ ^[0-9]+$ ]] || die "bad MODULE_RELEASE '$REL'"
@@ -214,5 +217,11 @@ log "published $TAG"
 gitauth push -q origin "HEAD:refs/heads/main" ||
     die "release $TAG is published, but the push of main failed: update.json on main still names the previous version; push $REL_SHA to main by hand (fast-forward)"
 log "pushed main $REL_SHA"
-
 log "done: $UPDATE_URL -> $TAG"
+
+# copy to the GitHub mirror: only now, so a GitHub failure can never hold back or undo the Forgejo release; the
+# child gets the paths of the private header and body files, not the token
+printf '%s\n' "$BODY" > "$PRIV/ghbody"
+GH_AUTH_FILE="$PRIV/ghauth" GH_BODY_FILE="$PRIV/ghbody" bash ci/github-copy.sh "$TAG" ||
+    die "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed (see above)"
+log "copied $TAG to the GitHub mirror"
