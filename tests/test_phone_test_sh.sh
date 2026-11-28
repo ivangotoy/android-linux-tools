@@ -226,7 +226,7 @@ case "$out" in
   *) bad "phone-test --nonroot inherited TMPDIR: $(echo "$out" | tr '\n' '|')" ;;
 esac
 
-# version/usage checks of the v2.4-v2.8 commands: each command is a stub that accepts only the arguments the check
+# version/usage checks of the v2.4, v2.5, v2.7 and v2.8 commands: each command is a stub that accepts only the arguments the check
 # must pass and prints the banner the program prints there (made from each print site of the pinned sources; a
 # banner built from argv[0] carries the wrapper's libexec path). Every check must PASS. tldr: in the non-root part.
 L=/system/etc/android-linux-tools/libexec
@@ -305,7 +305,7 @@ SH
 out=$(drun ver --network none -v "$h:/w:ro" alpine:3.22 sh /w/ver/run.sh 2>&1)
 n=$(echo "$out" | grep -c '^pass ')
 if [ "$n" -gt 0 ] && ! echo "$out" | grep -qv '^pass '; then
-  ok "phone-test: $n version/usage checks of the v2.4-v2.8 commands pass on their banners"
+  ok "phone-test: $n version/usage checks of the v2.4, v2.5, v2.7 and v2.8 commands pass on their banners"
 else
   bad "phone-test version checks: $(echo "$out" | grep -v '^pass ' | head -n 8 | tr '\n' '|')"
 fi

@@ -483,8 +483,8 @@ vchk ncat 'Version [0-9.]+ \(' --version
 vchk iftop 'Synopsis: iftop|iftop, version' -h
 vchk tree 'tree v[0-9]' --version
 vchk pv 'pv [0-9]' --version
-# v2.4-v2.7 commands: version or usage banner only, nothing on the device changes. dropbear: -r keeps its wrapper
-# from making the host key directory, and -V exits while the options are parsed, before any key is read.
+# commands of v2.4, v2.5 and v2.7: version or usage banner only, nothing on the device changes. dropbear: -r keeps
+# its wrapper from making the host key directory, and -V exits while the options are parsed, before any key is read.
 # A banner made from argv[0] carries the full libexec path (.*name).
 vchk nmap 'Nmap version [0-9]' --version
 vchk nping 'Nping version [0-9]' --version
