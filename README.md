@@ -479,7 +479,10 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   the installer renames the binutils wrappers to `<name>-ng`.
 - Filesystem images: erofs-utils 1.9.4 (`mkfs.erofs`, `fsck.erofs`, `dump.erofs`; lz4/lz4hc, lzma, deflate, zstd;
   single-threaded, no FUSE) and squashfs-tools 4.7.5 (`mksquashfs`, `unsquashfs`; gzip, xz, lz4, zstd), with the
-  zstd, xz and lz4 libraries of those recipes and the NDK zlib. dtc 1.8.1 with `fdtdump`, `fdtget`, `fdtput`,
+  zstd, xz and lz4 libraries of those recipes and the NDK zlib. Appending to an existing image writes a recovery
+  file to `$HOME` first, so where `HOME` is not writable (root's is often `/`) pass `-recovery-path DIR`. bionic has
+  no thread cancellation: when an append is interrupted twice or fails, the restore of the original image can hang;
+  `mksquashfs dummy IMAGE -recover RECOVERY-FILE` restores it from the recovery file. dtc 1.8.1 with `fdtdump`, `fdtget`, `fdtput`,
   `fdtoverlay` (no YAML output). fatrace 0.19.1 reports file access events system-wide (fanotify, root).
 - exFAT and FAT: exfatprogs 1.4.4 (`mkfs.exfat`, `fsck.exfat`, `tune.exfat`, `exfatlabel`, `dump.exfat`; mkfs.exfat
   looks for an existing filesystem or partition table with util-linux's libblkid) and dosfstools 4.2 (`mkfs.fat`,

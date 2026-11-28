@@ -4,12 +4,21 @@ Why: bionic does not implement pthread_cancel() (bionic/docs/status.md lists it 
 mksquashfs.c and restore.c do not compile for Android. mksquashfs cancels its idle writer thread after the
 last write, and when an append is interrupted it cancels every worker thread before restoring the original
 filesystem. On Android a signal (SIGUSR2, unused by squashfs-tools) makes the target thread call
-pthread_exit(), which runs its cleanup handlers as cancellation does; unsquashfs does not cancel threads.
+pthread_exit() from the signal handler, which runs the thread's cleanup handlers; unsquashfs does not cancel
+threads. Unlike cancellation, which acts only at cancellation points (and in pthread_cond_wait() with the mutex
+taken again), the signal ends the thread wherever it is: a thread waiting in pthread_cond_wait() runs its cleanup
+handler, an unlock of the queue mutex, without holding that mutex (bionic's pthread_cond_wait() takes the mutex
+again only after the wait). At the end of every mksquashfs run the cancelled writer thread is idle after
+sync_writer_thread() and its queue has a mutex of its own (queue_init(..., NULL)), which no other thread takes. When
+an append is interrupted (a second SIGINT/SIGTERM) or fails with an error (prep_exit() sends SIGUSR1 to the restore
+thread), the restore thread cancels busy worker threads before it restores the original filesystem; a thread can
+then end inside a call that holds a lock, and the restore can hang. The recovery file mksquashfs writes before an
+append (mksquashfs dummy IMAGE -recover FILE) restores the image in that case.
 Source: written for this module.
 
 --- a/squashfs-tools/mksquashfs.h
 +++ b/squashfs-tools/mksquashfs.h
-@@ -27,6 +27,31 @@
+@@ -27,6 +27,32 @@
  #include <pthread.h>
  #include <unistd.h>
  
@@ -18,8 +27,9 @@ Source: written for this module.
 + * bionic has no pthread_cancel(). mksquashfs cancels its idle writer thread
 + * after the last write and, when an append is interrupted, every worker
 + * thread before restoring the original filesystem. Emulate it: SIGUSR2 (not
-+ * used by squashfs-tools) makes the target thread call pthread_exit(), which
-+ * runs the thread's cleanup handlers as cancellation does.
++ * used by squashfs-tools) makes the target thread call pthread_exit() from the
++ * signal handler, which runs the thread's cleanup handlers; unlike
++ * cancellation it ends the thread wherever it is (see the patch header).
 + */
 +#include <signal.h>
 +static inline void android_cancel_handler(int sig)

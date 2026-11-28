@@ -1936,8 +1936,10 @@ XZ_SUPPORT=1 LZ4_SUPPORT=1 ZSTD_SUPPORT=1 LZO_SUPPORT=0 LZMA_XZ_SUPPORT=0 XATTR_
 an empty `libpthread.a` on the library path (the Makefile links `-lpthread`; bionic has pthreads in libc). Patch
 `squashfs-tools/0001-mksquashfs-android-pthread-cancel.patch` (written for this module): bionic has no
 `pthread_cancel()`; on Android mksquashfs.h maps it to a SIGUSR2 sent with `pthread_kill()` whose handler calls
-`pthread_exit()`, so the cancelled thread runs its cleanup handlers as with cancellation (the idle writer thread
-after the last write, and every worker thread when an append is interrupted). CHECKSUM_SOURCE: no upstream
+`pthread_exit()`, so the cancelled thread runs its cleanup handlers (the idle writer thread after the last write,
+and every worker thread when an append is interrupted). Unlike cancellation the signal ends the thread wherever it
+is: the idle writer is waiting on a queue with a mutex of its own, so the end of a run is not affected; when an
+interrupted append cancels busy workers, a thread can end while holding a lock and the restore can hang (README). CHECKSUM_SOURCE: no upstream
 signature (tag `4.7.5` is an unsigned tag object, commit `708c59ae80853b0845017c33b42e56061cc546cd`); the sha256
 equals the GitHub release asset digest.
 
