@@ -7,7 +7,10 @@ How to read this file:
 - "Sources checked" lists what the survey looked at (URL or repository path, commit hash or date as observed
   when it was surveyed on 2026-11-08) and what each source does. "absent" means the project has no package for
   the tool.
-- "Chosen approach" is what `ndk/recipes/<name>.sh` actually does. Configure flags are given in addition to the
+- "Chosen approach" is what `ndk/recipes/<name>.sh` does as of the version of its section; the sections of later
+  versions ("v2.4 additions" and on, "More programs of recipes that already existed") add to it (more programs and
+  make targets, patches, changed paths), and the API level is the one of `ndk/lib/env.sh` (35; sections written at
+  the earlier floor name 29). Configure flags are given in addition to the
   common ones from `ndk/lib/env.sh` (`--host=aarch64-linux-android --build=x86_64-pc-linux-gnu --prefix=/usr
   --sysconfdir=/etc --localstatedir=/var --disable-shared --enable-static --disable-nls`). Patches are in
   `ndk/patches/<name>/`; their headers explain each change and where it came from.
@@ -89,7 +92,7 @@ The rule applied:
   unstripped binaries, for `getaddrinfo`, `gethostbyname2`, `gethostbyaddr` and `getnameinfo`.
 - A dynamic binary is a PIE that links only the system bionic `libc.so`/`libm.so`/`libdl.so` (API 35 stubs),
   plus `libz.so` for the programs that use zlib (curl, git and its HTTP helpers, nmap, dropbear, dbclient, dropbearkey, dropbearconvert, adb,
-  fastboot, the sparse and super image tools, fio, ltrace). Every third-party library is linked statically from the build prefix. There is no
+  fastboot, the sparse and super image tools, fio, ltrace, trace-cmd). Every third-party library is linked statically from the build prefix. There is no
   `$MODDIR/lib` and no RUNPATH.
 - Dynamic (v2.2): nft, ipset, wg, wg-quick, awg, awg-quick, ip, tc, ss, bridge, mount.cifs, iperf3, tcpdump,
   curl, dig, host, mtr, socat, rsync, traceroute, arping, tracepath, ncat, iftop.
@@ -432,7 +435,7 @@ Chosen approach:
 - CHECKSUM_SOURCE: no signed tarball or published checksum upstream; the GitHub tag archive for v3.1.20260812
   (tag ref resolved to commit `ee0f0a9aa34ff0a0da4b3433b9512781cfe02843` via the GitHub API) is pinned by sha256.
 
-Why: the task's brief named `src/wg-quick/android.bash`; upstream ships no such file at this tag. The Android
+Why: upstream ships no `src/wg-quick/android.bash` at this tag. The Android
 variant is `android.c` (also in wireguard-tools), which needs neither bash nor ip-ng: it calls the stock `ip`,
 `iptables`, `ndc` and the module's `awg`. Notes: it calls `awg` by name, so it needs the `awg` wrapper under that
 name (not renamed to `awg-ng`); it re-executes itself through `su -p -c` when not root.
@@ -715,7 +718,7 @@ Chosen approach:
 Why:
 - v2.0 left dig/host on Alpine because configure refuses static builds and a shared build would need
   `$MODDIR/lib` + RUNPATH. Static archives inside a dynamic PIE avoid both and keep the module's linkage rule.
-- DoH is off (no nghttp2); `+tls` (DoT) works with OpenSSL. No IDN, no readline (nslookup is not shipped).
+- DoH is off (no nghttp2); `+tls` (DoT) works with OpenSSL. No IDN, no readline (nslookup was not shipped before v2.6, see "More programs of recipes that already existed").
 - Termux's socklen_t and qsbr patches are not needed: the build compiled without the cast at API 35, and the
   qsbr flavour is not used. Its RESOLV_CONF change is replaced by the ALT_DNS_SERVERS fallback, so no
   resolv.conf with public resolvers is shipped.
@@ -980,13 +983,13 @@ Why:
   directories. Termux's shim is taken.
 - The survey's list of post-29 functions to force to `no` (`close_range`, `copy_file_range`, `pidfd_*`,
   `qsort_r`, `renameat2`, `sched_setattr`, `statx`) is covered by `CONFIG_SITE`.
-- Most other Termux patches touch programs not built here (ipcs/ipcmk/ipcrm, nsenter, irq tools, lsfd) or its
-  prefix. The optional lib-sysfs.c.patch is not applied, so lsblk may print `/dev/<name>` instead of the
+- Most other Termux patches touch programs not built here (ipcs/ipcmk/ipcrm, irq tools, lsfd; nsenter, built since
+  v2.6 as `nsenter-ng`, has a patch of its own) or its prefix. The optional lib-sysfs.c.patch is not applied, so lsblk may print `/dev/<name>` instead of the
   `/dev/block/` path [I, survey].
 - setpriv needs libcap-ng, so libcap-ng 0.9.6 is built for it.
 - setpriv (v2.2): bionic `getpwuid()` returns NULL `pw_passwd`/`pw_gecos` for Android IDs; upstream `passwd_copy()`
   `xstrdup()`s every field and aborts (xalloc.h assertion) on any `--reuid`/`--regid`. Patch 0002 copies NULL
-  fields as NULL. Seen on a vendor ROM whose passwd entries have NULL fields.
+  fields as NULL.
 
 ### htop 3.5.3
 Sources checked:
@@ -1446,7 +1449,8 @@ Chosen approach:
 Why:
 - A grep for bionic-missing functions found none.
 - The compiled-in paths are configure variables, so they point to `/data/local/...` without a patch.
-- iostat, mpstat and pidstat need no daemon. sar and sadc need collected data and are not built.
+- iostat, mpstat and pidstat need no daemon. sar and sadc need collected data and were not built before v2.6 (see
+  "More programs of recipes that already existed").
 - The `.tar.gz` is the file the only published checksum verifies.
 
 ### e2fsprogs 1.47.4 (e2fsck-ng, mke2fs-ng, tune2fs-ng, resize2fs-ng)
@@ -1498,7 +1502,8 @@ Why:
 - Alpine's falloc include is unnecessary, because NDK `<fcntl.h>` includes `<linux/falloc.h>`. bionic has
   lseek64, so buildroot's musl patches do not apply.
 - blkid, lzo2 and lz4 are off as in OpenWrt. selinux is off because there is no static libselinux.
-- mkfs.f2fs is not built, so the survey's static libuuid for proper UUIDs is not linked.
+- mkfs.f2fs was not built before v2.6 (see "More programs of recipes that already existed"); the survey's static
+  libuuid for proper UUIDs is not linked.
 - Android's own make_f2fs/fsck.f2fs are in /system/bin.
 
 ### elfutils 0.197 (libelf for bpftool, bcc, bpftrace and ltrace; eu-stack, eu-readelf, eu-nm, eu-unstrip, eu-addr2line since v2.5)
@@ -2292,7 +2297,7 @@ Why:
   mkfs.exfat uses it to report an existing filesystem or partition table before formatting. The util-linux recipe
   already builds libblkid for `blkid-ng`; it now also installs `libblkid.a`, `blkid.h` and `blkid.pc` into its
   package, as it does for libuuid, and exfatprogs depends on util-linux. The util-linux programs are unchanged.
-- `exfat2img` and `lsdosattr`/`chdosattr` are built by upstream's Makefile but not shipped (not part of the request).
+- `exfat2img` and `lsdosattr`/`chdosattr` are built by upstream's Makefile but not shipped.
 
 ### dosfstools 4.2 (mkfs.fat, fsck.fat, fatlabel; static)
 | Source | Observed |
