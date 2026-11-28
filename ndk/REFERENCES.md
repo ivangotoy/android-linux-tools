@@ -1632,6 +1632,9 @@ Chosen approach:
   system libraries) are read. bpftrace's static link requires liblzma anyway (src/CMakeLists.txt; EAT adds
   `liblzma.a` by hand for the same reason). bpftrace's `LIBBCC_LIBRARIES`, `LIBBCC_BPF_LIBRARIES` and
   `LIBBCC_LOADER_LIBRARY_STATIC` all point to this archive; `common.cc`'s BTF calls resolve to bpftrace's libbpf.
+  Patch `bcc/0001-vdso-image-in-a-memfd-on-android.patch` (written for this module): the copy of the vDSO that the
+  symbolizer reads for `[vdso]` addresses in user stacks is a `memfd_create()` file instead of a mkostemp() file in
+  `/tmp` (Android has none, so bpftrace left vDSO frames unnamed).
 - `cereal`: header-only, `include/cereal` copied. Patch `0001-tuple-template-args-from-upstream.patch` is
   upstream commit `d81e2f7df7b3` (2026-03-06, not in a release): clang 19+ rejects `::template apply(`
   without template arguments, which bpftrace's `src/required_resources.cpp` instantiates.
@@ -2090,6 +2093,10 @@ recipe (symbol helpers for bpftrace) stays as it is. Upstream's Makefile with `A
   `-Werror`. mountsnoop.c defines a stub `strerrorname_np()` for non-glibc systems; bionic has the function (API
   35), so the stub is disabled for bionic (sed).
 - All 57 programs of upstream's `APPS` list are installed; the recipe names them and fails if one does not build.
+- Patch `libbpf-tools/0001-vdso-image-in-a-memfd-on-android.patch` (written for this module): the vDSO copy of the
+  user-stack symbolizer (`trace_helpers.c`) is a `memfd_create()` file instead of a mkostemp() file in `/tmp`
+  (capable, futexctn, memleak, offcputime and profile printed "failed to create temp file" for every `[vdso]`
+  address and left it unnamed).
   The alias names (`ext4dist`, `xfsslower`, `killsnoop`, ...: links that select a mode by `argv[0]`) are not
   installed: `fsdist -t <fs>`, `fsslower -t <fs>` and `sigsnoop -k` do the same.
 

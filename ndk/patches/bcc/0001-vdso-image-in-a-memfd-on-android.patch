@@ -1,0 +1,50 @@
+bcc: the vDSO copy of the symbolizer in a memfd on Android
+
+bcc_elf_foreach_vdso_sym() (bcc_elf.c, find_vdso()) copies the vDSO into a mkostemp() file made from
+/tmp/bcc_<pid>_vdso_image_XXXXXX, unlinks it at once and reads the symbols through the descriptor; bpftrace uses it
+to name addresses in [vdso] in user stacks. Android has no /tmp: bpftrace prints "Unable to create temp file: No
+such file or directory" once and leaves vDSO frames unnamed. On Android the copy is a memfd_create() file (API 30,
+MFD_CLOEXEC as O_CLOEXEC before), which needs no directory; the descriptor is used as before. bionic declares
+memfd_create() only with _GNU_SOURCE, which bcc_elf.c does not define, so the patch declares it (as the perf recipe
+of this tree declares qsort_r()).
+
+Source: written for android-linux-tools (upstream master has the same /tmp template)
+
+--- a/src/cc/bcc_elf.c
++++ b/src/cc/bcc_elf.c
+@@ -37,6 +37,11 @@
+ #include "bcc_syms.h"
+ #include "bcc_zip.h"
+ 
++#ifdef __ANDROID__
++/* bionic declares memfd_create() (API 30) only with _GNU_SOURCE, which this file does not define */
++int memfd_create(const char *name, unsigned int flags);
++#endif
++
+ #define NT_STAPSDT 3
+ #define ELF_ST_TYPE(x) (((uint32_t) x) & 0xf)
+ 
+@@ -1082,6 +1087,15 @@
+     goto on_error;
+   memcpy(image, (void *)info->start_addr, sz);
+ 
++#ifdef __ANDROID__
++  // Android has no /tmp: the copy is an anonymous memory file; only its descriptor is used
++  (void)tmpfile;
++  fd = memfd_create("bcc_vdso_image", MFD_CLOEXEC);
++  if (fd < 0) {
++    fprintf(stderr, "Unable to create temp file: %s\n", strerror(errno));
++    goto on_error;
++  }
++#else
+   snprintf(tmpfile, sizeof(tmpfile), "/tmp/bcc_%d_vdso_image_XXXXXX", getpid());
+   fd = mkostemp(tmpfile, O_CLOEXEC);
+   if (fd < 0) {
+@@ -1091,6 +1105,7 @@
+   // Unlink the file to avoid leaking
+   if (unlink(tmpfile) == -1)
+     fprintf(stderr, "Unlink %s failed: %s\n", tmpfile, strerror(errno));
++#endif
+ 
+   if (write(fd, image, sz) == -1) {
+     fprintf(stderr, "Failed to write to vDSO image: %s\n", strerror(errno));

@@ -1,0 +1,48 @@
+libbpf-tools: the vDSO copy of the user-stack symbolizer in a memfd on Android
+
+To name addresses in [vdso], trace_helpers.c (create_tmp_vdso_image()) copies the vDSO into a mkostemp() file made
+from /tmp/libbpf_<pid>_vdso_image_XXXXXX, unlinks it at once and reads the symbols through the descriptor. Android
+has no /tmp: the tools that print user stacks (capable, futexctn, memleak, offcputime, profile) print "failed to
+create temp file: No such file or directory" each time they look up an address in [vdso] (the failed load is retried
+on every lookup) and leave the frame unnamed. On Android the copy is a memfd_create() file (API 30, MFD_CLOEXEC as
+O_CLOEXEC before), which needs no directory; the descriptor is used as before. perf's patch 0001 of this tree moves
+perf's vDSO copy out of /tmp for the same reason.
+
+Source: written for android-linux-tools (upstream master has the same /tmp template)
+
+--- a/libbpf-tools/trace_helpers.c
++++ b/libbpf-tools/trace_helpers.c
+@@ -21,6 +21,9 @@
+ #include <bpf/libbpf.h>
+ #include <limits.h>
+ #include "trace_helpers.h"
++#ifdef __ANDROID__
++#include <sys/mman.h>
++#endif
+ #include "uprobe_helpers.h"
+ 
+ #define min(x, y) ({				\
+@@ -590,6 +593,15 @@
+ 		goto err_out;
+ 	memcpy(image, (void *)start_addr, sz);
+ 
++#ifdef __ANDROID__
++	/* Android has no /tmp: the copy is an anonymous memory file; only its descriptor is used */
++	fd = memfd_create("libbpf_vdso_image", MFD_CLOEXEC);
++	if (fd < 0) {
++		fprintf(stderr, "failed to create temp file: %s\n",
++			strerror(errno));
++		goto err_out;
++	}
++#else
+ 	snprintf(tmpfile, sizeof(tmpfile),
+ 		 "/tmp/libbpf_%ld_vdso_image_XXXXXX", pid);
+ 	fd = mkostemp(tmpfile, O_CLOEXEC);
+@@ -602,6 +614,7 @@
+ 	if (unlink(tmpfile) == -1)
+ 		fprintf(stderr, "failed to unlink %s: %s\n", tmpfile,
+ 			strerror(errno));
++#endif
+ 	if (write(fd, image, sz) == -1) {
+ 		fprintf(stderr, "failed to write to vDSO image: %s\n",
+ 			strerror(errno));

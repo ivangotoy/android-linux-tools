@@ -291,7 +291,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `biotop` | libbpf-tools | 0.37.0 | static | 725 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `bitesize` | libbpf-tools | 0.37.0 | static | 706 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `cachestat` | libbpf-tools | 0.37.0 | static | 704 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `capable` | libbpf-tools | 0.37.0 | static | 722 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
+| `capable` | libbpf-tools | 0.37.0 | static | 721 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `cpudist` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `cpufreq` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `drsnoop` | libbpf-tools | 0.37.0 | static | 709 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
@@ -310,13 +310,13 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `ksnoop` | libbpf-tools | 0.37.0 | static | 705 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `llcstat` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `mdflush` | libbpf-tools | 0.37.0 | static | 711 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `memleak` | libbpf-tools | 0.37.0 | static | 755 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
+| `memleak` | libbpf-tools | 0.37.0 | static | 754 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `mountsnoop` | libbpf-tools | 0.37.0 | static | 758 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `numamove` | libbpf-tools | 0.37.0 | static | 702 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `offcputime` | libbpf-tools | 0.37.0 | static | 717 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
+| `offcputime` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `oomkill` | libbpf-tools | 0.37.0 | static | 735 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `opensnoop` | libbpf-tools | 0.37.0 | static | 759 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `profile` | libbpf-tools | 0.37.0 | static | 691 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
+| `profile` | libbpf-tools | 0.37.0 | static | 690 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `readahead` | libbpf-tools | 0.37.0 | static | 681 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `runqlat` | libbpf-tools | 0.37.0 | static | 737 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
 | `runqlen` | libbpf-tools | 0.37.0 | static | 728 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
