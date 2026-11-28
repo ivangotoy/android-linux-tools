@@ -232,21 +232,10 @@ def renders(strs, cands):
 
 
 target_of = {t['tool']: t for t in SJ['tools'] if t['tool']}
-# version/usage banners of tools that have no vchk line in phone-test.sh (real banner text of each program)
+# version/usage banners of the tools that have no vchk line in phone-test.sh (real banner text of each program); a
+# tool with a vchk line is audited with that line's pattern
 VERSION_PATTERNS = {
-    'nmap': 'Nmap version [0-9]', 'nping': 'Nping version [0-9]', 'openssl': '^OpenSSL [0-9]',
-    'dropbear': 'Dropbear v[0-9]', 'dbclient': 'Dropbear v[0-9]', 'ssh': 'Dropbear v[0-9]',
-    'scp': 'usage: scp ', 'dropbearkey': 'Usage: dropbearkey -t', 'dropbearconvert': 'Usage: dropbearconvert <inputtype>',
-    'iw': 'iw version [0-9]', 'gdbserver': 'GNU gdbserver ', 'ltrace': '^ltrace [0-9]', 'fio': '^fio-[0-9]',
-    'eu-stack': r'^eu-stack \(elfutils\) [0-9]', 'eu-readelf': r'^eu-readelf \(elfutils\) [0-9]',
-    'eu-nm': r'^eu-nm \(elfutils\) [0-9]', 'eu-unstrip': r'^eu-unstrip \(elfutils\) [0-9]',
-    'eu-addr2line': r'^eu-addr2line \(elfutils\) [0-9]',
-    'objdump': r'\(GNU Binutils\) [0-9]', 'nm': r'\(GNU Binutils\) [0-9]', 'addr2line': r'\(GNU Binutils\) [0-9]',
-    'readelf': r'\(GNU Binutils\) [0-9]', 'strings': r'\(GNU Binutils\) [0-9]', 'patchelf': '^patchelf [0-9]',
-    'dtc': '^DTC [0-9]', 'fdtdump': '^DTC [0-9]', 'fdtget': '^DTC [0-9]', 'fdtput': '^DTC [0-9]', 'fdtoverlay': '^DTC [0-9]',
-    'mkfs.erofs': r'^mkfs\.erofs \(erofs-utils\) [0-9]', 'fsck.erofs': r'^fsck\.erofs \(erofs-utils\) [0-9]',
-    'dump.erofs': r'^dump\.erofs \(erofs-utils\) [0-9]', 'mksquashfs': 'version 4\\.[0-9]', 'unsquashfs': 'version 4\\.[0-9]',
-    'fatrace': '^Usage: fatrace ', 'ecapture': 'ecap_android_arm64:v[0-9]',
+    'scp': 'usage: scp ',
     'nsenter-ng': 'nsenter from util-linux', 'unshare-ng': 'unshare from util-linux', 'lsns': 'lsns from util-linux',
     'losetup': 'losetup from util-linux', 'dmesg': 'dmesg from util-linux', 'wipefs': 'wipefs from util-linux',
     'fallocate': 'fallocate from util-linux', 'zramctl': 'zramctl from util-linux',
@@ -307,18 +296,15 @@ VERSION_PATTERNS = {
     'adb': 'Android Debug Bridge version ', 'fastboot': 'fastboot version ', 'simg2img': 'Usage: simg2img ',
     'img2simg': 'Usage: img2simg ', 'lpunpack': 'tool for extracting partition images from super',
     'lpmake': 'tool for creating Android Logical Partition images',
-    'mkfs.exfat': 'exfatprogs version', 'fsck.exfat': 'exfatprogs version', 'tune.exfat': 'exfatprogs version',
-    'exfatlabel': 'exfatprogs version', 'dump.exfat': 'exfatprogs version', 'mkfs.fat': r'mkfs\.fat [0-9]',
-    'mkfs.vfat': r'mkfs\.fat [0-9]', 'mkfs.msdos': r'mkfs\.fat [0-9]', 'fsck.fat': r'fsck\.fat [0-9]',
-    'fsck.vfat': r'fsck\.fat [0-9]', 'fatlabel': 'fatlabel [0-9]',
-    'zip': r'Copyright \(c\) 1990-2008 Info-ZIP', 'zipcloak': '^ZipCloak ', 'zipnote': '^ZipNote ',
-    'zipsplit': '^ZipSplit ', 'unzip': '^UnZip .* by Info-ZIP', 'funzip': r'fUnZip \(filter UnZip\)',
-    'zipinfo': '^ZipInfo .* Info-ZIP', '7zz': r'^7-Zip \(z\) [0-9]',
-    'mosh-server': r'mosh-server \(mosh [0-9]', 'mosh-client': r'mosh-client \(mosh [0-9]',
-    'vim': '^VIM - Vi IMproved [0-9]', 'vimdiff': '^VIM - Vi IMproved [0-9]', 'view': '^VIM - Vi IMproved [0-9]',
-    'rvim': '^VIM - Vi IMproved [0-9]', 'rview': '^VIM - Vi IMproved [0-9]', 'zsh': r'^zsh [0-9]+\.[0-9]+',
-    'tldr': 'Please run `tldr --update`', 'perf': '^perf version [0-9]',
-    'trace-cmd': 'trace-cmd version [0-9]', 'stress-ng': '^stress-ng, version [0-9]',
+    'mkfs.vfat': r'mkfs\.fat [0-9]', 'mkfs.msdos': r'mkfs\.fat [0-9]',
+    'fsck.vfat': r'fsck\.fat [0-9]',
+    'zipcloak': '^ZipCloak ', 'zipnote': '^ZipNote ',
+    'zipsplit': '^ZipSplit ', 'funzip': r'fUnZip \(filter UnZip\)',
+    'zipinfo': '^ZipInfo .* Info-ZIP',
+    'vimdiff': '^VIM - Vi IMproved [0-9]', 'view': '^VIM - Vi IMproved [0-9]',
+    'rvim': '^VIM - Vi IMproved [0-9]', 'rview': '^VIM - Vi IMproved [0-9]',
+    'tldr': 'Please run `tldr --update`',
+    'trace-cmd': 'trace-cmd version [0-9]',
 }
 checks = []
 for line in pt.splitlines():
