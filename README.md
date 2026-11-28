@@ -729,7 +729,8 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 - v2.8-r2: same tools as v2.8-r1, with fixes: stress-ng's socket stressors (`sockfd`, and `sock`, `udp` and `dccp`
   with the unix domain) make their UNIX domain sockets in `--temp-path` instead of `/tmp`, which Android does not
   have; the bcc libbpf-tools and bpftrace keep the vDSO copy they use to name `[vdso]` frames of user stacks in
-  memory instead of `/tmp`; `dropbearkey` no longer replaces an existing key file; the licence data
+  memory instead of `/tmp`; `dropbear` and `dropbearkey` make key files as upstream does, so `dropbearkey` no
+  longer replaces an existing key file; the licence data
   of pv (GPL-3.0-or-later), f2fs-tools, libcap-ng and util-linux names the licences of their sources and the module
   ships util-linux's licence texts; `NOTICE.txt` names git's gitconfig and vim's vimrc among the module's own files;
   the notes of the squashfs-tools and iproute2 patches and comments in `dns-servers` and the self-check are
