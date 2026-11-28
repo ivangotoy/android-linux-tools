@@ -651,8 +651,10 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 
 ## Releases
 
-- Releases are published on Forgejo only (<https://git.digtvbg.com/ivangotoy/android-linux-tools/releases>) with
-  the ZIP and its `.sha256` file as assets (one ZIP from v2.3-r1; releases up to v2.2-r2 have both flavour ZIPs). The tag of a
+- Releases are published on Forgejo (<https://git.digtvbg.com/ivangotoy/android-linux-tools/releases>) with
+  the ZIP and its `.sha256` file as assets (one ZIP from v2.3-r1; releases up to v2.2-r2 have both flavour ZIPs);
+  the read-only GitHub mirror carries a copy of each release from v2.3-r2 on (same tag, text and assets;
+  <https://github.com/ivangotoy/android-linux-tools/releases>). The tag of a
   published release is never moved; a fix gets a new `-rN`.
 - Release pipeline: bump `V2_VERSION`/`MODULE_RELEASE` in `ndk/build.conf`, add the `- vX.Y-rN: ...` bullet under
   History, push, then run Actions -> module-release. `ci/module-release.sh` (runner `release-host`) builds with
@@ -662,11 +664,14 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   once its release is published. A failure before publishing never moves main; it deletes the draft and then the
   tag, so the same version can run again, unless the forge may hold a release for the tag (a draft request or
   publish whose reply was lost): then both are kept and named for a check by hand. It stops early if the tag exists.
+  Last, `ci/github-copy.sh` waits until the push mirror has delivered the tag to GitHub and copies the release there
+  (a draft with both assets, then published, the ZIP downloaded back and compared); a failed copy fails the job with
+  the command for a retry by hand and leaves the Forgejo release and main as they are.
 - Module updates: module.prop carries `updateJson=https://git.digtvbg.com/ivangotoy/android-linux-tools/raw/branch/main/update.json`.
   `ndk/package.sh` writes `dist/update.json` for the built ZIP; the release commit copies it to `update.json`
   at the repo root, so the root file always names the newest published release.
-- Git refs reach GitHub through the Forgejo push mirror. Releases are on Forgejo only: the GitHub mirror has the
-  branches and tags, no releases.
+- Git refs reach GitHub through the Forgejo push mirror (branches and tags); the GitHub releases are copies of the
+  Forgejo ones. Module updates come from Forgejo only (`updateJson`).
 
 ## History
 
