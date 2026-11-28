@@ -45,7 +45,8 @@ EOF
 #!/usr/bin/env bash
 # records argv; the forge's refs are files in $STATE (remote-main: sha of main, remote-tags: "tag sha" lines):
 # ls-remote answers from them, push updates them (FORGE_MODE main_moved: main is another commit, push_main_fail:
-# the push of main is rejected); workflow mode (WF=1): clone/checkout faked
+# the push of main is rejected, tag_delete_fail: deleting the tag is rejected); workflow mode (WF=1):
+# clone/checkout faked
 printf 'git %s\n' "$*" >> "$STATE/argv"
 a=("$@"); sub=; auth=none; i=0
 while [ "$i" -lt "${#a[@]}" ]; do
@@ -74,7 +75,8 @@ case "$sub:${WF:-}" in
       HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
                             "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
       refs/tags/*) echo "${last#refs/tags/} $("$REAL_GIT" rev-parse "$last^{commit}")" >> "$STATE/remote-tags" ;;
-      :refs/tags/*) awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/remote-tags" > "$STATE/remote-tags.new"
+      :refs/tags/*) [ "${FORGE_MODE:-}" = tag_delete_fail ] && exit 1
+                    awk -v t="${last#:refs/tags/}" '$1 != t' "$STATE/remote-tags" > "$STATE/remote-tags.new"
                     mv "$STATE/remote-tags.new" "$STATE/remote-tags" ;;
     esac
     exit 0 ;;
@@ -142,7 +144,7 @@ elif meth == "POST" and path == "/releases":
     if mode == "post_noid": reply({"id": None})
     reply({"id": 7})
 elif meth == "POST" and path.startswith("/releases/7/assets?name="):
-    if mode == "upload_fail": fail(22, '{"message":"upload rejected"}')
+    if mode in ("upload_fail", "delete_fail", "tag_delete_fail"): fail(22, '{"message":"upload rejected"}')
     name = path.split("=", 1)[1]
     shutil.copy(form.split("@", 1)[1], st + "/asset-" + name)
     s["assets"][str(len(s["assets"]) + 1)] = name
@@ -163,6 +165,7 @@ elif meth == "GET" and path == "/releases/7":
     if mode == "get_fail": fail(7)
     reply({"id": 7, "draft": s["draft"]})
 elif meth == "DELETE" and path == "/releases/7":
+    if mode == "delete_fail": fail(22, '{"message":"delete rejected"}')
     s["draft"] = "deleted"
     fail(0)
 elif meth == "GET" and path == f"/tags/{tag}":
@@ -430,6 +433,27 @@ case_foreign_url() {
   fi
   rm -rf "$h"
 }
+
+# cleanup paths not covered above. delete_fail: the draft cannot be deleted: the tag stays and both are named.
+# tag_delete_fail: the tag cannot be deleted: named for a hand delete. build_fail: nothing is sent to the forge.
+# Every case keeps the failing step's exit code and leaves no private dir.
+case_tag_cleanup() {
+  local h rc m=$1 want_rc=$2 want_tags=$3 want_line=$4 tags; h=$(new_fixture)
+  [ "$m" = build_fail ] && printf '%s\n' '#!/usr/bin/env bash' 'exit 3' > "$h/repo/build-ndk.sh"
+  rc=$(run_release "$h" "$m")
+  tags=$(awk '{print $1}' "$h/state/remote-tags" 2>/dev/null)
+  if [ "$rc" != "$want_rc" ] || [ "${tags:-none}" != "$want_tags" ] || ! grep -qF "$want_line" "$h/out.txt" ||
+    [ -n "$(ls -A "$h/tmp")" ] || grep -q '^push HEAD:refs/heads/main' "$h/state/calls" 2>/dev/null ||
+    { [ "$m" = build_fail ] && grep -qE '^(push|POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; }; then
+    bad "cleanup ($m): rc=$rc (want $want_rc), tags on the forge ${tags:-none} (want $want_tags), left in TMPDIR '$(ls -A "$h/tmp")': $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  else
+    ok "cleanup ($m): rc=$rc, tags on the forge: $want_tags, '$want_line'"
+  fi
+  rm -rf "$h"
+}
+case_tag_cleanup delete_fail 1 "$TAG" "deleting draft release 7 ($TAG) failed, check https://forge.example.invalid/o/r/releases by hand"
+case_tag_cleanup tag_delete_fail 1 "$TAG" "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
+case_tag_cleanup build_fail 3 none "release $TAG (versionCode 909001)"
 
 case_build_env
 case_foreign_url
