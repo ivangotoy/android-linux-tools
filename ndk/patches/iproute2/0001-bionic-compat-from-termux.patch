@@ -14,7 +14,7 @@ Why:
 Source: adapted from termux-packages packages/iproute2/{in_addr_t,IN6_IS_ADDR_UNSPECIFIED,rindex,
 strdupa}.patch at commit e187f140fbaf3539de31549c1fed8211a2ac94d2 (2026-11-01), rebased to 7.3.0.
 Termux's sethostent.patch (API < 28 only) and libandroid-glob (bionic has glob() since API 28) are
-not needed at API 29; Makefile.patch only moves paths into the Termux prefix and is not used.
+not needed at API 35; Makefile.patch only moves paths into the Termux prefix and is not used.
 
 --- a/bridge/vni.c
 +++ b/bridge/vni.c

@@ -6,7 +6,7 @@ CHECKSUM_SOURCE="no upstream checksum for the sources tarball; sha256 equals the
 LICENSE="GPL-2.0-only OR BSD-2-Clause"
 DEPS="elfutils libcap"
 build() {
-  # qsort_r() is API 36: declared hidden at API 29 but present in the static libc.a (GNU argument order)
+  # qsort_r() is API 36: not declared at API 35 but present in the static libc.a (GNU argument order)
   printf '%s\n' '#include <stddef.h>' \
     'void qsort_r(void *, size_t, size_t, int (*)(const void *, const void *, void *), void *);' > qsort_r_decl.h
   make -j"$JOBS" -C src CC="$CC" AR="$AR" HOSTCC=gcc HOSTAR=ar HOSTLD=ld LLVM_STRIP="$STRIP" \

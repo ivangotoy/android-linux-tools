@@ -8,7 +8,7 @@ CHECKSUM_SOURCE="no release tarballs or checksums upstream; cgit snapshot of tag
 LICENSE="GPL-2.0-only AND (GPL-2.0-only OR LGPL-2.1-only) AND GPL-1.0-or-later AND Kazlib"
 build() {
   ./autogen.sh
-  # preadv2() is API 33 (in libc.a): CONFIG_SITE says no
+  # preadv2() (API 33) is declared at API 35 and used (HAVE_PREADV2)
   configure_std --without-selinux --without-blkid --without-lzo2 --without-lz4
   make -j"$JOBS" -C lib
   make -j"$JOBS" -C fsck LDFLAGS="$LT_LDFLAGS"

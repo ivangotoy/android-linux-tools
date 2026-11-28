@@ -9,7 +9,8 @@ EXTRA_SRCS=("https://github.com/google/googletest/releases/download/v$GTEST_VERS
 CHECKSUM_SOURCE="no upstream signature; sha256 equals the GitHub release asset digest (tag $VERSION -> commit fc6d1ecca7fb40746f58699c566b25dac902f44c) and the pin of termux-packages packages/android-tools/build.sh; googletest $GTEST_VERSION: GitHub release asset, no upstream signature, sha256 recorded at pin time"
 LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later"
 DEPS="protobuf brotli pcre2 lz4 zstd"
-# adb resolves host names (adb connect): system libc for netd DNS; every library is linked statically
+# adb resolves host names (adb connect): system libc for netd DNS; every third-party library is linked statically,
+# zlib is the system libz.so
 LINKAGE=dynamic
 build() {
   rm -rf alt-gtest
