@@ -623,7 +623,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `ndk/lib/env.sh` (cross environment), `ndk/build.conf` (`V2_VERSION`, `MODULE_RELEASE`, `SOURCE_DATE_EPOCH`),
   `ndk/recipes.list` (build order), `ndk/recipes/<name>.sh`, `ndk/patches/<name>/*.patch`, `ndk/tools.tsv`
   (wrapper name, recipe, program, fixed arguments, DNS flag; in module order), `ndk/module/` (`customize.sh`,
-  `uninstall.sh`, `alt-list`, `dns-servers`, `openssl.cnf`, `git/gitconfig`, `META-INF/`), `ndk/package.sh` and `ndk/scripts/` (`stage.py`, `check.py`,
+  `uninstall.sh`, `alt-list`, `dns-servers`, `openssl.cnf`, `git/gitconfig`, `vim/vimrc`, `META-INF/`), `ndk/package.sh` and `ndk/scripts/` (`stage.py`, `check.py`,
   `manifest.py`, `layout_test.py`, `common.py`), `phone-test.sh` (self-check script).
 - Recipes: `VERSION`, `URL`, `SHA256`, `CHECKSUM_SOURCE` (signature key fingerprint or the published checksum
   the sha256 was verified against when pinning), `LICENSE`, `DEPS`, optional `LINKAGE=dynamic`, `EXTRA_SRCS`
@@ -632,7 +632,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
   library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from
-  `ndk/module/<recipe>/` (git's `gitconfig`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
+  `ndk/module/<recipe>/` (git's `gitconfig`, vim's `vimrc`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
   and dependency hashes.
   A failed recipe stops the build before packaging. All recipes share `.work/ndk/dl/`: the build stops before any
   download if two recipes name different files (different SHA256) the same.
@@ -723,7 +723,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 ## Licences
 
 The repository's own code (build scripts, recipes, staging and check scripts, and the module's own scripts:
-the wrappers, `alt-list`, `customize.sh`, `uninstall.sh`, `dns-servers`, `openssl.cnf` and `phone-test.sh`) is MIT licensed, see `LICENSE`
+the wrappers, `alt-list`, `customize.sh`, `uninstall.sh`, `dns-servers`, `openssl.cnf`, git's `gitconfig`, vim's `vimrc` and `phone-test.sh`) is MIT licensed, see `LICENSE`
 (Copyright (c) 2026 Ivan Angelov). The ZIP ships it as `share/licenses/android-linux-tools/LICENSE`.
 
 The bundled third-party tools keep their upstream licences. Their SPDX identifiers are listed in

@@ -364,7 +364,8 @@ lic_rows.append({'source': 'ndk', 'name': 'android-ndk-sysroot', 'version': NDK_
                  'sha256': ndk_sha.group(1), 'patches': [],
                  'license_files': ['share/licenses/ndk/android-ndk-sysroot/NOTICE']})
 notice = ['Android Linux tools %s - third-party licences' % VERSION, '',
-          'The module\'s own files (wrappers, alt-list, customize.sh, uninstall.sh, dns-servers, openssl.cnf, phone-test.sh) and the build',
+          'The module\'s own files (wrappers, alt-list, customize.sh, uninstall.sh, dns-servers, openssl.cnf, git\'s gitconfig,',
+          'vim\'s vimrc, phone-test.sh) and the build',
           'scripts in %s are MIT licensed:' % REPO_URL,
           'share/licenses/%s/LICENSE. Each bundled package below keeps its own upstream licence; the' % MODID,
           'patches in share/licenses/ndk/<package>/ keep the terms of their upstream authors.', '',
