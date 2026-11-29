@@ -773,6 +773,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   ships util-linux's licence texts; `NOTICE.txt` names git's gitconfig and vim's vimrc among the module's own files;
   the notes of the squashfs-tools and iproute2 patches and comments in `dns-servers` and the self-check are
   reworded.
+- v2.9-r1: adds arp-scan 1.10.0, ngrep 1.49.0, nethogs 0.9.0, bmon 5.0, gdisk/sgdisk/cgdisk/fixparts (gptfdisk 1.0.10) and age 1.3.2
 
 ## Licences
 
