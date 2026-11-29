@@ -11,7 +11,7 @@
 # Never creates or moves a ref on GitHub: the push mirror delivers the tag, this script waits until GitHub has the
 # forge's tag object. A release for TAG that already holds both assets with the built ZIP is left as it is; any
 # other existing release for TAG stops the copy, nothing is deleted. A draft this run made is deleted when the copy
-# fails before it is published. The token goes only to api.github.com and uploads.github.com, in a header file;
+# fails or is stopped (signal) before it is published. The token goes only to api.github.com and uploads.github.com, in a header file;
 # downloads (the public release URL) are anonymous.
 set -euo pipefail
 # the token stays a shell variable: no child gets it in its environment (mktemp, git, python3); curl reads it from
@@ -47,15 +47,21 @@ for k in sys.argv[1].split("."): d=d[int(k)] if k.isdigit() else d[k]
 print(d)' "$1"; }
 
 PRIV=$(mktemp -d)
-RID='' CREATED=0 PUBLISHED=0
+RID='' CREATED=0 PUBLISHED=0 DONE=0
+# on exit: a run that did not reach its end (DONE) is a failure, also when a signal stopped it (the trap then sees
+# $? = 0); a draft this run asked for and did not publish is deleted once GitHub confirms it is a draft, or named for
+# a check by hand when no release id came back
 cleanup() {
     local rc=$?
     set +e
-    if [ "$rc" != 0 ] && [ "$FAILED" != 1 ]; then
+    if [ "$DONE" != 1 ] && [ "$FAILED" != 1 ]; then
         FAILED=1
-        (fail "exit status $rc")
+        if [ "$rc" = 0 ]; then (fail "stopped before the end (signal)"); else (fail "exit status $rc"); fi
     fi
-    if [ "$CREATED" = 1 ] && [ "$PUBLISHED" != 1 ] && [[ "$RID" =~ ^[0-9]+$ ]]; then
+    [ "$DONE" = 1 ] || [ "$rc" != 0 ] || rc=1
+    if [ "$CREATED" = 1 ] && [ "$PUBLISHED" != 1 ] && ! [[ "$RID" =~ ^[0-9]+$ ]]; then
+        log "the draft request for $TAG got no release id back: GitHub may hold a draft release for $TAG, check https://github.com/$GH_REPO/releases by hand"
+    elif [ "$CREATED" = 1 ] && [ "$PUBLISHED" != 1 ]; then
         if [ "$(gh GET "$GHAPI/releases/$RID" 2>/dev/null | jget draft 2>/dev/null)" != True ]; then
             log "release $RID ($TAG) not deleted: GitHub did not confirm it is a draft, check https://github.com/$GH_REPO/releases by hand"
         elif gh DELETE "$GHAPI/releases/$RID" >/dev/null; then
@@ -128,6 +134,7 @@ if [ -n "$EXIST" ]; then
     read -r eid estate enames <<<"$EXIST"
     if [ "$estate" = published ] && [ "$enames" = "$ZIP,$ZIP.sha256" ] && back; then
         log "release $TAG on GitHub already holds $ZIP (sha256 $ZIP_SHA) and its .sha256: nothing to do"
+        DONE=1
         exit 0
     fi
     fail "GitHub already has a release $eid for $TAG ($estate, assets: ${enames:-none}) that is not a complete copy; nothing was deleted, check https://github.com/$GH_REPO/releases by hand"
@@ -137,7 +144,7 @@ fi
 REQ=$(python3 -I -c 'import json,sys;print(json.dumps({"tag_name":sys.argv[1],"name":sys.argv[1],"body":sys.argv[2],"draft":True}))' "$TAG" "$BODY")
 CREATED=1
 RID=$(gh POST "$GHAPI/releases" -H 'Content-Type: application/json' -d "$REQ" | jget id) ||
-    fail "creating the draft release failed (GitHub may hold a draft for $TAG, check https://github.com/$GH_REPO/releases by hand)"
+    fail "creating the draft release failed"
 [[ "$RID" =~ ^[0-9]+$ ]] || fail "creating the draft release gave no id ('$RID')"
 log "draft release $RID"
 for f in "$ZIP" "$ZIP.sha256"; do
@@ -152,3 +159,4 @@ PUBLISHED=1
 log "published $TAG on GitHub"
 back || fail "the ZIP downloaded from the public GitHub release differs from the built one (sha256 $ZIP_SHA); the GitHub release is published and was not changed"
 log "done: https://github.com/$GH_REPO/releases/tag/$TAG holds $ZIP (sha256 $ZIP_SHA)"
+DONE=1

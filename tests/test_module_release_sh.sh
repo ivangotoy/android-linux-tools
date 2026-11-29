@@ -187,10 +187,13 @@ if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "ht
     if meth == "POST" and url == gapi + "/releases":
         if ghmode == "create_fail": gfail(22)
         g["rel"] = {"id": 11, "draft": True, "assets": {}, "body": json.loads(args[args.index("-d") + 1])["body"]}
+        # create_slow / upload_slow: the request is applied, then the reply hangs (the test signals the script)
+        if ghmode == "create_slow": gsave(); open(st + "/slow", "w").write(str(os.getpid())); __import__("time").sleep(15)
         greply({"id": 11})
     if meth == "POST" and r and url.startswith(gup + "/releases/%d/assets?name=" % r["id"]):
         name = url.split("=", 1)[1]
         if ghmode == "upload_fail" and name.endswith(".sha256"): gfail(22)
+        if ghmode == "upload_slow": gsave(); open(st + "/slow", "w").write(str(os.getpid())); __import__("time").sleep(15)
         shutil.copy(data[1:], st + "/gh-asset-" + name)
         r["assets"][name] = os.path.getsize(data[1:])
         greply({"name": name, "size": r["assets"][name]})
@@ -665,6 +668,32 @@ case_gh_hand_unknown() {
   done
   rm -rf "$h"
 }
+# a copy stopped by a signal (TERM) while a GitHub request hangs: the failure line with the retry command, and the
+# draft deleted (upload_slow: its id is known) or named for a check by hand (create_slow: no id came back)
+case_gh_signal() {
+  local h m=$1 rc i; h=$(new_fixture)
+  GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$h" ok >/dev/null
+  echo "$TAG $(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG")" >> "$h/state/gh-tags"
+  (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
+    PATH="$h/bin:$PATH" TMPDIR="$h/tmp" STATE="$h/state" REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok \
+    GH_MODE=$m GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r exec bash ci/github-copy.sh "$TAG") > "$h/sig.txt" 2>&1 &
+  local pid=$!
+  for i in $(seq 100); do [ -s "$h/state/slow" ] && break; sleep 0.2; done
+  kill -TERM "$pid"
+  wait "$pid"; rc=$?
+  [ -s "$h/state/slow" ] && kill "$(cat "$h/state/slow")" 2>/dev/null
+  if [ "$rc" != 0 ] && grep -qF "GitHub copy of release $TAG failed: stopped before the end (signal)" "$h/sig.txt" &&
+     grep -qF "$retry_line" "$h/sig.txt" && [ -z "$(ls -A "$h/tmp")" ] &&
+     case "$m" in
+       upload_slow) [ "$(gh_state "$h")" = "deleted " ] && grep -q "deleted the draft release 11 ($TAG) on GitHub" "$h/sig.txt" ;;
+       create_slow) grep -qF "GitHub may hold a draft release for $TAG, check https://github.com/gh/r/releases by hand" "$h/sig.txt" ;;
+     esac; then
+    ok "github copy stopped by TERM ($m): rc=$rc, failure line with the retry command, the draft $( [ "$m" = upload_slow ] && echo deleted || echo named)"
+  else
+    bad "github copy stopped by TERM ($m): rc=$rc, GitHub '$(gh_state "$h")': $(tr '\n' ' ' < "$h/sig.txt" | cut -c1-300)"
+  fi
+  rm -rf "$h"
+}
 case_gh_ok
 case_gh_token
 case_gh_complete
@@ -675,6 +704,8 @@ case_gh_fail forge_lsremote_fail none "exit status 128"
 case_gh_fail download_mismatch "published $GZ,$GZ.sha256" "the ZIP downloaded from the public GitHub release differs from the built one"
 case_gh_retry
 case_gh_hand_unknown
+case_gh_signal create_slow
+case_gh_signal upload_slow
 
 case_build_env
 case_foreign_url
