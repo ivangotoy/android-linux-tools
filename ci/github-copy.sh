@@ -14,6 +14,9 @@
 # fails before it is published. The token goes only to api.github.com and uploads.github.com, in a header file;
 # downloads (the public release URL) are anonymous.
 set -euo pipefail
+# the token stays a shell variable: no child gets it in its environment (mktemp, git, python3); curl reads it from
+# a private header file
+if [ -n "${GH_RELEASE_TOKEN:-}" ]; then export -n GH_RELEASE_TOKEN; fi
 
 TAG=${1:?usage: github-copy.sh TAG}
 : "${SERVER_URL:?}" "${REPOSITORY:?}"
@@ -65,7 +68,6 @@ cleanup() {
 }
 trap cleanup EXIT
 if [ -n "${GH_RELEASE_TOKEN:-}" ]; then
-    export -n GH_RELEASE_TOKEN
     (umask 077 && printf 'Authorization: Bearer %s\n' "$GH_RELEASE_TOKEN" > "$PRIV/auth")
     AUTH=$PRIV/auth
 else

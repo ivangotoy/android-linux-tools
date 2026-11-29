@@ -252,7 +252,13 @@ elif meth == "GET" and path == f"/tags/{tag}":
 print(f"stub curl: unknown request {meth} {url}", file=sys.stderr)
 sys.exit(99)
 EOF
-  chmod +x "$h/bin/git" "$h/bin/curl"
+  # mktemp (the private dir of both scripts) records a token in its environment as the git and curl stubs do
+  cat > "$h/bin/mktemp" <<'EOF'
+#!/usr/bin/env bash
+[ -z "${RELEASE_TOKEN:-}${GH_RELEASE_TOKEN:-}" ] || echo "mktemp has a token in its environment" >> "${STATE:-/dev/null}/childenv"
+exec /usr/bin/mktemp "$@"
+EOF
+  chmod +x "$h/bin/git" "$h/bin/curl" "$h/bin/mktemp"
   (cd "$h/repo" && "$REAL_GIT" init -q -b main && "$REAL_GIT" add -A &&
     "$REAL_GIT" -c user.name=t -c user.email=t@example.invalid commit -qm fixture &&
     "$REAL_GIT" remote add origin https://forge.example.invalid/o/r.git &&
@@ -619,7 +625,8 @@ case_gh_fail() {
   fi
   rm -rf "$h"
 }
-# a hand retry after a run whose copy timed out: ci/github-copy.sh with GH_RELEASE_TOKEN and the release clone
+# a hand retry after a run whose copy timed out: ci/github-copy.sh with GH_RELEASE_TOKEN and the release clone; no
+# child (mktemp, git, python3, curl) gets the token in its environment
 case_gh_retry() {
   local h rc rc2; h=$(new_fixture)
   rc=$(GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$h" ok)
