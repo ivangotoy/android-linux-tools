@@ -164,6 +164,9 @@ for f in sorted(os.listdir(os.path.join(OUT, 'meta'))):
         meta[f[:-5]] = common.load(os.path.join(OUT, 'meta', f))
 entries = []   # {name, recipe, target, args, flags}
 missing = []
+# /work/out/bin keeps every program a recipe ever installed: a program the recipe's last build did not install
+# (meta bins, the install_bin list of build.sh) is a leftover of an earlier build and must not ship
+stale = []
 for line in open(os.path.join(SRC, 'ndk', 'tools.tsv')):
     if not line.strip() or line.lstrip().startswith('#'):
         continue
@@ -172,9 +175,14 @@ for line in open(os.path.join(SRC, 'ndk', 'tools.tsv')):
          'args': '' if args == '-' else args, 'flags': [] if flags == '-' else flags.split(','), 'origin': 'ndk'}
     if recipe not in meta or not os.path.isfile(os.path.join(OUT, 'bin', binary)):
         missing.append(name if name != '-' else binary)
+    elif binary not in meta[recipe]['bins']:
+        stale.append('%s (%s)' % (binary, recipe))
     entries.append(e)
 if missing:
     raise SystemExit('no NDK build for: %s' % ' '.join(missing))
+if stale:
+    raise SystemExit('not installed by the last build of its recipe (left in /work/out/bin by an earlier build): %s'
+                     % ' '.join(stale))
 
 # ---- fresh stage
 if os.path.exists(os.path.dirname(ST)):

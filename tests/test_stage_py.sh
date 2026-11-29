@@ -11,15 +11,17 @@ python3 -I - "$ALT_TREE/ndk/tools.tsv" "$h/work/out" "$(type -P true)" <<'PY'
 import json, os, shutil, sys
 tsv, out, elf = sys.argv[1:4]
 recipes = {'ncurses', 'cacert'}
+bins = {}
 for line in open(tsv):
     if line.strip() and not line.startswith('#'):
         name, recipe, binary = line.split()[:3]
         recipes.add(recipe)
+        bins.setdefault(recipe, []).append(binary)
         shutil.copyfile(elf, os.path.join(out, 'bin', binary))
 deps = {'jq': ['alt-test-a'], 'alt-test-a': ['alt-test-b'], 'alt-test-b': []}
 for r in recipes | set(deps):
     json.dump({'recipe': r, 'version': '1.0', 'url': 'https://example.org/%s-1.0.tar.gz' % r, 'sha256': '0' * 64,
-               'checksum_source': 'example', 'license': 'MIT', 'deps': deps.get(r, []), 'patches': [], 'bins': [],
+               'checksum_source': 'example', 'license': 'MIT', 'deps': deps.get(r, []), 'patches': [], 'bins': bins.get(r, []),
                'recipe_hash': '0' * 16, 'linkage': 'static'}, open(os.path.join(out, 'meta', r + '.json'), 'w'))
 for r in ('alt-test-a', 'alt-test-b'):
     os.makedirs(os.path.join(out, 'licenses', r))
@@ -199,6 +201,24 @@ TMUX_TMPDIR=/data/local/tmp" ;;
   done
 else
   bad "adb wrapper: docker or the alpine:3.22 image missing"
+fi
+
+# a program the recipe's last build did not install (not in its meta bins) but still in /work/out/bin from an earlier
+# build: stage.py stops and names it instead of shipping the old binary
+python3 -I - "$h/work/out/meta/jq.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+m['bins'] = []
+json.dump(m, open(sys.argv[1], 'w'))
+PY
+if alt_bwrap "$h/root" "$ALT_TREE" "$h/work" --ro-bind "$h/sysroot" /opt/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
+     --setenv SYSROOT /opt/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot --setenv NDK_RELEASE r30 --setenv API 35 \
+     python3 -I /src/ndk/scripts/stage.py > "$h/stage-stale.txt" 2>&1; then
+  bad "stage.py shipped jq although the last jq build did not install it"
+elif grep -q 'not installed by the last build of its recipe .*: jq (jq)' "$h/stage-stale.txt"; then
+  ok "stage.py stops on a program its recipe's last build did not install (jq)"
+else
+  bad "stage.py failed without naming the stale jq: $(tail -n 2 "$h/stage-stale.txt")"
 fi
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]
