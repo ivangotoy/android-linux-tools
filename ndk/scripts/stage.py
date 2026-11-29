@@ -20,7 +20,7 @@ if not m or not 1 <= REL <= 99:
     raise SystemExit('bad V2_VERSION/MODULE_RELEASE in ndk/build.conf')
 VERSION = 'v%s-r%d' % (CONF['V2_VERSION'], REL)
 VCODE = int(m.group(1)) * 100000 + int(m.group(2)) * 1000 + REL
-API = int(os.environ.get('API', '29'))
+API = int(os.environ['API'])  # exported by ndk/lib/env.sh
 NDK_RELEASE = os.environ.get('NDK_RELEASE', '')
 REPO_URL = 'https://git.digtvbg.com/ivangotoy/android-linux-tools'
 

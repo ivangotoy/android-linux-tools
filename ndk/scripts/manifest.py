@@ -19,7 +19,7 @@ for r, ds, fs in os.walk(sj['stage']):
         if not os.path.islink(p):
             total += os.path.getsize(p)
 man = {'module': MODID, 'version': sj['version'], 'versionCode': sj['versionCode'], 'arch': 'aarch64',
-       'ndk': os.environ.get('NDK_RELEASE'), 'api': int(os.environ.get('API', '29')),
+       'ndk': os.environ.get('NDK_RELEASE'), 'api': int(os.environ['API']),
        'zip': zipn, 'zip_sha256': sha, 'zip_bytes': len(data), 'unpacked_bytes': total,
        'unpacked_mb': round(total / 1048576, 1), 'host_check_errors': len(hc['errors']),
        'host_check_summary': hc['summary'], 'tools': sj['tools']}

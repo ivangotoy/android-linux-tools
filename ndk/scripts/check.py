@@ -19,7 +19,7 @@ FORBID = set('iptables ip6tables ip tc ss ethtool nsenter unshare chroot lsof nc
 HOSTPATHS = [b'/work/build', b'/work/out', b'/opt/ndk', b'/.work/']
 if os.environ.get('ALT_HOST_HOME', '').startswith('/'):
     HOSTPATHS.append(os.environ['ALT_HOST_HOME'].encode())
-API = int(os.environ.get('API', '29'))
+API = int(os.environ['API'])  # exported by ndk/lib/env.sh
 
 res = {'errors': [], 'libexec': {}, 'wrappers': {}, 'scripts': {}, 'version_audit': {}}
 err = res['errors'].append
