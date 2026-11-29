@@ -111,18 +111,18 @@ the same programs and differed only in metadata (up to v2.0 the full flavour add
 libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over either flavour like any upgrade;
 `module.prop` and `MANIFEST.json` no longer have a `flavour` field.
 
-## Contents (v2.8-r2)
+## Contents (v2.9-r1)
 
 287 commands plus `alt-list`, 263 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
 (started by `sar`) and `git-remote-http`/`git-remote-https` (started by `git`). Generated from
-`dist/MANIFEST-v2.json` of the v2.8-r2 build.
+`dist/MANIFEST-v2.json` of the v2.9-r1 build.
 
 | ZIP | Bytes | Unpacked |
 |---|---|---|
-| `android-linux-tools-v2.8-r2.zip` | 207453131 | 497.8 MB |
+| `android-linux-tools-v2.9-r1.zip` | 214366612 | 512.9 MB |
 
 | Command | Recipe | Version | Linkage | libexec (KB) | Licence (SPDX) |
 |---|---|---|---|---|---|
@@ -403,16 +403,16 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |
 | `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
-| `arp-scan` | arp-scan | 1.10.0 | dynamic | 0 | GPL-3.0-or-later |
-| `ngrep` | ngrep | 1.49.0 | dynamic | 0 | LicenseRef-ngrep |
-| `nethogs` | nethogs | 0.9.0 | static | 0 | GPL-2.0-or-later |
-| `bmon` | bmon | 5.0 | static | 0 | BSD-2-Clause AND MIT |
-| `gdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
-| `sgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
-| `cgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
-| `fixparts` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
-| `age` | age | 1.3.2 | static | 0 | BSD-3-Clause |
-| `age-keygen` | age | 1.3.2 | static | 0 | BSD-3-Clause |
+| `arp-scan` | arp-scan | 1.10.0 | dynamic | 313 | GPL-3.0-or-later |
+| `ngrep` | ngrep | 1.49.0 | dynamic | 582 | LicenseRef-ngrep |
+| `nethogs` | nethogs | 0.9.0 | static | 1423 | GPL-2.0-or-later |
+| `bmon` | bmon | 5.0 | static | 1007 | BSD-2-Clause AND MIT |
+| `gdisk` | gptfdisk | 1.0.10 | static | 801 | GPL-2.0-only AND GPL-2.0-or-later |
+| `sgdisk` | gptfdisk | 1.0.10 | static | 815 | GPL-2.0-only AND GPL-2.0-or-later |
+| `cgdisk` | gptfdisk | 1.0.10 | static | 1208 | GPL-2.0-only AND GPL-2.0-or-later |
+| `fixparts` | gptfdisk | 1.0.10 | static | 618 | GPL-2.0-only AND GPL-2.0-or-later |
+| `age` | age | 1.3.2 | static | 4431 | BSD-3-Clause |
+| `age-keygen` | age | 1.3.2 | static | 2664 | BSD-3-Clause |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
