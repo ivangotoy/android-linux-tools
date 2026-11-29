@@ -10,7 +10,7 @@ MEM=${MEM:-12G}
 
 usage() {
   echo "usage: ./build-ndk.sh [--clean|--clean-all] [--image-only] [--shell] [tool...]"
-  echo "  --clean       delete .work/ndk/{build,out,stage} and dist/ before building (downloads are kept)"
+  echo "  --clean       delete .work/ndk/{build,out,stage} and the v2 module files in dist/ before building (downloads are kept)"
   echo "  --clean-all   like --clean and also delete the downloaded sources"
   echo "  --image-only  only build the container image"
   echo "  --shell       open a shell in the builder"
