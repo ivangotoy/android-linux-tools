@@ -4,7 +4,7 @@
 # Run by ci/module-release.sh after the Forgejo release is published and main is pushed; can be run by hand with
 # the same environment (from a clone whose origin is the forge, with dist/ of the release build) to retry a copy.
 # Env: GH_RELEASE_TOKEN (GitHub token, repo scope) or GH_AUTH_FILE (a private file holding its Authorization
-# header line), SERVER_URL and REPOSITORY (the forge), GH_REPO (default ivangotoy/android-linux-tools),
+# header line, copied at the start), SERVER_URL and REPOSITORY (the forge), GH_REPO (default ivangotoy/android-linux-tools),
 # GH_BODY_FILE (release text; default: the body of the Forgejo release, read anonymously), GH_ASSET_DIR (default
 # dist), GH_TAG_WAIT and GH_TAG_POLL (seconds to wait for the mirror to deliver the tag, and between looks;
 # default 900 and 30).
@@ -74,12 +74,14 @@ cleanup() {
     exit "$rc"
 }
 trap cleanup EXIT
+# the header file is this run's own copy: the caller may remove its file while the copy still runs (module-release.sh
+# stopped by a signal removes its private dir), and cleanup still needs it to delete a draft
 if [ -n "${GH_RELEASE_TOKEN:-}" ]; then
     (umask 077 && printf 'Authorization: Bearer %s\n' "$GH_RELEASE_TOKEN" > "$PRIV/auth")
-    AUTH=$PRIV/auth
 else
-    AUTH=${GH_AUTH_FILE:?GH_RELEASE_TOKEN or GH_AUTH_FILE must be set}
+    (umask 077 && cat "${GH_AUTH_FILE:?GH_RELEASE_TOKEN or GH_AUTH_FILE must be set}" > "$PRIV/auth")
 fi
+AUTH=$PRIV/auth
 # gh METHOD URL [curl args]: an authenticated GitHub API call; the URL must be on api.github.com or uploads.github.com
 gh() {
     local m=$1 u=$2 retry=()

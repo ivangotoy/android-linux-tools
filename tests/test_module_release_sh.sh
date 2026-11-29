@@ -89,6 +89,8 @@ case "$sub:${WF:-}" in
     echo "push $last auth=$auth" >> "$STATE/calls"
     case "$last" in
       HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
+                            # push_main_slow: the push hangs (the test signals the release script)
+                            [ "${FORGE_MODE:-}" = push_main_slow ] && { echo $$ > "$STATE/slow"; exec sleep 15; }
                             touch "$STATE/main-pushed"
                             "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
       refs/tags/*) [ "${FORGE_MODE:-}" = tag_push_fail ] && exit 1
@@ -497,8 +499,10 @@ case_push_main_fail() {
   local h rc; h=$(new_fixture)
   rc=$(run_release "$h" push_main_fail)
   if [ "$rc" = 1 ] && [ "$(draft "$h")" = False ] && ! grep -q '^DELETE' "$h/state/calls" &&
-    grep -q "release $TAG is published, but the push of main failed" "$h/out.txt"; then
-    ok "main push rejected after publish: rc=1, release kept, error names the hand step"
+    grep -q "release $TAG is published, but the push of main did not finish: .*push [0-9a-f]* to main by hand (fast-forward), then copy the release to the GitHub mirror from this clone" "$h/out.txt" &&
+    grep -qF "SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh $TAG" "$h/out.txt" &&
+    ! grep -q 'github\.com' "$h/state/calls"; then
+    ok "main push rejected after publish: rc=1, release kept, error names both hand steps (main, then the GitHub copy)"
   else
     bad "main push rejected: rc=$rc, release $(draft "$h"): $(tail -n 1 "$h/out.txt")"
   fi
@@ -694,6 +698,39 @@ case_gh_signal() {
   fi
   rm -rf "$h"
 }
+# run_release_bg H MODE: run_release in the background; BG_PID is the release script's bash
+run_release_bg() {
+  (cd "$1/repo" && printf -v RELEASE_TOKEN %s "$tok" && printf -v GH_RELEASE_TOKEN %s "$ghtok" &&
+    export RELEASE_TOKEN GH_RELEASE_TOKEN &&
+    PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" FORGE_MODE=$2 REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
+    ALT_TEST_GH_TOKEN=$ghtok GH_MODE=${GH_MODE:-ok} GH_REPO=gh/r GH_TAG_WAIT=5 GH_TAG_POLL=1 \
+    SERVER_URL=https://forge.example.invalid REPOSITORY=o/r ALT_BUILD_CACHE="$1/cache" exec bash ci/module-release.sh) > "$1/out.txt" 2>&1 &
+  BG_PID=$!
+}
+# the release script stopped by TERM after publish: while the push of main hangs (push_main_slow), the output names
+# the push of main and the GitHub copy as hand steps; while the GitHub copy's upload hangs (upload_slow), it names
+# the copy, and the copy (its own copy of the header file) still deletes its draft once its request fails
+case_release_signal() {
+  local h m=$1 gm=$2 rc i st; h=$(new_fixture)
+  GH_MODE=$gm run_release_bg "$h" "$m"
+  for i in $(seq 100); do [ -s "$h/state/slow" ] && break; sleep 0.2; done
+  kill -TERM "$BG_PID"
+  wait "$BG_PID"; rc=$?
+  [ -s "$h/state/slow" ] && kill "$(cat "$h/state/slow")" 2>/dev/null
+  if [ "$gm" = upload_slow ]; then
+    for i in $(seq 50); do st=$(gh_state "$h"); [ "$st" = "deleted " ] && break; sleep 0.2; done
+  fi
+  if [ "$rc" != 0 ] && [ "$(draft "$h")" = False ] && grep -qF "bash ci/github-copy.sh $TAG" "$h/out.txt" &&
+     case "$m" in
+       push_main_slow) grep -q "release $TAG is published, but the push of main did not finish" "$h/out.txt" ;;
+       *) [ "$st" = "deleted " ] && grep -q "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed or did not finish" "$h/out.txt" ;;
+     esac; then
+    ok "release stopped by TERM after publish ($m/$gm): rc=$rc, the hand steps left are named$( [ "$gm" = upload_slow ] && echo ', the GitHub draft is deleted')"
+  else
+    bad "release stopped by TERM after publish ($m/$gm): rc=$rc, GitHub '$(gh_state "$h")': $(tail -n 3 "$h/out.txt" | tr '\n' ' ' | cut -c1-300)"
+  fi
+  rm -rf "$h"
+}
 case_gh_ok
 case_gh_token
 case_gh_complete
@@ -706,6 +743,8 @@ case_gh_retry
 case_gh_hand_unknown
 case_gh_signal create_slow
 case_gh_signal upload_slow
+case_release_signal push_main_slow ok
+case_release_signal ok upload_slow
 
 case_build_env
 case_foreign_url

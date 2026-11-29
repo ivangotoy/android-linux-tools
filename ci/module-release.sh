@@ -14,7 +14,8 @@
 # confirms it is one) and then the pushed tag, so the same version can be run again; when the
 # forge may hold a release for the tag (a lost reply), both are kept and named for a hand check.
 # Last, ci/github-copy.sh copies the published release to the read-only GitHub mirror; a failed copy fails the job
-# with the hand retry command but never touches the Forgejo release or main.
+# with the hand retry command but never touches the Forgejo release or main. After publish, any failure or stop
+# (signal) ends with the hand steps left: the push of main and the copy, or the copy alone.
 set -euo pipefail
 
 : "${RELEASE_TOKEN:?}" "${GH_RELEASE_TOKEN:?}" "${SERVER_URL:?}" "${REPOSITORY:?}" "${ALT_BUILD_CACHE:?}"
@@ -56,7 +57,8 @@ conf() { sed -n "s/^$1=//p" ndk/build.conf; }
 # publish whose reply was lost leaves a published release); then delete the pushed tag, but only when no release
 # can be on it (no draft request was sent, or the draft is deleted). A failed tag push may still have reached the
 # forge (a lost reply): the forge's tag is deleted only if it is this run's tag object, so a tag someone else
-# pushed meanwhile stays. Always: remove the private dir and the downloaded-back assets; keeps the exit code
+# pushed meanwhile stays. After publish: name the hand steps not done (push of main, GitHub copy). Always: remove the
+# private dir and the downloaded-back assets; keeps the exit code
 cleanup() {
     local rc=$? gone=1
     set +e
@@ -93,11 +95,18 @@ cleanup() {
                 log "deleting tag $TAG on the forge failed: delete it by hand before running $TAG again"
             fi
         fi
+    else
+        local hand="from this clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=$SERVER_URL REPOSITORY=$REPOSITORY bash ci/github-copy.sh $TAG"
+        if [ "$MAIN_PUSHED" != 1 ]; then
+            log "release $TAG is published, but the push of main did not finish: if main on the forge is not $REL_SHA, update.json on main still names the previous version; push $REL_SHA to main by hand (fast-forward), then copy the release to the GitHub mirror $hand"
+        elif [ "$COPIED" != 1 ]; then
+            log "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed or did not finish: retry it $hand"
+        fi
     fi
     rm -rf "$PRIV" "$ROOT"/.work/back-*
     exit "$rc"
 }
-RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0
+RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0 MAIN_PUSHED=0 COPIED=0
 PRIV=$(mktemp -d)
 trap cleanup EXIT
 (umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth" &&
@@ -214,8 +223,8 @@ done
 api PATCH "/releases/$RELEASE_ID" -H 'Content-Type: application/json' -d '{"draft":false}' >/dev/null
 PUBLISHED=1
 log "published $TAG"
-gitauth push -q origin "HEAD:refs/heads/main" ||
-    die "release $TAG is published, but the push of main failed: update.json on main still names the previous version; push $REL_SHA to main by hand (fast-forward)"
+gitauth push -q origin "HEAD:refs/heads/main" || die "push of main failed"
+MAIN_PUSHED=1
 log "pushed main $REL_SHA"
 log "done: $UPDATE_URL -> $TAG"
 
@@ -223,5 +232,6 @@ log "done: $UPDATE_URL -> $TAG"
 # child gets the paths of the private header and body files, not the token
 printf '%s\n' "$BODY" > "$PRIV/ghbody"
 GH_AUTH_FILE="$PRIV/ghauth" GH_BODY_FILE="$PRIV/ghbody" bash ci/github-copy.sh "$TAG" ||
-    die "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed (see above)"
+    die "the copy to the GitHub mirror failed (see above)"
+COPIED=1
 log "copied $TAG to the GitHub mirror"
