@@ -170,8 +170,9 @@ subdirectory under an existing directory (Magisk and magic mount: new files of `
 merge; NoMount: per-file rules plus synthesized directories), so no new top-level `/system` directory is needed.
 A subdirectory of `/system/bin` would also work but would sit next to the wrappers in a `PATH` directory and in
 the rename loop of `customize.sh`. `/system/etc` is where Android keeps non-`PATH` system files, and the
-`etc/`, `share/` and `libexec/` names inside keep the v2.1 relative layout. The only `/data/adb` path left is
-`$MODDIR` in `phone-test.sh`.
+`etc/`, `share/` and `libexec/` names inside keep the v2.1 relative layout. No wrapper or runtime file reads a
+`/data/adb` path; only the root checks of `phone-test.sh` read `$MODDIR` (`customize.sh` matches the `MODDIR=` line
+of pre-v2.2 wrappers to recognise them).
 
 Temporary files and root: AOSP `rootdir/init.rc` (platform/system/core a3b721a3) creates
 `mkdir /data/local 0751 root root` (line 783) and `mkdir /data/local/tmp 0771 shell shell` (line 831), so the shell
@@ -267,7 +268,7 @@ Chosen approach:
   - Uses a private glibc-layout `ip6_rthdr0` with `ip6r0_addr[]`.
   - Uses `funopen()` instead of `fopencookie()` (bionic has no `fopencookie()`).
   - Adds `#ifndef` definitions of `IGMP_V1/V2_MEMBERSHIP_REPORT` and `IGMP_V2_LEAVE_GROUP`.
-  - Every change is guarded by `__ANDROID__`.
+  - Every other change is guarded by `__ANDROID__`.
 - CHECKSUM_SOURCE: netfilter.org `.sig`, key `8C5F7146A1757A65E2422A94D70D1A666ACF2B21`.
 
 Why:
@@ -534,7 +535,7 @@ Sources checked:
 | LineageOS | absent |
 
 Chosen approach:
-- CMake/Ninja with the NDK `android.toolchain.cmake`: `-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29
+- CMake/Ninja with the NDK `android.toolchain.cmake`: `-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API
   -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTING=OFF -DENABLE_PROGRAMS=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF
   -DUSE_STATIC_MBEDTLS_LIBRARY=ON -DMBEDTLS_FATAL_WARNINGS=OFF`.
 - Installed into the prefix with the `.pc` prefix rewritten.
@@ -860,14 +861,14 @@ packages 7eef26d5, TUR 07b737b8, Zackptg5/Cross-Compiled-Binaries-Android 9c14dc
 
 Linkage follows the cross-cutting rule:
 - Dynamic (system `libc.so`/`libm.so`/`libdl.so` only, every third-party library static), because they call the
-  libc resolver: rsync, ncat, iftop, traceroute, arping, tracepath.
+  libc resolver: rsync, nmap, nping, ncat, iftop, traceroute, arping, tracepath, mount.cifs.
 - Fully static: everything else in this part.
 - Several surveys planned these tools fully static and named the static-DNS problem as a hypothesis
   (ncat.md, iftop.md, traceroute.md, iputils.md). The cross-cutting section settles it.
 
-Several post-API-29 functions that the surveys asked to force to `no` by hand (`lchmod`, `memfd_create`,
-`copy_file_range`, `preadv2`, `statx`, ...) are already covered by the generated `CONFIG_SITE`. They are
-mentioned below only where a recipe still passes them explicitly.
+Of the post-API-29 functions that the surveys asked to force to `no` by hand (`lchmod`, `memfd_create`,
+`copy_file_range`, `preadv2`, `statx`, ...), the generated `CONFIG_SITE` marks those after API 35 (`lchmod`); the
+others are declared at API 35 and used. They are mentioned below only where a recipe still passes them explicitly.
 
 ### ethtool 7.2 (ethtool-ng)
 Sources checked:
@@ -981,8 +982,9 @@ Why:
   disabled through the cache variable, as Termux does it.
 - bionic lacks `strverscmp()` and `versionsort()`, which libmount uses with `scandirat()` for fstab.d-style
   directories. Termux's shim is taken.
-- The survey's list of post-29 functions to force to `no` (`close_range`, `copy_file_range`, `pidfd_*`,
-  `qsort_r`, `renameat2`, `sched_setattr`, `statx`) is covered by `CONFIG_SITE`.
+- Of the survey's list of post-29 functions to force to `no` (`close_range`, `copy_file_range`, `pidfd_*`,
+  `qsort_r`, `renameat2`, `sched_setattr`, `statx`), `CONFIG_SITE` marks those after API 35 (`qsort_r`,
+  `sched_setattr`); the others are declared at API 35.
 - Most other Termux patches touch programs not built here (ipcs/ipcmk/ipcrm, irq tools, lsfd; nsenter, built since
   v2.6 as `nsenter-ng`, has a patch of its own) or its prefix. The optional lib-sysfs.c.patch is not applied, so lsblk may print `/dev/<name>` instead of the
   `/dev/block/` path [I, survey].
@@ -1011,7 +1013,8 @@ Why:
 - libsensors, libsystemd and libnl are dlopen()ed at runtime, which a static binary cannot do, so those features
   are disabled.
 - Termux's `/proc/stat` patches only matter in the app sandbox. This module runs as root.
-- The survey suggested `ac_cv_func_memfd_create=no`, which is covered by `CONFIG_SITE` (API 30).
+- The survey (at API 29) suggested `ac_cv_func_memfd_create=no`; at API 35 `memfd_create` (API 30) is declared and
+  not forced.
 - `-rdynamic` (Makefile.am) is left in. The survey judged it harmless with `-static` [I].
 - The survey's ncurses with built-in fallbacks was not used. See the phase-1 ncurses section.
 
@@ -1470,8 +1473,8 @@ Chosen approach:
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 
 Why:
-- `qsort_r` (API 36) and `backtrace` (API 33) are in `libc.a` but hidden at 29. `CONFIG_SITE` already says no, and
-  the recipe keeps both explicit. lib/support/sort_r.h then uses its own fallback.
+- `qsort_r` (API 36) is in `libc.a` but hidden at API 35: `CONFIG_SITE` says no, and the recipe keeps it explicit.
+  `backtrace` (API 33) is declared at API 35 and turned off by `--disable-backtrace` and `ac_cv_func_backtrace=no`. lib/support/sort_r.h then uses its own fallback.
 - The internal libuuid/libblkid make the build self-contained. fuse2fs (libfuse), uuidd, the fsck wrapper and
   libarchive are left out.
 - hasmntopt/setmntent are API 26, so Termux's hasmntopt patch (for API 24) is not needed.
@@ -1498,7 +1501,8 @@ Chosen approach:
   pinned at download.
 
 Why:
-- `preadv2` (API 33) is in `libc.a`, and `CONFIG_SITE` answers no.
+- `preadv2` (API 33) is declared at API 35 and used (`HAVE_PREADV2`); `CONFIG_SITE` marks only functions after
+  API 35.
 - Alpine's falloc include is unnecessary, because NDK `<fcntl.h>` includes `<linux/falloc.h>`. bionic has
   lseek64, so buildroot's musl patches do not apply.
 - blkid, lzo2 and lz4 are off as in OpenWrt. selinux is off because there is no static libselinux.
@@ -1757,7 +1761,7 @@ Chosen approach:
 Why: Android has no per-user home directories with `.ssh`, no usable `pw_shell`, no `/etc/shells`, no shadow
 passwords or `crypt()`, and no `getpass()` in bionic. One root-owned directory under `/data/local` keeps host keys
 and `authorized_keys` out of the read-only `/system` and out of `/data/adb`. Termux's single-user patches do not fit
-a root server that can log in as any Android user; its rename() fix for host keys is taken unchanged.
+a root server that can log in as any Android user, and its gensignkey.c rename() is no longer applied (see above).
 
 ### libnl 3.12.0 (library for iw) and iw 6.17 (static)
 Sources checked (2026-11-09):
