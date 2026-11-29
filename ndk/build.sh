@@ -15,7 +15,7 @@ recipe_file() { echo "/src/ndk/recipes/$1.sh"; }
 # load_recipe NAME: reset recipe variables and source the recipe
 load_recipe() {
   unset -f build 2>/dev/null || true
-  NAME=$1; VERSION=; URL=; SHA256=; DEPS=; LICENSE=; SRCDIR=; CHECKSUM_SOURCE=; PATCHES_FROM=$1; TARBALL=; LINKAGE=; EXTRA_SRCS=()
+  NAME=$1; VERSION=; URL=; SHA256=; DEPS=; LICENSE=; SRCDIR=; CHECKSUM_SOURCE=; TARBALL=; LINKAGE=; EXTRA_SRCS=()
   . "$(recipe_file "$1")"
   : "${VERSION:?}" "${URL:?}" "${SHA256:?}"
   TARBALL=${TARBALL:-$(basename "$URL")}
@@ -98,7 +98,7 @@ extract() {
     *) mkdir -p "$B/src/$SRCDIR"; cp "$f" "$B/src/$SRCDIR/" ;;
   esac
   local p
-  for p in $(ls "/src/ndk/patches/$PATCHES_FROM"/*.patch 2>/dev/null | sort); do
+  for p in $(ls "/src/ndk/patches/$NAME"/*.patch 2>/dev/null | sort); do
     log "patch $NAME $(basename "$p")"
     patch -d "$B/src/$SRCDIR" -p1 --no-backup-if-mismatch -s < "$p" || { log "PATCH FAILED $NAME $(basename "$p")"; exit 1; }
   done
@@ -139,8 +139,8 @@ build_one() {
       log "NO LICENCE FILE $n: none of COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* in its source"
       exit 1
     fi
-    [ -d "/src/ndk/patches/$PATCHES_FROM" ] && cp /src/ndk/patches/"$PATCHES_FROM"/*.patch "$lic/" 2>/dev/null || true
-    patches=$(ls "/src/ndk/patches/$PATCHES_FROM"/*.patch 2>/dev/null | xargs -r -n1 basename | sort | paste -sd, -) || true
+    [ -d "/src/ndk/patches/$n" ] && cp /src/ndk/patches/"$n"/*.patch "$lic/" 2>/dev/null || true
+    patches=$(ls "/src/ndk/patches/$n"/*.patch 2>/dev/null | xargs -r -n1 basename | sort | paste -sd, -) || true
     bins=$(cat "$B/meta/$n.bins" 2>/dev/null | sort -u | paste -sd, - || true)
     # recipe values go to python as arguments, never into its source (quotes or backslashes in them stay as they are)
     python3 -I - "$OUT/meta/$n.json" "$n" "$VERSION" "$URL" "$SHA256" "$CHECKSUM_SOURCE" "$LICENSE" "$DEPS" \

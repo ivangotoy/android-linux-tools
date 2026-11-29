@@ -634,8 +634,8 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `manifest.py`, `layout_test.py`, `common.py`), `phone-test.sh` (self-check script).
 - Recipes: `VERSION`, `URL`, `SHA256`, `CHECKSUM_SOURCE` (signature key fingerprint or the published checksum
   the sha256 was verified against when pinning), `LICENSE`, `DEPS`, optional `LINKAGE=dynamic`, `EXTRA_SRCS`
-  (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR`/`PATCHES_FROM` (download name, source directory,
-  patch directory) and a `build()` function. Runtime data of a program (nmap's,
+  (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR` (download name, source directory) and a `build()`
+  function. Runtime data of a program (nmap's,
   ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
   library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from

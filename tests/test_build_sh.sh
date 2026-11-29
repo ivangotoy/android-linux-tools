@@ -311,7 +311,40 @@ case_licence_required() {
   rm -rf "$h"
 }
 
+# the patches in ndk/patches/<recipe>/: applied in order before build(), listed in the meta record and shipped next
+# to the licence; an edited patch rebuilds the recipe; a patch that does not apply stops the build without a stamp
+case_patches() {
+  local h sha p; h=$(new_tree)
+  sha=$(tarball "$h" altpat)
+  recipe "$h" altpat file:///src/fx/altpat-1.tar.gz "$sha" 'mkdir -p "$PKGDIR"; cp hello.txt "$PKGDIR/hello.txt"'
+  mkdir -p "$h/src/ndk/patches/altpat"
+  p="$h/src/ndk/patches/altpat/0001-hello.patch"
+  printf '%s\n' 'Subject: example' '' '--- a/hello.txt' '+++ b/hello.txt' '@@ -1 +1 @@' '-altpat' '+patched one' > "$p"
+  build "$h" altpat > "$h/run1.txt" 2>&1 || { bad "patches: first build failed: $(tail -n 2 "$h/run1.txt" | tr '\n' ' ')"; rm -rf "$h"; return; }
+  if [ "$(cat "$h/work/build/pkg/altpat/hello.txt")" != "patched one" ] || ! cmp -s "$p" "$h/work/out/licenses/altpat/0001-hello.patch" ||
+     ! python3 -I -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["patches"] != ["0001-hello.patch"])' "$h/work/out/meta/altpat.json"; then
+    bad "patches: not applied, not shipped next to the licence or not in the meta record"
+    rm -rf "$h"; return
+  fi
+  sed -i 's/^+patched one$/+patched two/' "$p"
+  build "$h" altpat > "$h/run2.txt" 2>&1 || { bad "patches: build after the patch edit failed"; rm -rf "$h"; return; }
+  if [ "$(cat "$h/work/build/pkg/altpat/hello.txt")" != "patched two" ]; then
+    bad "patches: an edited patch did not rebuild the recipe"
+    rm -rf "$h"; return
+  fi
+  sed -i 's/^-altpat$/-no such line/' "$p"
+  if build "$h" altpat > "$h/run3.txt" 2>&1; then
+    bad "patches: a patch that does not apply built"
+  elif grep -q 'PATCH FAILED altpat 0001-hello.patch' "$h/run3.txt" && [ -z "$(find "$h/work/build/stamps" -name 'altpat.*')" ]; then
+    ok "patches: applied, listed and shipped; an edit rebuilds; a patch that does not apply stops the build, no stamp"
+  else
+    bad "patches: a failed patch without the message or with a stamp: $(tail -n 2 "$h/run3.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_module_input
+case_patches
 case_licence_required
 case_failed_rebuild
 case_source_date_epoch
