@@ -21,10 +21,14 @@ jobs:
           # the clone runs before ci/module-release.sh sets its limits: a stalled transfer fails instead of hanging
           GIT_HTTP_LOW_SPEED_LIMIT: 1
           GIT_HTTP_LOW_SPEED_TIME: 120
+        # the tokens are unexported first, so rm and git (clone, checkout) run without them in their environment; only
+        # the release script gets them back (in its environment, not on a command line)
         run: |
           set -eu
+          rt=$RELEASE_TOKEN gt=$GH_RELEASE_TOKEN
+          unset RELEASE_TOKEN GH_RELEASE_TOKEN
           rm -rf src
           git clone -q --branch main "$SERVER_URL/$REPOSITORY.git" src
           cd src
           git checkout -q -B main "$BASE_SHA"
-          ALT_BUILD_CACHE="$HOME/.cache/android-linux-tools" bash ci/module-release.sh
+          RELEASE_TOKEN=$rt GH_RELEASE_TOKEN=$gt ALT_BUILD_CACHE="$HOME/.cache/android-linux-tools" bash ci/module-release.sh

@@ -356,7 +356,8 @@ case_build_env() {
   rm -rf "$h"
 }
 
-# F3: the workflow's clone and checkout carry no token; the release script still gets it in its environment
+# F3: the workflow's clone and checkout carry no token, not even in their environment; the release script still gets
+# it in its environment
 case_workflow() {
   local h; h=$(new_fixture)
   mkdir -p "$h/wf" "$h/home"
@@ -388,6 +389,8 @@ PY2
     bad "workflow: token in a command line: $(grep -hF -e "$tok" -e "$ghtok" "$h/state/argv" | cut -c1-60 | head -2)"
   elif [ "$secrets" != 2 ]; then
     bad "workflow: the step does not pass both MODULE_RELEASE_TOKEN and GH_RELEASE_TOKEN ($secrets of 2 env lines)"
+  elif [ -s "$h/state/childenv" ]; then
+    bad "workflow: a token is in the environment of the clone or checkout: $(head -n 2 "$h/state/childenv" | tr '\n' ' ')"
   elif ! grep -qx 'clone lowspeed=1/120' "$h/state/gitenv"; then
     bad "workflow: the clone has no stall limit: $(grep '^clone' "$h/state/gitenv")"
   elif grep -qx "script ran token=set ghtoken=set cache=$h/home/.cache/android-linux-tools" "$h/state/calls" && grep -q '^clone ' "$h/state/calls"; then
