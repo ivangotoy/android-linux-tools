@@ -307,6 +307,7 @@ VERSION_PATTERNS = {
     'trace-cmd': 'trace-cmd version [0-9]',
     'arp-scan': '^arp-scan [0-9]+\\.[0-9]',
     'ngrep': 'usage: ngrep <-',
+    'nethogs': 'usage: nethogs \\[-V\\]',
 }
 checks = []
 for line in pt.splitlines():

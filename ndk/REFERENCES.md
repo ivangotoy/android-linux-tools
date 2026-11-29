@@ -2832,3 +2832,26 @@ Why:
   works.
 - `--disable-container-resolution`: `-r` reads container names from the Docker socket, which Android does not have.
 - The privilege drop stays upstream's default (`nobody` is Android's fixed id `AID_NOBODY`, uid 9999).
+
+### nethogs 0.9.0 (static)
+| Source | Observed |
+|---|---|
+| AOSP | no `platform/external/nethogs` |
+| termux-packages root-packages/nethogs | 0.9.0, GitHub tag archive (same sha256 as the pinned file), meson with `-Denable-libnethogs=disabled`; `determineVersion.sh` replaced by an `echo` of the version; `CPPFLAGS+=" -Dindex=strchr -Drindex=strrchr -Dquad_t=int64_t"` |
+| Alpine community/nethogs | 0.8.8, `set-version.patch` |
+| buildroot package/nethogs | 0.8.8, `libpcap ncurses` |
+| OpenWrt packages | no `net/nethogs` |
+| nixpkgs nethogs | 0.9.0 |
+| Debian nethogs | 0.9.0-1 (sid) |
+
+Chosen approach: the GitHub tag archive of `v0.9.0`; upstream's Makefile build of the program only, `make -C src
+-f MakeApp.mk nethogs VERSION=0.9.0 NCURSES_LIBS=-lncursesw` with the flags of `ndk/lib/env.sh`, plus termux's
+`-Dindex=strchr -Drindex=strrchr -Dquad_t=int64_t`. libpcap and ncursesw are static, as is the NDK libc++.
+- Licence: `COPYING` (GPL-2.0); the sources are GPL-2.0-or-later.
+
+Why:
+- Static: nethogs prints addresses with `inet_ntop()` and resolves no names.
+- The NDK headers declare neither `index()`/`rindex()` (dropped from POSIX.1-2008) nor the BSD `quad_t`, which
+  `cui.cpp` and `inode2prog.cpp` use.
+- `VERSION` is passed because `determineVersion.sh` takes it from `git describe` or the directory name; the Makefile
+  build needs no meson, and its `all` target would also build the test program.

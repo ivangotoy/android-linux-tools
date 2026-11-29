@@ -105,3 +105,4 @@ trace-cmd
 stress-ng
 arp-scan
 ngrep
+nethogs
