@@ -11,7 +11,7 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
 vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng,
-ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs) and bandwidth per interface (bmon))
+ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs), bandwidth per interface (bmon) and GPT partitioning (gdisk, sgdisk, cgdisk, fixparts))
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -113,7 +113,7 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.8-r2)
 
-281 commands plus `alt-list`, 257 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+285 commands plus `alt-list`, 261 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
@@ -407,6 +407,10 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `ngrep` | ngrep | 1.49.0 | dynamic | 0 | LicenseRef-ngrep |
 | `nethogs` | nethogs | 0.9.0 | static | 0 | GPL-2.0-or-later |
 | `bmon` | bmon | 5.0 | static | 0 | BSD-2-Clause AND MIT |
+| `gdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
+| `sgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
+| `cgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
+| `fixparts` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -430,7 +434,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   arping-ng, tracepath-ng, ncat, iftop, wg-quick, awg, awg-quick, nmap, nping, openssl, dropbear, dbclient/ssh, scp,
   dropbearkey, dropbearconvert, gdbserver, ltrace, fio, nstat, ifstat, lnstat, genl, devlink, rtmon, nslookup, delv,
   nsupdate, procan, filan, rg, fd, mount.nfs (and its three other names), git, adb, fastboot, simg2img, img2simg,
-  lpunpack, lpmake, vim, tldr, trace-cmd, arp-scan, ngrep. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, nethogs, the android-tools
+  lpunpack, lpmake, vim, tldr, trace-cmd, arp-scan, ngrep. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, nethogs, the GPT fdisk programs, the android-tools
   programs) link the NDK libc++ statically.
 - DNS: no resolv.conf is read or written. Dynamic tools resolve names through bionic/netd. `drill` (ldns) talks
   to a DNS server directly; without `@server` its wrapper adds `@<first DNS server of the active default
@@ -624,6 +628,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - bmon 5.0 (`bmon`, static): bandwidth monitor and rate estimator per interface, with the netlink input (libnl
   3.12 route statistics), curses and ASCII output, and libconfuse 3.4 for its configuration file (`/etc/bmon.conf`,
   then `~/.bmonrc`).
+- GPT fdisk 1.0.10 (static, C++): `gdisk` (interactive), `sgdisk` (command line; popt 1.19), `cgdisk` (curses;
+  ncursesw) and `fixparts` (MBR repair), with util-linux's libuuid for new GUIDs. Devices that ship `sgdisk` (AOSP
+  builds it in `external/gptfdisk`) get `sgdisk-ng` from the installer.
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.
 
 ## Building

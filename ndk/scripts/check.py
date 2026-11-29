@@ -309,6 +309,8 @@ VERSION_PATTERNS = {
     'ngrep': 'usage: ngrep <-',
     'nethogs': 'usage: nethogs \\[-V\\]',
     'bmon': '^bmon [0-9]+\\.[0-9]',
+    'gdisk': r'GPT fdisk \(gdisk\) version', 'sgdisk': r'GPT fdisk \(sgdisk\) version',
+    'cgdisk': 'This is cgdisk, a curses-based disk partitioning program', 'fixparts': '^FixParts ',
 }
 checks = []
 for line in pt.splitlines():

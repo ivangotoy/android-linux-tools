@@ -287,3 +287,7 @@ arp-scan        arp-scan         arp-scan     -     -
 ngrep           ngrep            ngrep        -     -
 nethogs         nethogs          nethogs      -     -
 bmon            bmon             bmon         -     -
+gdisk           gptfdisk         gdisk        -     -
+sgdisk          gptfdisk         sgdisk       -     -
+cgdisk          gptfdisk         cgdisk       -     -
+fixparts        gptfdisk         fixparts     -     -

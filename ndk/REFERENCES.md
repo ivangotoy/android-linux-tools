@@ -2880,3 +2880,32 @@ Why:
 - bmon's `configure.ac` requires libconfuse and, for the netlink input, `libnl-3.0` and `libnl-route-3.0`
   (pkg-config); the libnl recipe builds both. Its configuration file is read from `$(sysconfdir)/bmon.conf`
   (`/etc/bmon.conf`), then `~/.bmonrc`.
+
+### popt 1.19 (library for sgdisk) and GPT fdisk 1.0.10 (gdisk, sgdisk, cgdisk, fixparts; static)
+| Source | Observed |
+|---|---|
+| AOSP platform/external/gptfdisk | main `fb2eab89b36c5143b4ef582bd80d562cb3dc0615` (METADATA: upstream commit `cb4bf320748f701a0ed835d4a410f2960f1ce0bd`); `Android.bp` builds only `sgdisk` (with `libext2_uuid`) and the fuzzer library |
+| termux-packages root-packages/gptfdisk, packages/libpopt | gptfdisk 1.0.10 (same sha256 as the pinned file), plain `make`, deps libc++, libpopt, libuuid, ncurses; libpopt 1.19 (same sha256), linked with libandroid-glob, `src-libpopt.vers.patch` (symbol version script) |
+| Alpine main/gptfdisk, main/popt | gptfdisk 1.0.10 (same sha512), `fix-wrong-include.patch`, `fix-musl.patch`; popt 1.19 (same sha512) |
+| buildroot package/gptfdisk, package/popt | gptfdisk 1.0.10 (same sha256), util-linux, popt, ncurses; popt 1.19 (same sha256) |
+| OpenWrt packages utils/gptfdisk | 1.0.10 (same sha256), `+libstdcpp +libuuid` |
+| nixpkgs gptfdisk, popt | 1.0.10; 1.19 |
+| Debian gdisk, popt | 1.0.10-3, 1.19+dfsg-3 (sid) |
+
+Chosen approach:
+- popt: `popt-1.19.tar.gz` from the OSUOSL mirror of ftp.rpm.org (ftp.rpm.org's HTTPS certificate does not name the
+  host), `configure_std`, `make -C src`, static library and header.
+- GPT fdisk: upstream's Makefile, `make TARGET=linux gdisk sgdisk cgdisk fixparts` with the NDK clang++ and the
+  flags of `ndk/lib/env.sh`; libuuid (util-linux recipe), popt and ncursesw static, the NDK libc++ static.
+- Licences: popt `COPYING` (MIT); GPT fdisk `COPYING` (GPL-2.0). The file headers say "GNU GPL version 2" (gdisk.cc,
+  sgdisk.cc, gpt.cc, ...) or "version 2 ... or any later version" (cgdisk.cc, gptcurses.cc, gptcl.cc, ...), hence
+  `GPL-2.0-only AND GPL-2.0-or-later`.
+
+Why:
+- Static: no name resolution.
+- `TARGET=linux` on the make command line: `ndk/lib/env.sh` exports `TARGET=aarch64-linux-android`, which the
+  Makefile would otherwise take as its target OS.
+- popt's glob use needs no libandroid-glob here: bionic has `glob()` since API 28. Alpine's two patches are not
+  needed: `fix-wrong-include.patch` includes `<ncurses.h>` instead of `<ncursesw/ncurses.h>`, which the ncurses recipe
+  provides, and `fix-musl.patch` replaces `stat64`/`off64_t`, which bionic declares.
+- `sgdisk` is a plain name: where the device already has one, the installer renames the wrapper to `sgdisk-ng`.

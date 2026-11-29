@@ -108,3 +108,5 @@ ngrep
 nethogs
 libconfuse
 bmon
+popt
+gptfdisk
