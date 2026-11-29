@@ -647,6 +647,24 @@ case_gh_retry() {
   fi
   rm -rf "$h"
 }
+# a hand run that fails before the Forgejo release is known to be published (no built assets; no release on the
+# forge): rc=1, the retry command, and no claim that the Forgejo release is published or main pushed
+case_gh_hand_unknown() {
+  local h c rc; h=$(new_fixture)
+  for c in noassets norelease; do
+    [ "$c" = norelease ] && (cd "$h/repo" && STATE="$h/state" bash build-ndk.sh)
+    (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
+      PATH="$h/bin:$PATH" TMPDIR="$h/tmp" STATE="$h/state" REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok \
+      GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh "$TAG") > "$h/$c.txt" 2>&1
+    rc=$?
+    if [ "$rc" = 1 ] && grep -qF "$retry_line" "$h/$c.txt" && ! grep -qi -e 'Forgejo release is published' -e 'main is pushed' "$h/$c.txt"; then
+      ok "github copy by hand ($c): rc=1, retry named, nothing claimed about the Forgejo release or main"
+    else
+      bad "github copy by hand ($c): rc=$rc: $(grep ERROR "$h/$c.txt" | cut -c1-200)"
+    fi
+  done
+  rm -rf "$h"
+}
 case_gh_ok
 case_gh_token
 case_gh_complete
@@ -656,6 +674,7 @@ case_gh_fail tag_never none "GitHub does not have the forge's tag $TAG"
 case_gh_fail forge_lsremote_fail none "exit status 128"
 case_gh_fail download_mismatch "published $GZ,$GZ.sha256" "the ZIP downloaded from the public GitHub release differs from the built one"
 case_gh_retry
+case_gh_hand_unknown
 
 case_build_env
 case_foreign_url

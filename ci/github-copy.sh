@@ -30,11 +30,12 @@ ZIP="android-linux-tools-$TAG.zip"
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=120
 
 log() { printf '==> github: %s\n' "$*" >&2; }
-# every failure ends with this message (fail, or any other non-zero exit through the EXIT trap)
+# every failure ends with this message (fail, or any other non-zero exit through the EXIT trap); it says nothing about
+# the Forgejo release or main: a hand run can fail before either is known (module-release.sh reports both)
 FAILED=0
 fail() {
     FAILED=1
-    printf 'ERROR: GitHub copy of release %s failed: %s. The Forgejo release is published and main is pushed; retry by hand from the release clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=%s REPOSITORY=%s bash ci/github-copy.sh %s\n' \
+    printf 'ERROR: GitHub copy of release %s failed: %s; retry by hand from the release clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=%s REPOSITORY=%s bash ci/github-copy.sh %s\n' \
         "$TAG" "$*" "$SERVER_URL" "$REPOSITORY" "$TAG" >&2
     exit 1
 }
