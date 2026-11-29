@@ -11,7 +11,7 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
 vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng,
-ARP scanning (arp-scan), packet grep (ngrep) and bandwidth per process (nethogs))
+ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs) and bandwidth per interface (bmon))
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -113,7 +113,7 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.8-r2)
 
-280 commands plus `alt-list`, 256 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+281 commands plus `alt-list`, 257 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
@@ -406,6 +406,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `arp-scan` | arp-scan | 1.10.0 | dynamic | 0 | GPL-3.0-or-later |
 | `ngrep` | ngrep | 1.49.0 | dynamic | 0 | LicenseRef-ngrep |
 | `nethogs` | nethogs | 0.9.0 | static | 0 | GPL-2.0-or-later |
+| `bmon` | bmon | 5.0 | static | 0 | BSD-2-Clause AND MIT |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -620,6 +621,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   and no `tcpkill` (`-K`).
 - nethogs 0.9.0 (`nethogs`, static, C++): network bandwidth per process, from libpcap captures matched to sockets
   through `/proc/net/tcp*`/`udp*` and `/proc/<pid>/fd`; ncurses. It needs root.
+- bmon 5.0 (`bmon`, static): bandwidth monitor and rate estimator per interface, with the netlink input (libnl
+  3.12 route statistics), curses and ASCII output, and libconfuse 3.4 for its configuration file (`/etc/bmon.conf`,
+  then `~/.bmonrc`).
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.
 
 ## Building

@@ -2855,3 +2855,28 @@ Why:
   `cui.cpp` and `inode2prog.cpp` use.
 - `VERSION` is passed because `determineVersion.sh` takes it from `git describe` or the directory name; the Makefile
   build needs no meson, and its `all` target would also build the test program.
+
+### libconfuse 3.4 (library for bmon) and bmon 5.0 (static)
+| Source | Observed |
+|---|---|
+| AOSP | no `platform/external/bmon` or `platform/external/libconfuse` |
+| termux-packages packages/bmon, packages/libconfuse | bmon 5.0 from the GitHub tag archive (same sha256 as the pinned file), `./autogen.sh`, deps libconfuse, libnl, ncurses; libconfuse 3.4 |
+| Alpine community/bmon, main/confuse | bmon 4.0; confuse 3.4, release asset `.tar.xz` (same sha512 as the pinned file) |
+| buildroot package/bmon, package/libconfuse | bmon 4.0 (`libconfuse libnl ncurses`, `LIBS=-lpthread`); libconfuse 3.4 (same sha256 as the pinned file), `--disable-rpath` |
+| OpenWrt packages net/bmon, libs/confuse | bmon 4.0 (`+libncursesw +libnl-core +libnl-route +confuse`); confuse 3.4 (same sha256) |
+| nixpkgs bmon, libconfuse | bmon 4.0 (patches), libconfuse 3.4 |
+| Debian bmon, libconfuse | 1:5.0-1, 3.4-1 (sid) |
+
+Chosen approach:
+- libconfuse: the release asset `confuse-3.4.tar.xz`; `configure_std --disable-examples`, `make -C src`, the static
+  library and header from `src/` and `libconfuse.pc` from the top level (bmon finds it with pkg-config).
+- bmon: the GitHub tag archive of `v5.0` (the release asset is the same tree without the dot files and has no
+  `configure` either), `./autogen.sh`, `configure_std`, `make`. libconfuse, libnl-3/libnl-route-3 and ncursesw are
+  static.
+- Licences: libconfuse `LICENSE` (ISC); bmon `LICENSE.BSD` and `LICENSE.MIT`.
+
+Why:
+- Static: bmon reads interface statistics over netlink and resolves no names.
+- bmon's `configure.ac` requires libconfuse and, for the netlink input, `libnl-3.0` and `libnl-route-3.0`
+  (pkg-config); the libnl recipe builds both. Its configuration file is read from `$(sysconfdir)/bmon.conf`
+  (`/etc/bmon.conf`), then `~/.bmonrc`.

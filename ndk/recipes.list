@@ -106,3 +106,5 @@ stress-ng
 arp-scan
 ngrep
 nethogs
+libconfuse
+bmon

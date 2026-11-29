@@ -308,6 +308,7 @@ VERSION_PATTERNS = {
     'arp-scan': '^arp-scan [0-9]+\\.[0-9]',
     'ngrep': 'usage: ngrep <-',
     'nethogs': 'usage: nethogs \\[-V\\]',
+    'bmon': '^bmon [0-9]+\\.[0-9]',
 }
 checks = []
 for line in pt.splitlines():

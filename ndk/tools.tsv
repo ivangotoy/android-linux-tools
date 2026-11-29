@@ -286,3 +286,4 @@ stress-ng       stress-ng        stress-ng    -     -
 arp-scan        arp-scan         arp-scan     -     -
 ngrep           ngrep            ngrep        -     -
 nethogs         nethogs          nethogs      -     -
+bmon            bmon             bmon         -     -
