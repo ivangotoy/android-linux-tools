@@ -46,6 +46,8 @@ with zipfile.ZipFile(z, "w") as f:
     f.writestr("system/etc/android-linux-tools/libexec/altip", b"\0" * 5000)
 tools = [{"tool": "alttool", "libexec": "alttool"}, {"tool": "altip-ng", "libexec": "altip"}, {"tool": None, "libexec": "altip"}]
 if os.environ.get("ALT_EXTRA_TOOL"): tools.append({"tool": "altnew", "libexec": "altip"})
+# ALT_DROP_TOOL: a README row (altip-ng) whose command the build no longer has
+if os.environ.get("ALT_DROP_TOOL"): tools = [t for t in tools if t["tool"] != "altip-ng"]
 json.dump({"version": tag, "versionCode": 909001, "zipUrl": f"{url}/releases/download/{tag}/{os.path.basename(z)}"},
           open("dist/update.json", "w"))
 json.dump({"version": tag, "versionCode": 909001, "host_check_errors": 0, "zip_bytes": os.path.getsize(z),
@@ -546,6 +548,15 @@ case_size_cells() {
     ok "release: a command without a README size row stops the run before any push or forge write"
   else
     bad "release without a size row: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+  h=$(new_fixture)
+  rc=$(ALT_DROP_TOOL=1 run_release "$h" ok)
+  if [ "$rc" = 1 ] && grep -q 'README: row of altip-ng: no program of that command' "$h/out.txt" && ! grep -q '^push ' "$h/state/calls" 2>/dev/null &&
+     ! grep -qE '^(POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; then
+    ok "release: a README row whose command the build does not pack stops the run before any push or forge write"
+  else
+    bad "release with a stale README row: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
   fi
   rm -rf "$h"
 }
