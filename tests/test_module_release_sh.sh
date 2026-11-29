@@ -176,6 +176,7 @@ zipn = f"android-linux-tools-{tag}.zip"
 if os.path.exists(gp): g = json.load(open(gp))
 elif ghmode == "complete": g = {"rel": {"id": 3, "draft": False, "assets": {zipn: 1, zipn + ".sha256": 1}}}
 elif ghmode == "partial": g = {"rel": {"id": 3, "draft": False, "assets": {zipn: 1}}}
+elif ghmode == "existing_draft": g = {"rel": {"id": 3, "draft": True, "assets": {}}}
 else: g = {"rel": None}
 def gsave(): json.dump(g, open(gp, "w"))
 gapi, gup = "https://api.github.com/repos/gh/r", "https://uploads.github.com/repos/gh/r"
@@ -194,13 +195,16 @@ if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "ht
         greply({"id": 11})
     if meth == "POST" and r and url.startswith(gup + "/releases/%d/assets?name=" % r["id"]):
         name = url.split("=", 1)[1]
-        if ghmode == "upload_fail" and name.endswith(".sha256"): gfail(22)
+        if ghmode in ("upload_fail", "upload_delete_fail") and name.endswith(".sha256"): gfail(22)
         if ghmode == "upload_slow": gsave(); open(st + "/slow", "w").write(str(os.getpid())); __import__("time").sleep(15)
         shutil.copy(data[1:], st + "/gh-asset-" + name)
         r["assets"][name] = os.path.getsize(data[1:])
         greply({"name": name, "size": r["assets"][name]})
     if r and url == gapi + "/releases/%d" % r["id"]:
+        # patch_lost: the release is published, the reply is lost; upload_delete_fail: the DELETE is rejected
+        if meth == "PATCH" and ghmode == "patch_lost": r["draft"] = False; gsave(); sys.exit(56)
         if meth == "PATCH": r["draft"] = False; greply({"id": r["id"], "draft": False})
+        if meth == "DELETE" and ghmode == "upload_delete_fail": gfail(22)
         if meth == "GET": greply({"id": r["id"], "draft": r["draft"]})
         if meth == "DELETE": r["deleted"] = True; gsave(); sys.exit(0)
     if meth == "GET" and url.startswith(f"https://github.com/gh/r/releases/download/{tag}/"):
@@ -623,12 +627,14 @@ case_gh_complete() {
 # a failed copy: rc=1, the message names the tag and the hand retry, the Forgejo release stays published and main
 # pushed, and on GitHub: WANT state ("partial": the existing release untouched, "upload_fail": this run's draft
 # deleted, "tag_never": nothing created, "download_mismatch": published release not deleted)
+# EXTRA: a further line the output must have (the draft named for a check by hand)
 case_gh_fail() {
-  local h rc m=$1 want=$2 line=$3; h=$(new_fixture)
+  local h rc m=$1 want=$2 line=$3 extra=${4:-}; h=$(new_fixture)
   rc=$(GH_MODE=$m GH_TAG_WAIT=2 run_release "$h" ok)
   if [ "$rc" = 1 ] && fpub "$h" && [ "$(gh_state "$h")" = "$want" ] && grep -qF "GitHub copy of release $TAG failed: $line" "$h/out.txt" &&
      grep -qF "$retry_line" "$h/out.txt" && grep -q "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed" "$h/out.txt" &&
-     { [ "$m" = upload_fail ] || ! grep -qE '^DELETE https://api\.github\.com' "$h/state/calls"; } && [ -z "$(ls -A "$h/tmp")" ]; then
+     { [ -z "$extra" ] || grep -qF "$extra" "$h/out.txt"; } &&
+     { [ "$m" = upload_fail ] || [ "$m" = upload_delete_fail ] || ! grep -qE '^DELETE https://api\.github\.com' "$h/state/calls"; } && [ -z "$(ls -A "$h/tmp")" ]; then
     ok "github copy ($m): rc=1, Forgejo release published and main pushed, GitHub $want, retry named"
   else
     bad "github copy ($m): rc=$rc, forgejo $(fpub "$h" && echo published || echo NOT), GitHub '$(gh_state "$h")' (want $want): $(grep -E 'ERROR' "$h/out.txt" | head -n 1 | cut -c1-200)"
@@ -739,6 +745,13 @@ case_gh_fail upload_fail "deleted $GZ" "upload of $GZ.sha256 failed"
 case_gh_fail tag_never none "GitHub does not have the forge's tag $TAG"
 case_gh_fail forge_lsremote_fail none "exit status 128"
 case_gh_fail download_mismatch "published $GZ,$GZ.sha256" "the ZIP downloaded from the public GitHub release differs from the built one"
+# the draft request rejected (or applied with the reply lost): no id, the draft named; publish applied with the reply
+# lost: not deleted (GitHub does not confirm a draft), named; the draft cannot be deleted: named; a draft of the tag
+# already there (an earlier run): nothing deleted
+case_gh_fail create_fail none "creating the draft release failed" "GitHub may hold a draft release for $TAG, check https://github.com/gh/r/releases by hand"
+case_gh_fail patch_lost "published $GZ,$GZ.sha256" "publishing release 11 did not give draft false" "release 11 ($TAG) not deleted: GitHub did not confirm it is a draft, check https://github.com/gh/r/releases by hand"
+case_gh_fail upload_delete_fail "draft $GZ" "upload of $GZ.sha256 failed" "deleting the draft release 11 ($TAG) on GitHub failed, check https://github.com/gh/r/releases by hand"
+case_gh_fail existing_draft "draft " "GitHub already has a release 3 for $TAG (draft, assets: none) that is not a complete copy; nothing was deleted"
 case_gh_retry
 case_gh_hand_unknown
 case_gh_signal create_slow
