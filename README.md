@@ -11,7 +11,7 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
 vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng,
-ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs), bandwidth per interface (bmon) and GPT partitioning (gdisk, sgdisk, cgdisk, fixparts))
+ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs), bandwidth per interface (bmon), GPT partitioning (gdisk, sgdisk, cgdisk, fixparts) and file encryption (age))
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -113,7 +113,7 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.8-r2)
 
-285 commands plus `alt-list`, 261 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+287 commands plus `alt-list`, 263 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
@@ -411,6 +411,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `sgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
 | `cgdisk` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
 | `fixparts` | gptfdisk | 1.0.10 | static | 0 | GPL-2.0-only AND GPL-2.0-or-later |
+| `age` | age | 1.3.2 | static | 0 | BSD-3-Clause |
+| `age-keygen` | age | 1.3.2 | static | 0 | BSD-3-Clause |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -421,7 +423,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 
 - Toolchain: Android NDK r30 (LTS, 30.0.16248370) from dl.google.com, verified with Google's published SHA-1
   and a pinned SHA-256, in a Debian trixie-slim image pinned by digest (packages from snapshot.debian.org). The
-  image also has Go 1.27.3 (dl.google.com, pinned size and SHA-256) for eCapture and fzf, `bc` for eCapture's kernel
+  image also has Go 1.27.3 (dl.google.com, pinned size and SHA-256) for eCapture, fzf and age, `bc` for eCapture's kernel
   headers, Rust 1.99.1 (static.rust-lang.org: `rustc`, `cargo` and the `aarch64-linux-android` standard library, pinned
   sizes and SHA-256) for ripgrep, fd and tealdeer, and the builder's own libelf/zlib headers for the native bpftool that
   generates the BPF skeletons of the libbpf-tools and perf.
@@ -631,6 +633,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - GPT fdisk 1.0.10 (static, C++): `gdisk` (interactive), `sgdisk` (command line; popt 1.19), `cgdisk` (curses;
   ncursesw) and `fixparts` (MBR repair), with util-linux's libuuid for new GUIDs. Devices that ship `sgdisk` (AOSP
   builds it in `external/gptfdisk`) get `sgdisk-ng` from the installer.
+- age 1.3.2 (`age`, `age-keygen`; Go, static): file encryption with X25519, passphrase (scrypt), SSH and
+  post-quantum hybrid (`age-keygen -pq`) recipients. `age-inspect` and the `age-plugin-batchpass` plugin are not
+  shipped; plugin recipients run `age-plugin-<name>` from `PATH`.
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.
 
 ## Building
@@ -649,7 +654,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   dropped and `/src` read-only) and systemd. The run is wrapped in `systemd-run --user --scope
   -p MemoryMax=$MEM -p MemorySwapMax=0`, and the same limit is passed as `docker run --memory/--memory-swap`,
   which is what actually bounds the compilers. Network access is needed for the image and the source downloads
-  (including the Go modules of eCapture and fzf, kept in `.work/ndk/dl/go-mod`, and the Rust crates of ripgrep,
+  (including the Go modules of eCapture, fzf and age, kept in `.work/ndk/dl/go-mod`, and the Rust crates of ripgrep,
   fd and tealdeer, kept in `.work/ndk/dl/cargo-home`; a rebuild with those caches runs offline).
 - Everything else (NDK, autotools, meson, python, zip) is inside the image. Scratch space is `.work/ndk/`
   (`dl/` sources, `build/` trees and logs, `out/` binaries, `stage/`). Output: `dist/android-linux-tools-<ver>.zip`,

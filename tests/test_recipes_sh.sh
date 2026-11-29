@@ -44,9 +44,9 @@ for r in tealdeer fd ripgrep; do
     esac
   done
 done
-for r in fzf ecapture; do
+for r in fzf ecapture age; do
   for c in all missing elibpcap; do
-    [ "$r:$c" = fzf:elibpcap ] && continue
+    case "$r:$c" in fzf:elibpcap|age:elibpcap) continue ;; esac
     d="$h/$r-$c"; mkdir -p "$d/m1" "$d/m2" "$d/elibpcap"
     echo MIT > "$d/m1/LICENSE"
     [ "$c" = missing ] || echo MIT > "$d/m2/COPYING"

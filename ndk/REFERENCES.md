@@ -2909,3 +2909,27 @@ Why:
   needed: `fix-wrong-include.patch` includes `<ncurses.h>` instead of `<ncursesw/ncurses.h>`, which the ncurses recipe
   provides, and `fix-musl.patch` replaces `stat64`/`off64_t`, which bionic declares.
 - `sgdisk` is a plain name: where the device already has one, the installer renames the wrapper to `sgdisk-ng`.
+
+### age 1.3.2 (age, age-keygen; static)
+| Source | Observed |
+|---|---|
+| AOSP | no `platform/external/age` |
+| termux-packages packages/age | 1.3.2, GitHub tag archive (same sha256 as the pinned file), `go build ./cmd/age ./cmd/age-keygen ./cmd/age-inspect` |
+| Alpine community/age | 1.3.2, GitHub tag archive (same sha512), Go |
+| buildroot, OpenWrt packages | no `package/age`, no `utils/age` |
+| nixpkgs age | 1.3.2, BSD-3-Clause |
+| Debian age | 1.3.2-1 (sid) |
+| Go checksum database | `filippo.io/age v1.3.2 h1:r6RSZLFSMm6rzKepZ7ZAYkKCu14f3/Me8c7uKYh7C8c=`; the files of the pinned archive hash to that value (module dirhash) |
+
+Chosen approach: the GitHub tag archive of `v1.3.2`, built like the fzf recipe: Go 1.27.3 of the builder image with
+cgo, external link by the NDK clang, fully static against bionic (`-tags netgo,osusergo`; `-trimpath` as upstream's
+release workflow `.github/workflows/build.yml`, which takes the version from the VCS build info; `-X
+main.Version=v1.3.2`, upstream's link-time override for a build without that info). Modules pinned by `go.sum` in `$DL/go-mod`; `go mod verify`.
+Only `./cmd/age` and `./cmd/age-keygen` are built.
+- Licences: age `LICENSE` (BSD-3-Clause), the licence file of every linked Go module (filippo.io/edwards25519,
+  filippo.io/hpke, filippo.io/nistec, golang.org/x/crypto, golang.org/x/sys, golang.org/x/term; all BSD-3-Clause)
+  and of the Go toolchain, collected by `alt_go_licenses` as in the fzf recipe.
+
+Why:
+- Static: age resolves no names.
+- The cgo/NDK link gives the binaries the Android ELF note and bionic's startup code, as for fzf and eCapture.
