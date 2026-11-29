@@ -21,6 +21,11 @@ new_fixture() {
 ## Contents (v1.0-r1)
 From `dist/MANIFEST-v2.json` of the v1.0-r1 build.
 | `android-linux-tools-v1.0-r1.zip` | 1 | 1.0 MB |
+| Command | Recipe | Version | Linkage | libexec (KB) | Licence (SPDX) |
+|---|---|---|---|---|---|
+| `alttool` | altrecipe | 1.0 | static | 1 | MIT |
+| `altip-ng` | altrecipe | 1.0 | dynamic | 9 (=altip) | MIT |
+| `alt-list` | (module script) | | | | MIT |
 ## History
 - v9.9-r1: test change.
 EOF
@@ -35,10 +40,16 @@ z = f"dist/android-linux-tools-{tag}.zip"
 with zipfile.ZipFile(z, "w") as f:
     f.writestr("module.prop", f"id=android-linux-tools\nversion={tag}\nversionCode=909001\n"
                f"updateJson={url}/raw/branch/main/update.json\n")
+    # the packed programs (README size cells: 3000 bytes = 2 KB, 5000 bytes = 4 KB); ALT_EXTRA_TOOL: a command of the
+    # MANIFEST without a README row
+    f.writestr("system/etc/android-linux-tools/libexec/alttool", b"\0" * 3000)
+    f.writestr("system/etc/android-linux-tools/libexec/altip", b"\0" * 5000)
+tools = [{"tool": "alttool", "libexec": "alttool"}, {"tool": "altip-ng", "libexec": "altip"}, {"tool": None, "libexec": "altip"}]
+if os.environ.get("ALT_EXTRA_TOOL"): tools.append({"tool": "altnew", "libexec": "altip"})
 json.dump({"version": tag, "versionCode": 909001, "zipUrl": f"{url}/releases/download/{tag}/{os.path.basename(z)}"},
           open("dist/update.json", "w"))
 json.dump({"version": tag, "versionCode": 909001, "host_check_errors": 0, "zip_bytes": os.path.getsize(z),
-           "unpacked_mb": 0.1}, open("dist/MANIFEST-v2.json", "w"))
+           "unpacked_mb": 0.1, "tools": tools}, open("dist/MANIFEST-v2.json", "w"))
 PY
 cd dist && sha256sum android-linux-tools-v9.9-r1.zip > android-linux-tools-v9.9-r1.zip.sha256
 env > "$STATE/build-env"
@@ -513,7 +524,33 @@ case_push_main_fail() {
   rm -rf "$h"
 }
 
+# the release commit rewrites every per-command libexec size cell from the program the built ZIP packs
+# (floor(bytes/1024)), keeps the (=name) note, and leaves the alt-list row; a MANIFEST command without a README row
+# stops the run before anything is pushed
+case_size_cells() {
+  local h rc; h=$(new_fixture)
+  rc=$(run_release "$h" ok)
+  if [ "$rc" = 0 ] && (cd "$h/repo" && "$REAL_GIT" show "$TAG:README.md") > "$h/readme" &&
+     grep -qxF '| `alttool` | altrecipe | 1.0 | static | 2 | MIT |' "$h/readme" &&
+     grep -qxF '| `altip-ng` | altrecipe | 1.0 | dynamic | 4 (=altip) | MIT |' "$h/readme" &&
+     grep -qxF '| `alt-list` | (module script) | | | | MIT |' "$h/readme"; then
+    ok "release commit: every per-command size cell from the packed program (2 KB, 4 KB with its (=altip) note)"
+  else
+    bad "release commit size cells: rc=$rc: $(grep '^| `alt' "$h/readme" 2>/dev/null | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+  h=$(new_fixture)
+  rc=$(ALT_EXTRA_TOOL=1 run_release "$h" ok)
+  if [ "$rc" = 1 ] && grep -q 'README: no size row for altnew' "$h/out.txt" && ! grep -q '^push ' "$h/state/calls" 2>/dev/null &&
+     ! grep -qE '^(POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; then
+    ok "release: a command without a README size row stops the run before any push or forge write"
+  else
+    bad "release without a size row: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
 case_ok
+case_size_cells
 case_order
 for m in upload_fail:deleted corrupt:deleted foreign_url:deleted main_moved:deleted post_fail:kept post_lost:kept post_noid:kept patch_lost:kept get_fail:kept; do
   case_no_main "${m%:*}" "${m#*:}"

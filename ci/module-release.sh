@@ -6,7 +6,8 @@
 # changelog bullet "- vX.Y-rN: ..." under "## History" in README.md.
 #
 # build (./build-ndk.sh, cache in ALT_BUILD_CACHE) -> check the ZIP -> release commit
-# (README Contents/size lines, root update.json = dist/update.json) and annotated tag, both
+# (README Contents/size lines and every per-command size cell from the built ZIP, root update.json =
+# dist/update.json) and annotated tag, both
 # local -> push the tag -> draft release on the tag -> upload ZIP + .sha256 -> download back
 # and compare -> check the forge's tag and that main has not moved -> publish -> push main
 # (fast-forward) last, so update.json on main names the new version only once its release is
@@ -149,12 +150,27 @@ PY
 ZIP_SHA=$(sha256sum "dist/$ZIP" | cut -d' ' -f1)
 log "built $ZIP sha256 $ZIP_SHA"
 
-# release commit: README Contents/size lines, root update.json
-python3 -I - README.md dist/MANIFEST-v2.json "$TAG" "$ZIP" <<'PY'
-import json, re, sys
-path, man, tag, zipn = sys.argv[1:]
+# release commit: README Contents/size lines (with every per-command libexec size cell: floor(bytes/1024) of the
+# program the built ZIP packs for that command), root update.json
+python3 -I - README.md dist/MANIFEST-v2.json "$TAG" "$ZIP" "dist/$ZIP" <<'PY' || die "README size lines do not match the built module"
+import json, re, sys, zipfile
+path, man, tag, zipn, zipp = sys.argv[1:]
 m = json.load(open(man))
 s = open(path).read()
+lx = "system/etc/android-linux-tools/libexec/"
+packed = {i.filename[len(lx):]: i.file_size for i in zipfile.ZipFile(zipp).infolist()
+          if i.filename.startswith(lx) and not i.is_dir()}
+prog = {t["tool"]: t["libexec"] for t in m["tools"] if t["tool"]}
+seen = set()
+def cell(mo):
+    cmd = mo.group(2)
+    if cmd not in prog or prog[cmd] not in packed:
+        sys.exit(f"README: row of {cmd}: no program of that command in {zipn}")
+    seen.add(cmd)
+    return f"{mo.group(1)}{packed[prog[cmd]] // 1024}{mo.group(4)}"
+s = re.sub(r"^(\| `([^`]+)` \| [^|]+ \| [^|]+ \| [^|]+ \| )([0-9]+)((?: \(=[^)|]*\))? \| [^|]* \|)$", cell, s, flags=re.M)
+if seen != set(prog):
+    sys.exit("README: no size row for " + " ".join(sorted(set(prog) - seen)))
 for pat, rep in ((r"^## Contents \(v[0-9.]+-r[0-9]+\)$", f"## Contents ({tag})"),
                  (r"`dist/MANIFEST-v2\.json` of the v[0-9.]+-r[0-9]+ build\.", f"`dist/MANIFEST-v2.json` of the {tag} build."),
                  (r"^\| `android-linux-tools-v[0-9.]+-r[0-9]+\.zip` \| [0-9]+ \| [0-9.]+ MB \|$",

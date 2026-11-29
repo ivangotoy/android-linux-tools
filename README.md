@@ -659,7 +659,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 - Release pipeline: bump `V2_VERSION`/`MODULE_RELEASE` in `ndk/build.conf`, add the `- vX.Y-rN: ...` bullet under
   History, push, then run Actions -> module-release. `ci/module-release.sh` (runner `release-host`) builds with
   `./build-ndk.sh` on a persistent build cache, checks the ZIP, writes the release commit (Contents/size lines,
-  `update.json`) and the annotated tag, pushes the tag, creates a draft release with the ZIP and `.sha256` (both
+  every command's libexec size from the built ZIP, `update.json`) and the annotated tag, pushes the tag, creates a draft release with the ZIP and `.sha256` (both
   downloaded back and compared), publishes it and pushes main last, so `update.json` on main names a version only
   once its release is published. A failure before publishing never moves main; it deletes the draft and then the
   tag, so the same version can run again, unless the forge may hold a release for the tag (a draft request or
