@@ -306,6 +306,7 @@ VERSION_PATTERNS = {
     'tldr': 'Please run `tldr --update`',
     'trace-cmd': 'trace-cmd version [0-9]',
     'arp-scan': '^arp-scan [0-9]+\\.[0-9]',
+    'ngrep': 'usage: ngrep <-',
 }
 checks = []
 for line in pt.splitlines():

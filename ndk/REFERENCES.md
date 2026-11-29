@@ -2805,3 +2805,30 @@ Why:
   libcap recipe is already built for capsh and mtr.
 - The OUI list is the one released with 1.10.0 and covered by the tarball's sha256; a newer list can be passed
   with `--ouifile`.
+
+### ngrep 1.49.0 (dynamic)
+| Source | Observed |
+|---|---|
+| AOSP | no `platform/external/ngrep` |
+| termux-packages | no `packages/ngrep` or `root-packages/ngrep` |
+| Alpine main/ngrep | 1.49.0, GitHub tag archive (same sha512 as the pinned file), `--enable-pcre2 --enable-ipv6`, licence "custom" |
+| buildroot package/ngrep | 1.49.0, GitHub tag archive (same sha256), `--with-pcap-includes`, `--enable-pcre2`, `--disable-dropprivs`; licence "BSD-4-Clause-like, BSD-3-Clause (tcpkill)" |
+| OpenWrt packages | no `net/ngrep` |
+| nixpkgs ngrep | 1.49.0, `--enable-ipv6 --enable-pcre2 --disable-pcap-restart --with-pcap-includes=...` |
+| Debian ngrep | 1.49.0+ds-1 (sid) |
+
+Chosen approach: the GitHub tag archive of `v1.49.0`. `configure_std --enable-pcre2 --enable-ipv6
+--disable-container-resolution --with-pcap-includes=$DEPROOT/include`, then `make`. configure takes the PCRE2
+flags from `pcre2-config --cflags-posix/--libs-posix`; the recipe passes a small script for that
+(`NGREP_PCRE2_CONFIG_SCRIPT`) that names the static libraries of the pcre2 recipe in the private sysroot.
+- Licence: `LICENSE` (ngrep's own terms, with an advertising clause: `LicenseRef-ngrep`).
+
+Why:
+- Dynamic: libpcap's `pcap_compile()` resolves host names of the filter (`host example.org`) with
+  `getaddrinfo()`, as for tcpdump.
+- PCRE2, not the bundled GNU regex 0.12: that copy is GPL-2.0-or-later, and ngrep's licence (advertising clause)
+  cannot be combined with it; Alpine, buildroot and nixpkgs build with PCRE2 as well. ngrep uses PCRE2's native API
+  and asks `pcre2_config(PCRE2_CONFIG_JIT)` before it JIT-compiles, so the pcre2 recipe's `--disable-jit` build
+  works.
+- `--disable-container-resolution`: `-r` reads container names from the Docker socket, which Android does not have.
+- The privilege drop stays upstream's default (`nobody` is Android's fixed id `AID_NOBODY`, uid 9999).

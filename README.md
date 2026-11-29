@@ -10,8 +10,8 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 (adb, fastboot, sparse and super image tools), git, ripgrep, fd, fzf, ncdu, picocom, an NFS mount helper, util-linux
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
-vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng and
-ARP scanning (arp-scan))
+vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng,
+ARP scanning (arp-scan) and packet grep (ngrep))
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -113,7 +113,7 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.8-r2)
 
-278 commands plus `alt-list`, 254 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+279 commands plus `alt-list`, 255 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
@@ -404,6 +404,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |
 | `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
 | `arp-scan` | arp-scan | 1.10.0 | dynamic | 0 | GPL-3.0-or-later |
+| `ngrep` | ngrep | 1.49.0 | dynamic | 0 | LicenseRef-ngrep |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -427,7 +428,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   arping-ng, tracepath-ng, ncat, iftop, wg-quick, awg, awg-quick, nmap, nping, openssl, dropbear, dbclient/ssh, scp,
   dropbearkey, dropbearconvert, gdbserver, ltrace, fio, nstat, ifstat, lnstat, genl, devlink, rtmon, nslookup, delv,
   nsupdate, procan, filan, rg, fd, mount.nfs (and its three other names), git, adb, fastboot, simg2img, img2simg,
-  lpunpack, lpmake, vim, tldr, trace-cmd, arp-scan. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
+  lpunpack, lpmake, vim, tldr, trace-cmd, arp-scan, ngrep. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
   programs) link the NDK libc++ statically.
 - DNS: no resolv.conf is read or written. Dynamic tools resolve names through bionic/netd. `drill` (ldns) talks
   to a DNS server directly; without `@server` its wrapper adds `@<first DNS server of the active default
@@ -612,6 +613,10 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   (`ieee-oui.txt`) and `mac-vendor.txt` of the release, shipped in `$ALTDIR/share/arp-scan` and compiled in as the
   default of `--ouifile` and `--macfile`. `get-oui` (which downloads a current list from the IEEE) and
   `arp-fingerprint` (Perl) are not shipped. It needs root (or `CAP_NET_RAW`).
+- ngrep 1.49.0 (`ngrep`, dynamic: host names in the BPF filter resolve through netd): grep for packet payloads,
+  with libpcap, PCRE2 for the match expression (the pcre2 recipe has no JIT) and IPv6. Run as root, it drops to
+  the user `nobody` after opening the capture, as upstream does (`-R` keeps root). No Docker container names (`-r`)
+  and no `tcpkill` (`-K`).
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.
 
 ## Building
