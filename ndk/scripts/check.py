@@ -305,6 +305,7 @@ VERSION_PATTERNS = {
     'rvim': '^VIM - Vi IMproved [0-9]', 'rview': '^VIM - Vi IMproved [0-9]',
     'tldr': 'Please run `tldr --update`',
     'trace-cmd': 'trace-cmd version [0-9]',
+    'arp-scan': '^arp-scan [0-9]+\\.[0-9]',
 }
 checks = []
 for line in pt.splitlines():

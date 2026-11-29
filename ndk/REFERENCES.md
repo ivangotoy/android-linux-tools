@@ -2769,3 +2769,39 @@ Why:
 - Temporary files and, with patch 0002, the AF_UNIX sockets go to `--temp-path`, default the current directory
   (upstream's default; Android's `/` is read-only, so run it from a writable directory such as `/data/local/tmp` or
   pass `--temp-path`).
+
+## v2.9 additions
+
+Sources surveyed on 2026-11-29: AOSP `platform/external/*` (main), termux-packages (master
+`9d676c27ee7ba1cae52a2494457601428647177d`), Alpine aports (master `f99db786ee4096eedf6d4c98dfde27fcdb992e38`),
+buildroot (master `d9930fb95d38ff2418a79f49807ae7e7f985b258`), OpenWrt packages (master
+`5ab7c340f62e7f49d431d483b4d276a96083180f`), nixpkgs (master `9209d6b2b5e2a0eab6eb91a5d979f9b648c853ea`,
+`pkgs/by-name`), Debian (sid, sources.debian.org) and the upstream sources.
+
+### arp-scan 1.10.0 (dynamic)
+| Source | Observed |
+|---|---|
+| AOSP | no `platform/external/arp-scan` |
+| termux-packages root-packages/arp-scan | 1.10.0 from the GitHub tag archive; copies hsearch sources based on FreeBSD's (`hcreate.c`, `hsearch_r.c`, `search.h`, ...) into the tree and patches `Makefile.am` and `arp-scan.h` to use them, then `autoreconf -fi` |
+| Alpine community/arp-scan | 1.10.0, release asset, plain configure with `--sysconfdir=/etc`; same sha512 as the pinned file |
+| buildroot package/arp-scan | 1.10.0, release asset (same sha256), `LIBS` from `pcap-config --static --additional-libs`, `--with-libcap`/`--without-libcap` by the libcap option |
+| OpenWrt packages net/arp-scan | 1.10.0 from the GitHub tag archive, `+libpcap` |
+| nixpkgs arp-scan | 1.10.0, `remove-install-exec-hook.patch`, GPL-3.0 |
+| Debian arp-scan | 1.10.0-2 (sid) |
+| upstream `README`, `arp-scan.1`, `mac-vendor.5` | `ieee-oui.txt` is read from `PKGDATADIR`, `mac-vendor.txt` from `PKGSYSCONFDIR` (`Makefile.am`: `$(pkgdatadir)` and `$(sysconfdir)/arp-scan`); `--ouifile`/`--macfile` override them; `get-oui` updates the OUI list from the IEEE |
+
+Chosen approach: the release asset `arp-scan-1.10.0.tar.gz` (it has `configure`, so no autoreconf).
+`configure_std --datadir=$ALTDIR/share --sysconfdir=$ALTDIR/share --with-libcap=yes`, `make arp-scan`. Both data
+files of the tarball are installed as runtime data into `$ALTDIR/share/arp-scan`, the compiled-in path of both, so
+arp-scan needs no option and nothing is downloaded. `get-oui` and `arp-fingerprint` are not shipped.
+- Licence: `COPYING` (GPL-3.0); the sources are GPL-3.0-or-later.
+
+Why:
+- Dynamic: `get_host_address()` resolves target names with `getaddrinfo()` (unless `--numeric`), and
+  `--resolve` uses `getnameinfo()`.
+- The termux hsearch copies are not needed: bionic has `hcreate()`/`hsearch()` since API 28, below the API 35
+  floor.
+- libcap is a dependency because arp-scan's `limit_capabilities()` only exists with it (`HAVE_LIBCAP`); the
+  libcap recipe is already built for capsh and mtr.
+- The OUI list is the one released with 1.10.0 and covered by the tarball's sha256; a newer list can be passed
+  with `--ouifile`.

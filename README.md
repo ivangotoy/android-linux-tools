@@ -10,7 +10,8 @@ elfutils, patchelf), device trees (dtc), EROFS, SquashFS, ext4, F2FS, exFAT and 
 (adb, fastboot, sparse and super image tools), git, ripgrep, fd, fzf, ncdu, picocom, an NFS mount helper, util-linux
 programs (nsenter, unshare, losetup, dmesg, ...), nmap, OpenSSL, an SSH client and server (dropbear), mosh, DNS and
 network diagnostics, storage benchmarks (fio), compression and archivers (Info-ZIP zip/unzip, 7-Zip), editors (nano,
-vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd and stress-ng)
+vim), shells (bash, zsh), offline tldr pages (tealdeer), Linux perf, trace-cmd, stress-ng and
+ARP scanning (arp-scan))
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
@@ -59,6 +60,7 @@ runtime file is in the module's `system/` tree, which the root manager mounts ov
 | `system/etc/android-linux-tools/share/zsh/functions/` | `$ALTDIR/share/zsh/functions` | zsh's function library (completion, prompts, VCS_Info, Zle widgets, ...; compiled-in `fpath`) |
 | `system/etc/android-linux-tools/share/tldr/` | `$ALTDIR/share/tldr` | English tldr-pages (`pages.en/<platform>/*.md`, tealdeer's cache layout) for `tldr` without a download |
 | `system/etc/android-linux-tools/share/perf/` | `$ALTDIR/share/perf` | `perf report` tips (`tips/tips.txt`) and the syscall groups of `perf trace -e` (`strace/groups/`) |
+| `system/etc/android-linux-tools/share/arp-scan/` | `$ALTDIR/share/arp-scan` | arp-scan's IEEE OUI list (`ieee-oui.txt`) and `mac-vendor.txt` (compiled-in default of both) |
 | `system/etc/android-linux-tools/etc/netconfig` | `$ALTDIR/etc/netconfig` | libtirpc's transport database for `mount.nfs` |
 | `system/etc/android-linux-tools/etc/alt-tools.map` | `$ALTDIR/etc/alt-tools.map` | rename map written by `customize.sh`, read by `alt-list` |
 | `system/etc/android-linux-tools/share/android-linux-tools/` | `$ALTSHARE` | `dns-servers`, `origins.txt`, `MANIFEST.json`, `phone-test.sh` |
@@ -111,7 +113,7 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.8-r2)
 
-277 commands plus `alt-list`, 253 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+278 commands plus `alt-list`, 254 ELF programs; there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
@@ -401,6 +403,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |
 | `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
+| `arp-scan` | arp-scan | 1.10.0 | dynamic | 0 | GPL-3.0-or-later |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -424,7 +427,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   arping-ng, tracepath-ng, ncat, iftop, wg-quick, awg, awg-quick, nmap, nping, openssl, dropbear, dbclient/ssh, scp,
   dropbearkey, dropbearconvert, gdbserver, ltrace, fio, nstat, ifstat, lnstat, genl, devlink, rtmon, nslookup, delv,
   nsupdate, procan, filan, rg, fd, mount.nfs (and its three other names), git, adb, fastboot, simg2img, img2simg,
-  lpunpack, lpmake, vim, tldr, trace-cmd. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
+  lpunpack, lpmake, vim, tldr, trace-cmd, arp-scan. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, the android-tools
   programs) link the NDK libc++ statically.
 - DNS: no resolv.conf is read or written. Dynamic tools resolve names through bionic/netd. `drill` (ldns) talks
   to a DNS server directly; without `@server` its wrapper adds `@<first DNS server of the active default
@@ -603,6 +606,12 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   C program: no bash needed; it drives the stock `ip`, `iptables`, `ndc` and the netd DnsResolver over binder).
   awg-quick is patched to use the kernel `amneziawg` link type when the kernel has it, before falling back to
   userspace amneziawg-go, as upstream linux.bash does.
+- arp-scan 1.10.0 (`arp-scan`, dynamic: target host names resolve through netd, `--numeric` skips that): ARP host
+  discovery on a local network (`arp-scan --localnet -I <interface>`), with libpcap and libcap (arp-scan keeps only
+  `CAP_NET_RAW` and enables it only while it opens the capture). Vendor names come from the IEEE OUI list
+  (`ieee-oui.txt`) and `mac-vendor.txt` of the release, shipped in `$ALTDIR/share/arp-scan` and compiled in as the
+  default of `--ouifile` and `--macfile`. `get-oui` (which downloads a current list from the IEEE) and
+  `arp-fingerprint` (Perl) are not shipped. It needs root (or `CAP_NET_RAW`).
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.
 
 ## Building
@@ -637,7 +646,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR` (download name, source directory) and a `build()`
   function. Runtime data of a program (nmap's,
   ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
-  library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
+  library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs, arp-scan's OUI list and vendor file) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from
   `ndk/module/<recipe>/` (git's `gitconfig`, vim's `vimrc`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
   and dependency hashes.

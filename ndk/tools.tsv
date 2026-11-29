@@ -283,3 +283,4 @@ tldr            tealdeer         tldr         -     -
 perf            perf             perf         -     -
 trace-cmd       trace-cmd        trace-cmd    -     -
 stress-ng       stress-ng        stress-ng    -     -
+arp-scan        arp-scan         arp-scan     -     -

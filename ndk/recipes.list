@@ -103,3 +103,4 @@ perf
 libtracefs
 trace-cmd
 stress-ng
+arp-scan
