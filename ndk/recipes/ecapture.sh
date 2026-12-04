@@ -86,8 +86,11 @@ build() {
     -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' . | sort -u > alt-go-modules.txt
   cp "$(go env GOROOT)/LICENSE" LICENSE.golang-toolchain
   alt_go_licenses
-  # the kernel headers' licence (GPL-2.0 with the syscall note) for the BPF objects built from them
+  # the kernel headers' licence (GPL-2.0 with the syscall note) for the BPF objects built from them: COPYING and the
+  # two texts it points to
   cp alt-linux/COPYING LICENSE.linux-COPYING
+  cp alt-linux/LICENSES/preferred/GPL-2.0 LICENSE.linux-GPL-2.0
+  cp alt-linux/LICENSES/exceptions/Linux-syscall-note LICENSE.linux-Linux-syscall-note
 }
 # licence files of every Go module in alt-go-modules.txt ("path version dir" per line) as LICENSE.go-<module>-<file>
 alt_go_licenses() {

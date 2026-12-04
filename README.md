@@ -153,14 +153,14 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `curl` | curl | 8.23.0 | dynamic | 1392 | curl |
 | `dig` | bind | 9.20.30 | dynamic | 8161 | MPL-2.0 |
 | `host` | bind | 9.20.30 | dynamic | 8128 | MPL-2.0 |
-| `mtr` | mtr | 0.96 | dynamic | 213 | GPL-2.0-only |
+| `mtr` | mtr | 0.96 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |
 | `socat` | socat | 1.8.1.3 | dynamic | 317 | GPL-2.0-only WITH OpenSSL-Exception |
 | `htop` | htop | 3.5.3 | static | 1093 | GPL-2.0-or-later |
 | `iostat` | sysstat | 12.8.0 | static | 359 | GPL-2.0-or-later |
 | `pidstat` | sysstat | 12.8.0 | static | 405 | GPL-2.0-or-later |
 | `mpstat` | sysstat | 12.8.0 | static | 345 | GPL-2.0-or-later |
 | `sqlite3` | sqlite | 3.54.1 | static | 2062 | blessing |
-| `rsync` | rsync | 3.5.2 | dynamic | 563 | GPL-3.0-or-later |
+| `rsync` | rsync | 3.5.2 | dynamic | 563 | GPL-3.0-or-later AND MIT |
 | `zstd` | zstd | 1.5.7 | static | 879 | BSD-3-Clause OR GPL-2.0-only |
 | `unzstd` | zstd | 1.5.7 | static | 879 (=zstd `-d`) | BSD-3-Clause OR GPL-2.0-only |
 | `zstdcat` | zstd | 1.5.7 | static | 879 (=zstd `-dcf`) | BSD-3-Clause OR GPL-2.0-only |
@@ -184,7 +184,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `less` | less | 710 | static | 619 | GPL-3.0-or-later OR BSD-2-Clause |
 | `jq` | jq | 1.8.2 | static | 1144 | MIT |
 | `bash` | bash | 5.3.20 | static | 1972 | GPL-3.0-or-later |
-| `ncat` | nmap | 7.993 | dynamic | 153 | LicenseRef-NPSL |
+| `ncat` | nmap | 7.993 | dynamic | 153 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT |
 | `iftop` | iftop | 1.0pre4 | dynamic | 426 | GPL-2.0-or-later |
 | `tree` | tree | 2.3.2 | static | 369 | GPL-2.0-or-later |
 | `pv` | pv | 1.12.7 | static | 433 | GPL-3.0-or-later |
@@ -193,8 +193,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `awg-quick` | amneziawg-tools | 3.1.20260812 | dynamic | 29 | GPL-2.0-only |
 | `drill` | ldns | 1.9.2 | static | 515 | BSD-3-Clause |
 | `ethtool-ng` | ethtool | 7.2 | static | 544 (=ethtool) | GPL-2.0-only |
-| `nmap` | nmap | 7.993 | dynamic | 9377 | LicenseRef-NPSL |
-| `nping` | nmap | 7.993 | dynamic | 4990 | LicenseRef-NPSL |
+| `nmap` | nmap | 7.993 | dynamic | 9377 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT |
+| `nping` | nmap | 7.993 | dynamic | 4990 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT |
 | `openssl` | openssl | 3.5.9 | dynamic | 5414 | Apache-2.0 |
 | `dropbear` | dropbear | 2026.94 | dynamic | 287 | MIT AND BSD-3-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `dbclient` | dropbear | 2026.94 | dynamic | 270 | MIT AND BSD-3-Clause AND Unlicense AND LicenseRef-PublicDomain |
@@ -203,7 +203,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `dropbearkey` | dropbear | 2026.94 | dynamic | 110 | MIT AND BSD-3-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `dropbearconvert` | dropbear | 2026.94 | dynamic | 105 | MIT AND BSD-3-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `iw` | iw | 6.17 | static | 587 | ISC |
-| `gdbserver` | gdbserver | 18.1 | dynamic | 611 | GPL-3.0-or-later |
+| `gdbserver` | gdbserver | 18.1 | dynamic | 611 | GPL-3.0-or-later AND LGPL-2.1-or-later |
 | `ltrace` | ltrace | 0.8.1 | dynamic | 415 | GPL-2.0-or-later |
 | `fio` | fio | 3.43 | dynamic | 1626 | GPL-2.0-only |
 | `eu-stack` | elfutils | 0.197 | static | 901 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
@@ -284,69 +284,69 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `sqfscat` | squashfs-tools | 4.7.5 | static | 1091 | GPL-2.0-or-later |
 | `procan` | socat | 1.8.1.3 | dynamic | 36 | GPL-2.0-only WITH OpenSSL-Exception |
 | `filan` | socat | 1.8.1.3 | dynamic | 48 | GPL-2.0-only WITH OpenSSL-Exception |
-| `bashreadline` | libbpf-tools | 0.37.0 | static | 706 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `bindsnoop` | libbpf-tools | 0.37.0 | static | 731 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `biolatency` | libbpf-tools | 0.37.0 | static | 725 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `biopattern` | libbpf-tools | 0.37.0 | static | 702 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `biosnoop` | libbpf-tools | 0.37.0 | static | 730 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `biostacks` | libbpf-tools | 0.37.0 | static | 693 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `biotop` | libbpf-tools | 0.37.0 | static | 725 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `bitesize` | libbpf-tools | 0.37.0 | static | 706 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `cachestat` | libbpf-tools | 0.37.0 | static | 704 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `capable` | libbpf-tools | 0.37.0 | static | 721 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `cpudist` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `cpufreq` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `drsnoop` | libbpf-tools | 0.37.0 | static | 709 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `execsnoop` | libbpf-tools | 0.37.0 | static | 779 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `exitsnoop` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `filelife` | libbpf-tools | 0.37.0 | static | 748 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `filetop` | libbpf-tools | 0.37.0 | static | 729 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `fsdist` | libbpf-tools | 0.37.0 | static | 721 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `fsslower` | libbpf-tools | 0.37.0 | static | 729 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `funclatency` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `futexctn` | libbpf-tools | 0.37.0 | static | 714 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `gethostlatency` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `hardirqs` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `javagc` | libbpf-tools | 0.37.0 | static | 709 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `klockstat` | libbpf-tools | 0.37.0 | static | 909 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `ksnoop` | libbpf-tools | 0.37.0 | static | 705 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `llcstat` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `mdflush` | libbpf-tools | 0.37.0 | static | 711 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `memleak` | libbpf-tools | 0.37.0 | static | 754 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `mountsnoop` | libbpf-tools | 0.37.0 | static | 758 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `numamove` | libbpf-tools | 0.37.0 | static | 702 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `offcputime` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `oomkill` | libbpf-tools | 0.37.0 | static | 735 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `opensnoop` | libbpf-tools | 0.37.0 | static | 759 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `profile` | libbpf-tools | 0.37.0 | static | 690 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `readahead` | libbpf-tools | 0.37.0 | static | 681 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `runqlat` | libbpf-tools | 0.37.0 | static | 737 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `runqlen` | libbpf-tools | 0.37.0 | static | 728 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `runqslower` | libbpf-tools | 0.37.0 | static | 738 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `sigsnoop` | libbpf-tools | 0.37.0 | static | 735 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `slabratetop` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `softirqs` | libbpf-tools | 0.37.0 | static | 703 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `solisten` | libbpf-tools | 0.37.0 | static | 724 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `statsnoop` | libbpf-tools | 0.37.0 | static | 698 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `syncsnoop` | libbpf-tools | 0.37.0 | static | 680 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `syscount` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcpconnect` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcpconnlat` | libbpf-tools | 0.37.0 | static | 697 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcplife` | libbpf-tools | 0.37.0 | static | 738 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcppktlat` | libbpf-tools | 0.37.0 | static | 739 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcprtt` | libbpf-tools | 0.37.0 | static | 737 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcpstates` | libbpf-tools | 0.37.0 | static | 723 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcpsynbl` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcptop` | libbpf-tools | 0.37.0 | static | 720 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `tcptracer` | libbpf-tools | 0.37.0 | static | 755 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `vfsstat` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
-| `wakeuptime` | libbpf-tools | 0.37.0 | static | 701 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 |
+| `bashreadline` | libbpf-tools | 0.37.0 | static | 706 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `bindsnoop` | libbpf-tools | 0.37.0 | static | 731 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `biolatency` | libbpf-tools | 0.37.0 | static | 725 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `biopattern` | libbpf-tools | 0.37.0 | static | 702 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `biosnoop` | libbpf-tools | 0.37.0 | static | 730 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `biostacks` | libbpf-tools | 0.37.0 | static | 693 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `biotop` | libbpf-tools | 0.37.0 | static | 725 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `bitesize` | libbpf-tools | 0.37.0 | static | 706 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `cachestat` | libbpf-tools | 0.37.0 | static | 704 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `capable` | libbpf-tools | 0.37.0 | static | 721 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `cpudist` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `cpufreq` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `drsnoop` | libbpf-tools | 0.37.0 | static | 709 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `execsnoop` | libbpf-tools | 0.37.0 | static | 779 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `exitsnoop` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `filelife` | libbpf-tools | 0.37.0 | static | 748 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `filetop` | libbpf-tools | 0.37.0 | static | 729 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `fsdist` | libbpf-tools | 0.37.0 | static | 721 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `fsslower` | libbpf-tools | 0.37.0 | static | 729 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `funclatency` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `futexctn` | libbpf-tools | 0.37.0 | static | 714 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `gethostlatency` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `hardirqs` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `javagc` | libbpf-tools | 0.37.0 | static | 709 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `klockstat` | libbpf-tools | 0.37.0 | static | 909 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `ksnoop` | libbpf-tools | 0.37.0 | static | 705 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `llcstat` | libbpf-tools | 0.37.0 | static | 674 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `mdflush` | libbpf-tools | 0.37.0 | static | 711 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `memleak` | libbpf-tools | 0.37.0 | static | 754 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `mountsnoop` | libbpf-tools | 0.37.0 | static | 758 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `numamove` | libbpf-tools | 0.37.0 | static | 702 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `offcputime` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `oomkill` | libbpf-tools | 0.37.0 | static | 735 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `opensnoop` | libbpf-tools | 0.37.0 | static | 759 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `profile` | libbpf-tools | 0.37.0 | static | 690 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `readahead` | libbpf-tools | 0.37.0 | static | 681 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `runqlat` | libbpf-tools | 0.37.0 | static | 737 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `runqlen` | libbpf-tools | 0.37.0 | static | 728 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `runqslower` | libbpf-tools | 0.37.0 | static | 738 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `sigsnoop` | libbpf-tools | 0.37.0 | static | 735 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `slabratetop` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `softirqs` | libbpf-tools | 0.37.0 | static | 703 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `solisten` | libbpf-tools | 0.37.0 | static | 724 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `statsnoop` | libbpf-tools | 0.37.0 | static | 698 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `syncsnoop` | libbpf-tools | 0.37.0 | static | 680 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `syscount` | libbpf-tools | 0.37.0 | static | 732 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcpconnect` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcpconnlat` | libbpf-tools | 0.37.0 | static | 697 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcplife` | libbpf-tools | 0.37.0 | static | 738 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcppktlat` | libbpf-tools | 0.37.0 | static | 739 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcprtt` | libbpf-tools | 0.37.0 | static | 737 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcpstates` | libbpf-tools | 0.37.0 | static | 723 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcpsynbl` | libbpf-tools | 0.37.0 | static | 716 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcptop` | libbpf-tools | 0.37.0 | static | 720 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `tcptracer` | libbpf-tools | 0.37.0 | static | 755 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `vfsstat` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
+| `wakeuptime` | libbpf-tools | 0.37.0 | static | 701 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
 | `lldb-server` | lldb-server | 23.1.5 | static | 12731 | Apache-2.0 WITH LLVM-exception |
 | `rg` | ripgrep | 15.2.0 | dynamic | 4304 | Unlicense OR MIT |
 | `fd` | fd | 10.5.2 | dynamic | 2940 | MIT OR Apache-2.0 |
 | `fzf` | fzf | 0.75.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
 | `ncdu` | ncdu | 1.22 | static | 866 | MIT |
-| `picocom` | picocom | 2024-07 | static | 333 | GPL-2.0-or-later |
+| `picocom` | picocom | 2024-07 | static | 333 | GPL-2.0-or-later AND BSD-2-Clause |
 | `mount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later |
 | `mount.nfs4` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later |
 | `umount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later |
@@ -393,11 +393,11 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `7zz` | 7zip | 26.06 | static | 2905 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
 | `mosh-server` | mosh | 1.4.0 | static | 4662 | GPL-3.0-or-later |
 | `mosh-client` | mosh | 1.4.0 | static | 4675 | GPL-3.0-or-later |
-| `vim` | vim | 9.2.1355 | dynamic | 3667 | Vim |
-| `vimdiff` | vim | 9.2.1355 | dynamic | 3667 (=vim `-d`) | Vim |
-| `view` | vim | 9.2.1355 | dynamic | 3667 (=vim `-R`) | Vim |
-| `rvim` | vim | 9.2.1355 | dynamic | 3667 (=vim `-Z`) | Vim |
-| `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim |
+| `vim` | vim | 9.2.1355 | dynamic | 3667 | Vim AND LGPL-2.1-or-later AND MIT |
+| `vimdiff` | vim | 9.2.1355 | dynamic | 3667 (=vim `-d`) | Vim AND LGPL-2.1-or-later AND MIT |
+| `view` | vim | 9.2.1355 | dynamic | 3667 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT |
+| `rvim` | vim | 9.2.1355 | dynamic | 3667 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT |
+| `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT |
 | `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
 | `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note |

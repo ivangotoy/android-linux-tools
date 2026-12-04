@@ -12,7 +12,7 @@ BPFTOOL_VERSION=7.8.1
 EXTRA_SRCS=("https://github.com/argp-standalone/argp-standalone/archive/refs/tags/$ARGP_VERSION.tar.gz c29eae929dfebd575c38174f2c8c315766092cec99a8f987569d0cad3c6d64f6"
             "https://github.com/libbpf/bpftool/releases/download/v$BPFTOOL_VERSION/bpftool-libbpf-v$BPFTOOL_VERSION-sources.tar.gz fed76b7acb54d810cc3982eb6394726010114977542fd146695887a7d904b60c")
 CHECKSUM_SOURCE="no upstream checksum or signature; sha256 equals the GitHub release asset digest; argp-standalone $ARGP_VERSION and the bpftool $BPFTOOL_VERSION sources: the pins of the elfutils and bpftool recipes"
-LICENSE="(LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0"
+LICENSE="(LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later"
 DEPS="elfutils"
 # the tools of upstream's APPS list (libbpf-tools/Makefile); every one must build
 ALT_APPS="bashreadline bindsnoop biolatency biopattern biosnoop biostacks biotop bitesize cachestat capable cpudist

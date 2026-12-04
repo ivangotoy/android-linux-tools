@@ -80,6 +80,7 @@ alt_subproject_licenses() {
   # subproject's .wrap, else its name): every top-level COPYING*, LICENSE*, LICENCE*, License*, NOTICE* and
   # LICENSES/* file, plus the texts a subproject keeps elsewhere:
   #   libmspack: libmspack/COPYING.LIB (LGPL-2.1; mspack/*.c: "LGPL version 2.1, see the file COPYING.LIB")
+  #   lz4: lib/LICENSE (BSD-2-Clause; the top-level LICENSE only points to it)
   #   zydis: the MIT licence block at the top of amalgamated-dist/Zydis.c (the in-tree copy has no licence file;
 #     build() adds zydis' and Zycore's upstream LICENSE files from EXTRA_SRCS)
   # A subproject that yields no licence text stops the build, except these, whose texts are rizin's own LICENSES/
@@ -111,6 +112,10 @@ alt_subproject_licenses() {
         sed -n '1,/^ \* SOFTWARE\.$/p' "$d/amalgamated-dist/Zydis.c" | sed -n '/Zyan Disassembler Library/,$p' \
           > LICENSE.subproject-zydis-Zydis.c-header
         grep -q 'Permission is hereby granted' LICENSE.subproject-zydis-Zydis.c-header
+        c=$((c + 1)) ;;
+      lz4)
+        # the top-level LICENSE only points to lib/LICENSE (BSD-2-Clause, the library rizin links)
+        cp "$d/lib/LICENSE" "LICENSE.subproject-$(basename "$d")-lib_LICENSE"
         c=$((c + 1)) ;;
       rzar|rzgdb|rzheap|rzqnx|rzwinkd|rizin-shell-parser|nettle) c=$((c + 1)) ;;
     esac

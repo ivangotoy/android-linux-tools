@@ -4,7 +4,7 @@ URL=https://github.com/vim/vim/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=vim-$VERSION.tar.gz
 SHA256=4290f6ca08613564329d8e384ab2406d75ba5dca3971b824238967c4e0090665
 CHECKSUM_SOURCE="no upstream signature (Vim tags every patch); GitHub tag archive of v$VERSION, sha256 recorded at pin time"
-LICENSE=Vim
+LICENSE="Vim AND LGPL-2.1-or-later AND MIT"
 DEPS="ncurses"
 # ch_open() resolves host names with getaddrinfo (channel_open() in src/channel.c): system libc for netd DNS
 LINKAGE=dynamic
@@ -40,4 +40,7 @@ build() {
   cp "$SRCROOT/ndk/module/vim/vimrc" "$OUT/data/rt/vim/share/vim/vimrc"
   [ -z "$(find "$OUT/data/rt/vim" ! -type f ! -type d)" ]
   cp runtime/doc/uganda.txt LICENSE.uganda.txt
+  # the bundled xdiff (LGPL-2.1) and libvterm (MIT), linked in the huge feature set
+  cp src/xdiff/COPYING LICENSE.xdiff-COPYING
+  cp src/libvterm/LICENSE LICENSE.libvterm
 }

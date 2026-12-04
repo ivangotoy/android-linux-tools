@@ -48,7 +48,9 @@ build() {
   done
   cp mergetools/* "$t/share/git-core/mergetools/"
   cp "$SRCROOT/ndk/module/git/gitconfig" "$t/etc/gitconfig"
-  # licence texts of the bundled code: sha1dc (MIT), compat/regex and others are covered by COPYING/LGPL-2.1
+  # licence texts of the bundled code: sha1dc (MIT), reftable (BSD-3-Clause); compat/regex and others are covered by
+  # COPYING/LGPL-2.1
   cp LGPL-2.1 LICENSE.LGPL-2.1
   cp sha1dc/LICENSE.txt LICENSE.sha1dc
+  cp reftable/LICENSE LICENSE.reftable
 }

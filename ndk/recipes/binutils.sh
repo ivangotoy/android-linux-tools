@@ -5,6 +5,8 @@ SHA256=154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff
 CHECKSUM_SOURCE="detached signature $URL.sig, Nick Clifton key 3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F"
 LICENSE="GPL-3.0-or-later AND LGPL-2.1-or-later"
 build() {
+  # licence texts of linked code that are not top-level files of the source (ndk/build.sh collects only those): libiberty (LGPL-2.1)
+  cp libiberty/COPYING.LIB LICENSE.libiberty-COPYING.LIB
   # release build: no development-mode -Werror
   sed -i '/^development=/s/true/false/' bfd/development.sh
   mkdir -p build

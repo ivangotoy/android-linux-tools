@@ -6,6 +6,9 @@ LICENSE="BSD-3-Clause AND GPL-2.0-or-later"
 # arping/tracepath resolve host names: link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
+  # licence texts (the top-level LICENSE only lists them)
+  cp Documentation/LICENSE.GPL2 LICENSE.GPL2
+  cp Documentation/LICENSE.BSD3 LICENSE.BSD3
   cat > cross.ini <<X
 [binaries]
 c = '$CC'

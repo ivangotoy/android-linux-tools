@@ -10,6 +10,8 @@ LICENSE="GPL-2.0-only AND LGPL-2.1-only"
 DEPS="libtraceevent libtracefs zstd"
 LINKAGE=dynamic
 build() {
+  # the GPL-2.0 text of the program (COPYING only points to it)
+  cp LICENSES/GPL-2.0 LICENSE.GPL-2.0
   # bionic has pthread and rt functions in libc: no -lpthread/-lrt; no libaudit, no python bindings; libz.so of
   # the system (zlib is detected with a test link). glibc's __bswap_64 is bionic's __swap64 (as AOSP's
   # external/trace-cmd Android.bp). CFLAGS from the environment: the Makefile appends its feature defines to it.

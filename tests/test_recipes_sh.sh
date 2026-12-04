@@ -65,18 +65,21 @@ for r in fzf ecapture age; do
 done
 for c in all missing; do
   d="$h/rizin-$c"; s="$d/subprojects"
-  mkdir -p "$d/alt-build/meson-info" "$s/zlib-1.3.2" "$s/capstone-next/LICENSES" "$s/libmspack/libmspack" "$s/zydis/amalgamated-dist" "$s/rzar" "$s/nettle" "$s/blake2"
+  mkdir -p "$d/alt-build/meson-info" "$s/zlib-1.3.2" "$s/capstone-next/LICENSES" "$s/libmspack/libmspack" "$s/zydis/amalgamated-dist" "$s/rzar" "$s/nettle" "$s/blake2" "$s/lz4-1.10.0/lib"
   echo 'directory = zlib-1.3.2' > "$s/zlib.wrap"
+  echo 'directory = lz4-1.10.0' > "$s/lz4.wrap"
+  echo 'see lib/LICENSE' > "$s/lz4-1.10.0/LICENSE"; echo bsd2 > "$s/lz4-1.10.0/lib/LICENSE"
   echo zlib > "$s/zlib-1.3.2/LICENSE"; echo bsd > "$s/capstone-next/LICENSES/LICENSE.TXT"; echo lgpl > "$s/libmspack/libmspack/COPYING.LIB"
   printf '%s\n' '/****' '  Zyan Disassembler Library (Zydis)' ' * Permission is hereby granted, free of charge' ' * SOFTWARE.' '****/' > "$s/zydis/amalgamated-dist/Zydis.c"
   [ "$c" = missing ] || echo cc0 > "$s/blake2/COPYING"
   python3 -I -c 'import json,sys; json.dump({"subprojects": [{"name": n} for n in sys.argv[2:]]}, open(sys.argv[1], "w"))' \
-    "$d/alt-build/meson-info/intro-projectinfo.json" zlib capstone-next libmspack zydis rzar nettle blake2 zlib zlib zlib zlib
+    "$d/alt-build/meson-info/intro-projectinfo.json" zlib capstone-next libmspack zydis rzar nettle blake2 lz4 zlib zlib zlib
   out=$(lic_run "rizin-$c" ". '$ALT_TREE/ndk/recipes/rizin.sh'; alt_subproject_licenses")
   case "$c:$out" in
     all:*rc=0) if [ -f "$d/LICENSE.subproject-capstone-next-LICENSES_LICENSE.TXT" ] && [ -f "$d/LICENSE.subproject-libmspack-COPYING.LIB" ] &&
-                  grep -q 'Permission is hereby granted' "$d/LICENSE.subproject-zydis-Zydis.c-header" && [ -f "$d/LICENSE.subproject-zlib-1.3.2-LICENSE" ]; then
-                 ok "rizin: subproject texts copied (LICENSES/, libmspack COPYING.LIB, zydis header, .wrap directory)"
+                  grep -q 'Permission is hereby granted' "$d/LICENSE.subproject-zydis-Zydis.c-header" && [ -f "$d/LICENSE.subproject-zlib-1.3.2-LICENSE" ] &&
+                  [ "$(cat "$d/LICENSE.subproject-lz4-1.10.0-lib_LICENSE" 2>/dev/null)" = bsd2 ]; then
+                 ok "rizin: subproject texts copied (LICENSES/, libmspack COPYING.LIB, zydis header, lz4 lib/LICENSE, .wrap directory)"
                else bad "rizin: subproject texts missing: $(cd "$d" && ls LICENSE.* 2>/dev/null | tr '\n' ' ')"; fi ;;
     missing:*"no licence text for rizin subproject blake2"*rc=[1-9]*) ok "rizin: a subproject without a licence text stops the recipe" ;;
     *) bad "rizin ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;

@@ -7,6 +7,9 @@ LICENSE="MIT AND BSD-3-Clause AND Unlicense AND LicenseRef-PublicDomain"
 # dbclient and the server resolve host names (getaddrinfo/getnameinfo): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
+  # licence texts of linked code that are not top-level files of the source (ndk/build.sh collects only those): the bundled LibTomCrypt and LibTomMath (dropbear's LICENSE points to them)
+  cp libtomcrypt/LICENSE LICENSE.libtomcrypt
+  cp libtommath/LICENSE LICENSE.libtommath
   # Android: host keys, pid file and authorized_keys (patched default of -D, for every user) in
   # /data/local/dropbear; public-key authentication only (no shadow/crypt on Android); PATH of the
   # session = bionic's _PATH_DEFPATH (includes /system/bin); scp runs the module's dbclient

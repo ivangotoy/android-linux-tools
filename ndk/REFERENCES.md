@@ -1995,8 +1995,9 @@ Chosen approach (as upstream's Android release: CO-RE and non-CO-RE objects in o
   `-lpthread` (an empty `libpthread.a`) and, for `__ANDROID__`, calls `__android_log_vprint` on a fatal cgo error;
   liblog has no static library, so a no-op stub is linked (the message is printed to stderr first).
 - Licences: eCapture's `LICENSE` (Apache-2.0), the licence files of every linked Go module (`go list -deps`, copied
-  as `LICENSE.go-<module>-<file>`), Go's `LICENSE` (`LICENSE.golang-toolchain`) and the kernel's `COPYING` (the BPF
-  objects are built from its headers and declare `Dual MIT/GPL`). `github.com/gojue/ecapture_decryptor` v1.4.0 is
+  as `LICENSE.go-<module>-<file>`), Go's `LICENSE` (`LICENSE.golang-toolchain`) and the kernel's `COPYING` with the two texts it
+  points to, `LICENSES/preferred/GPL-2.0` and `LICENSES/exceptions/Linux-syscall-note` (the BPF objects are built
+  from its headers and declare `Dual MIT/GPL`). `github.com/gojue/ecapture_decryptor` v1.4.0 is
   proprietary with an "eCapture Integration Exception" that allows compiling, linking and redistributing it as part
   of eCapture binaries if its notices are kept (its `LICENSE`, `LICENSE-BINARY` and `COPYRIGHT` are shipped);
   `github.com/jschwinger233/elibpcap` v1.1.0 declares no licence: no licence file and no licence notice in the
@@ -2274,7 +2275,8 @@ install).
 - Licences: rizin's `LICENSES/` (REUSE) and `COPYING.LESSER`, and for every subproject meson configured
   (`alt-build/meson-info/intro-projectinfo.json`) its top-level `COPYING*`/`LICENSE*`/`LICENCE*`/`License*`/
   `NOTICE*` and `LICENSES/*` files as `LICENSE.subproject-<dir>-<file>`. Texts kept elsewhere: libmspack's
-  `libmspack/COPYING.LIB` (LGPL-2.1; its sources say "LGPL version 2.1"), zydis' MIT block at the top of
+  `libmspack/COPYING.LIB` (LGPL-2.1; its sources say "LGPL version 2.1"), lz4's `lib/LICENSE` (BSD-2-Clause, the
+  library rizin links; the top-level `LICENSE` only points to it), zydis' MIT block at the top of
   `amalgamated-dist/Zydis.c` (the in-tree copy has no licence file and no copyright line), plus the upstream
   `LICENSE` files of zydis 4.1.0 (GitHub archive of tag `v4.1.0`, commit `569320ad3c4856da13b9dbf1f0d9e20bda63870e`)
   and of the Zycore it bundles (zycore-c commit `74620eefd233bec20daeb66e78e744ff06e273b7`, the `dependencies/zycore`
@@ -2445,7 +2447,8 @@ upstream's `make installruntime` (DESTDIR), copied to `$ALTDIR/share/vim` (no sy
 - `_FORTIFY_SOURCE`: Vim's configure lowers `-D_FORTIFY_SOURCE=2` of `env.sh` to `=1` (its comment: level 2
   "crashes Vim on strcpy(buf, "000") when buf is declared as char x[1] but actually longer"); every compile line
   of the build log has `=1`.
-- Licence: `LICENSE` (Vim licence) and `runtime/doc/uganda.txt` as `LICENSE.uganda.txt`.
+- Licences: `LICENSE` (Vim licence) and `runtime/doc/uganda.txt` as `LICENSE.uganda.txt`; the bundled code linked in
+  the huge feature set: `src/xdiff/COPYING` (LGPL-2.1) and `src/libvterm/LICENSE` (MIT).
 
 Why:
 - Dynamic: `channel_open()` (`src/channel.c`, behind `ch_open()`) resolves host names with `getaddrinfo()`, which
@@ -2717,7 +2720,7 @@ host/guest tracing over vsock) and ptrace support are built; `linux/perf_event.h
   26 bytes).
 - Patch 0003: before API 36, `pthread_getaffinity_np()`/`pthread_setaffinity_np()` of the time synchronisation code
   are served by `sched_getaffinity()`/`sched_setaffinity()` on the thread's kernel task id (`pthread_gettid_np()`).
-- Licences: `COPYING` (GPL-2.0, the program) and `COPYING.LIB` (LGPL-2.1, libtracecmd).
+- Licences: `LICENSES/GPL-2.0` (the program; `COPYING` only points to it) and `COPYING.LIB` (LGPL-2.1, libtracecmd).
 
 Why:
 - Dynamic: `trace-cmd record -N host:port` and `trace-cmd listen` resolve host names with `getaddrinfo()`, which
