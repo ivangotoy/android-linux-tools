@@ -779,7 +779,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   popt, lz4, liburcu, strace, trace-cmd and iputils texts the top-level files point to, e2fsprogs' libuuid, the
   kernel's GPL-2.0 and syscall note for ecapture, dropbear's LibTomCrypt and LibTomMath, libiberty's LGPL-2.1 for
   binutils and gdbserver, mtr's BSD notice and rizin's lz4; the licence data of nmap, vim, picocom, rsync,
-  gdbserver, mtr and libbpf-tools names those licences.
+  gdbserver, mtr and libbpf-tools names those licences; the note of the stress-ng socket path patch is reworded.
 
 ## Licences
 
