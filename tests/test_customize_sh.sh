@@ -26,14 +26,14 @@ MODPATH=/mod
 echo "END bin:$(ls /mod/system/bin | tr '\n' ' ')"
 SH
 mod_tree "$h/ok"
-out=$(timeout 120 docker run --rm --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ok:/mod" alpine:3.22 sh /run.sh manager 2>&1)
+out=$(alt_drun rename --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ok:/mod" alpine:3.22 sh /run.sh manager 2>&1)
 case "$out" in
   *"END bin:ip-ng jq "*) ok "customize.sh renames ip to ip-ng when the device has ip" ;;
   *) bad "customize.sh rename: $(echo "$out" | tr '\n' ' ')" ;;
 esac
 for mode in manager fallback; do
   mod_tree "$h/ro-$mode"
-  out=$(timeout 120 docker run --rm --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ro-$mode:/mod" \
+  out=$(alt_drun "ro-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ro-$mode:/mod" \
     -v "$h/ro-$mode/system/bin:/mod/system/bin:ro" alpine:3.22 sh /run.sh "$mode" 2>&1; echo "rc=$?")
   case "$out" in
     *END*) bad "customize.sh ($mode abort) went on after a failed rename: $(echo "$out" | tr '\n' ' ')" ;;
@@ -55,7 +55,7 @@ echo "$p" > /m4/module.prop && echo "$p" > /m5/module.prop && ln -s /m4 /l4
 for m in "" / // /m2 /m3 /l4 /l4/ /m5/ /m1; do ( MODPATH=$m; abort "! test" ) > /dev/null; echo "abort[$m] rc=$?"; done
 for d in /m1 /m2 /m3 /m4 /m5 /etc /l4; do [ -e "$d" ] && echo "kept $d" || echo "gone $d"; done
 SH
-out=$(timeout 120 docker run --rm --network none -v "$h:/w:ro" alpine:3.22 sh /w/abort.sh 2>&1)
+out=$(alt_drun abort --network none -v "$h:/w:ro" alpine:3.22 sh /w/abort.sh 2>&1)
 want='abort[] rc=1
 abort[/] rc=1
 abort[//] rc=1

@@ -21,7 +21,7 @@ echo "rc=$?"
 [ -f /victim/f ] && [ -f /data/local/android-linux-tools2/f ] && [ -d /data/local/tmp ] && echo "others kept"
 SH
 for c in real:gone symlink:present foreign:present missing:gone; do
-  out=$(timeout 120 docker run --rm --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%:*}" 2>&1)
+  out=$(alt_drun "${c%:*}" --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%:*}" 2>&1)
   want="rc=0
 R ${c#*:}
 others kept"

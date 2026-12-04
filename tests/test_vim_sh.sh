@@ -68,7 +68,7 @@ esac
 SH
 for c in "root:swapdir=/data/local/android-linux-tools/tmp
 modes 700 700" "planted:swapdir=unset" "user:swapdir=/data/local/tmp/app" "inherited:swapdir=/data/local/tmp"; do
-  out=$(timeout 120 docker run --rm --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%%:*}" 2>&1)
+  out=$(alt_drun "${c%%:*}" --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%%:*}" 2>&1)
   if [ "$out" = "${c#*:}" ]; then ok "vim wrapper (${c%%:*}): $(echo "$out" | head -n 1)"; else bad "vim wrapper (${c%%:*}): $(echo "$out" | tr '\n' '|')"; fi
 done
 rm -rf "$h"

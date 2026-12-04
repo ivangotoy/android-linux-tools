@@ -28,6 +28,18 @@ alt_bwrap() {
     --dev /dev --proc /proc --clearenv --setenv PATH /alt-path --setenv TMPDIR /work/build/tmp --setenv JOBS 2 \
     --setenv HOME /work/build/home "$@"
 }
+# alt_drun NAME ARGS...: docker run --rm ARGS as container alt-test-<pid>-NAME, bounded: tini as PID 1 (--init), so
+# the TERM of timeout ends the script (a shell that is PID 1 of the container ignores TERM, and the docker CLI then
+# waits for ever), KILL 10 s later for a script that ignores TERM, and the container removed whatever happens (a
+# killed docker CLI leaves it running). ALT_DRUN_TIMEOUT: seconds before the TERM (default 120).
+alt_drun() {
+  local name=alt-test-$$-$1 rc
+  shift
+  timeout -k 10 "${ALT_DRUN_TIMEOUT:-120}" docker run --rm --init --name "$name" "$@"
+  rc=$?
+  docker rm -f "$name" >/dev/null 2>&1
+  return "$rc"
+}
 FAILS=0
 ok() { echo "ok   $*"; }
 bad() { echo "FAIL $*"; FAILS=$((FAILS + 1)); }

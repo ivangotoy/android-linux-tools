@@ -92,12 +92,12 @@ HOME=/nonexistent /system/bin/adb 2>&1
 HOME=/nonexistent su -s /bin/sh nobody -c /system/bin/adb 2>&1
 echo "mode $(stat -c %a /data/local/android-linux-tools 2>/dev/null)"
 SH
-  out=$(timeout 120 docker run --rm --network none -v "$h/adb:/w:ro" alpine:3.22 sh /w/run.sh 2>&1)
+  out=$(alt_drun adb --network none -v "$h/adb:/w:ro" alpine:3.22 sh /w/run.sh 2>&1)
   case "$out" in
     "HOME=/data/local/android-linux-tools"$'\n'"HOME=/data/local/tmp"$'\n'"mode 700") ok "adb wrapper: root HOME /data/local/android-linux-tools (0700), other uids /data/local/tmp" ;;
     *) bad "adb wrapper HOME: $(echo "$out" | tr '\n' ' ')" ;;
   esac
-  out=$(timeout 120 docker run --rm --network none -v "$h/adb:/w:ro" -v "$h/adb/local:/data/local:ro" alpine:3.22 \
+  out=$(alt_drun adb-ro --network none -v "$h/adb:/w:ro" -v "$h/adb/local:/data/local:ro" alpine:3.22 \
     sh -c 'mkdir -p /system/bin /system/etc/android-linux-tools/libexec && ln -s /bin/sh /system/bin/sh
 printf "#!/bin/sh\necho HOME=\$HOME\n" > /system/etc/android-linux-tools/libexec/adb
 chmod 755 /system/etc/android-linux-tools/libexec/adb
@@ -159,7 +159,7 @@ NSTAT_HISTORY=/data/local/tmp/mine /system/bin/nstat
 su -s /bin/sh nobody -c "unset TMPDIR; /system/bin/nstat; /system/bin/ifstat"
 SH
   for c in normal planted; do
-    out=$(timeout 120 docker run --rm --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/hist.sh "$c" 2>&1)
+    out=$(alt_drun "hist-$c" --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/hist.sh "$c" 2>&1)
     R=/data/local/android-linux-tools/tmp
     case "$c" in
       normal) want="nstat NSTAT=$R/.nstat.u0 IFSTAT=
@@ -178,7 +178,7 @@ ifstat NSTAT= IFSTAT=" ;;
     if [ "$out" = "$want" ]; then ok "nstat/ifstat history: $c"; else bad "nstat/ifstat history $c: $(echo "$out" | tr '\n' '|')"; fi
   done
   for c in adb-first listed-first cases planted; do
-    out=$(timeout 120 docker run --rm --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/run.sh "$c" 2>&1)
+    out=$(alt_drun "tmpdir-$c" --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/run.sh "$c" 2>&1)
     case "$c" in
       adb-first) want="TMPDIR=/data/local/tmp HOME=/data/local/android-linux-tools
 modes 700 none
