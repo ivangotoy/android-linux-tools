@@ -110,7 +110,12 @@ cleanup() {
     exit "$rc"
 }
 RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0 MAIN_PUSHED=0 COPIED=0
-PRIV=$(mktemp -d)
+# the token header files: a private directory in this clone's .work, not in TMPDIR. A CI cancel kills the job's process
+# group with SIGKILL (forgejo-runner, host executor) and no trap runs; the runner then removes the job's workspace with
+# this clone. What a killed hand run left in this clone (also the GitHub copy's), the next run removes here.
+rm -rf "$ROOT"/.work/priv.* "$ROOT"/.work/ghpriv.*
+mkdir -p "$ROOT/.work"
+PRIV=$(mktemp -d "$ROOT/.work/priv.XXXXXX")
 trap cleanup EXIT
 # SIGHUP (the terminal of a hand run closed): a trap, so the shell exits through cleanup. Without one, a command
 # substitution that runs a pipeline answers the SIGHUP by sending SIGHUP to the whole process group (the shell has no

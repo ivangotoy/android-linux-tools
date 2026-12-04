@@ -369,6 +369,8 @@ case_token() {
     bad "token ($m): calls without the token from a private file or the environment: $(echo "$bad_calls" | head -3)"
   elif [ -n "$(ls -A "$h/tmp")" ]; then
     bad "token ($m): left in TMPDIR: $(ls -A "$h/tmp")"
+  elif [ -n "$(cd "$h/repo/.work" 2>/dev/null && ls -d priv.* ghpriv.* 2>/dev/null)" ]; then
+    bad "token ($m): private dir left in the clone: $(cd "$h/repo/.work" && ls -d priv.* ghpriv.*)"
   else
     ok "token ($m, rc=$rc): not in $(grep -c '^curl\|^git' "$h/state/argv") git/curl command lines or the output; $calls forge calls authenticated off argv"
   fi
@@ -935,6 +937,45 @@ for w in twice during; do
   case_hup_pg copy "$w"
   case_hup_pg release "$w"
 done
+
+# A CI cancel: forgejo-runner (host executor) sends SIGKILL to the step's process group, so no trap runs. KILL while the
+# release's upload hangs (tag pushed, draft on the forge) or while the GitHub copy's draft request hangs (release
+# published): no token file is left in TMPDIR (they are in the clone's .work); the next run in the same clone removes
+# them and stops at "tag exists" before any forge write
+case_kill_pg() {
+  local h m=$1 gm=$2 rc w0 w1 left; h=$(new_fixture)
+  release_pg_start "$h" "$m" "$gm"
+  marker "$h" slow; kill -KILL -- "-$PG_PID"
+  pg_wait "$PG_PID" 30
+  left=$(cd "$h/repo/.work" 2>/dev/null && ls -d priv.* ghpriv.* 2>/dev/null | tr '\n' ' ')
+  w0=$(grep -cE '^(POST|PATCH|DELETE|push) ' "$h/state/calls")
+  rm -f "$h/state/slow"
+  rc=$(run_release "$h" ok)
+  w1=$(grep -cE '^(POST|PATCH|DELETE|push) ' "$h/state/calls")
+  if [ -z "$(ls -A "$h/tmp")" ] && [ -n "$left" ] && [ "$rc" != 0 ] && grep -qF "tag $TAG exists" "$h/out.txt" &&
+     [ "$w0" = "$w1" ] && [ -z "$(cd "$h/repo/.work" && ls -d priv.* ghpriv.* 2>/dev/null)" ]; then
+    ok "killed release ($m/$gm): no token file in TMPDIR; the next run removes the clone's (${left% }) and stops at 'tag exists' with no forge write"
+  else
+    bad "killed release ($m/$gm): TMPDIR '$(ls -A "$h/tmp")', left '$left', rerun rc=$rc, writes $w0->$w1, .work '$(ls -A "$h/repo/.work" | tr '\n' ' ')': $(tail -n 2 "$h/out.txt" | tr '\n' ' ' | cut -c1-200)"
+  fi
+  rm -rf "$h"
+}
+# the version's tag on the forge without a release (a run killed between the tag push and the draft request): the run
+# stops at "tag exists" before any forge write
+case_tag_only() {
+  local h rc; h=$(new_fixture)
+  echo "$TAG $(cat "$h/state/remote-main") 0123456789abcdef0123456789abcdef01234567" >> "$h/state/remote-tags"
+  rc=$(run_release "$h" ok)
+  if [ "$rc" != 0 ] && grep -qF "tag $TAG exists" "$h/out.txt" && ! grep -qE '^(POST|PATCH|DELETE|push) ' "$h/state/calls" 2>/dev/null; then
+    ok "tag only on the forge: rc=$rc, stops at 'tag exists' with no forge write"
+  else
+    bad "tag only on the forge: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ' | cut -c1-200)"
+  fi
+  rm -rf "$h"
+}
+case_kill_pg upload_slow ok
+case_kill_pg ok create_slow
+case_tag_only
 
 case_build_env
 case_foreign_url

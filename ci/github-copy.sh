@@ -46,7 +46,12 @@ jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d[int(k)] if k.isdigit() else d[k]
 print(d)' "$1"; }
 
-PRIV=$(mktemp -d)
+# the token header file: a private directory in the clone's .work, not in TMPDIR (see ci/module-release.sh); what a
+# killed run left there, the next run removes
+ROOT=$(git rev-parse --show-toplevel)
+rm -rf "$ROOT"/.work/ghpriv.*
+mkdir -p "$ROOT/.work"
+PRIV=$(mktemp -d "$ROOT/.work/ghpriv.XXXXXX")
 RID='' CREATED=0 PUBLISHED=0 DONE=0
 # on exit: a run that did not reach its end (DONE) is a failure, also when a signal stopped it (the trap then sees
 # $? = 0); a draft this run asked for and did not publish is deleted once GitHub confirms it is a draft, or named for
