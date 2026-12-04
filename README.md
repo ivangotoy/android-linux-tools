@@ -774,6 +774,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   the notes of the squashfs-tools and iproute2 patches and comments in `dns-servers` and the self-check are
   reworded.
 - v2.9-r1: adds arp-scan 1.10.0, ngrep 1.49.0, nethogs 0.9.0, bmon 5.0, gdisk/sgdisk/cgdisk/fixparts (gptfdisk 1.0.10) and age 1.3.2
+- v2.9-r2: same tools as v2.9-r1; the module ships the licence texts of linked code that were missing: the bundled
+  PCRE2, libdnet, LIBLINEAR and Lua of nmap, git's reftable, vim's xdiff and libvterm, picocom's linenoise, rsync's
+  popt, lz4, liburcu, strace, trace-cmd and iputils texts the top-level files point to, e2fsprogs' libuuid, the
+  kernel's GPL-2.0 and syscall note for ecapture, dropbear's LibTomCrypt and LibTomMath, libiberty's LGPL-2.1 for
+  binutils and gdbserver, mtr's BSD notice and rizin's lz4; the licence data of nmap, vim, picocom, rsync,
+  gdbserver, mtr and libbpf-tools names those licences.
 
 ## Licences
 
