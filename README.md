@@ -778,10 +778,15 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   PCRE2, libdnet, LIBLINEAR and Lua of nmap, git's reftable, vim's xdiff and libvterm, picocom's linenoise, rsync's
   popt, lz4, liburcu, strace, trace-cmd and iputils texts the top-level files point to, e2fsprogs' libuuid, the
   kernel's GPL-2.0 and syscall note for ecapture, dropbear's LibTomCrypt and LibTomMath, libiberty's LGPL-2.1 for
-  binutils and gdbserver, mtr's BSD notice, rizin's lz4, the GPL-2.0 text for zsh's GPL completion functions, and
-  the notices that live only in the source headers of linked dropbear, e2fsprogs and zsh files; the licence data of
-  nmap, vim, picocom, rsync, gdbserver, mtr, libbpf-tools, dropbear and zsh names those licences; the note of the
-  stress-ng socket path patch is reworded.
+  binutils and gdbserver, mtr's BSD notice, rizin's lz4, the GPL-2.0 text for zsh's GPL completion functions, the
+  MIT text for amneziawg-tools, wireguard-tools, iproute2 and perf, and the notices that live only in the source
+  headers of linked files (`LICENSE.source-notices`) of 43 recipes: amneziawg-tools, arp-scan, bind, binutils,
+  bmon, bpftrace, cereal, curl, dropbear, e2fsprogs, erofs-utils, f2fs-tools, fio, gdbserver, git, iftop, iperf3,
+  iproute2, iw, ldns, libevent, libpcap, libtirpc, liburcu, libuv, lldb-server, llvm, ncdu, nfs-utils, nmap,
+  openssl, perf, ripgrep, rizin, rsync, strace, tcpdump, tmux, util-linux, vim, wireguard-tools, zstd and zsh;
+  the licence data of nmap, vim, picocom, rsync, gdbserver, mtr, libbpf-tools, dropbear, zsh and 27 more recipes
+  (`ndk/REFERENCES.md`, "Header notices of compiled files") names those licences; the note of the stress-ng socket
+  path patch is reworded.
 
 ## Licences
 
