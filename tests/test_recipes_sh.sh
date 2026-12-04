@@ -87,7 +87,7 @@ for c in all missing; do
 done
 # alt_source_notices (ndk/lib/env.sh): the licence notices of the listed files into OUT. Made-up files: a BSD-style
 # block after a plain comment (a.c), the same block in a second file (c.c: written once, under both names), an
-# SPDX-only header (b.c), a # run (d.zsh); a file with only a plain comment, a missing file, and a missing file in a
+# SPDX-only header (b.c), a # run (d.zsh), an MIT block plus an SPDX copyright block (f.c: both kept); a file with only a plain comment, a missing file, and a missing file in a
 # subshell under bash -e each stop the build, naming the file.
 d="$h/notices"; mkdir -p "$d"
 printf '%s\n' '/* first comment, no notice */' '/*' ' * Copyright (c) 2001 Example Author' \
@@ -97,19 +97,22 @@ printf '%s\n' '/*' ' * Copyright (c) 2001 Example Author' ' * Redistribution and
 printf '%s\n' '// SPDX-FileCopyrightText: 2020 Example Board' '// SPDX-License-Identifier: MIT' 'int b;' > "$d/b.c"
 printf '%s\n' '# Copyright 2011 Example Shell' '# Permission to use is granted.' 'x=1' > "$d/d.zsh"
 printf '%s\n' '/* plain comment */' 'int e;' > "$d/e.c"
+printf '%s\n' '/*' ' * Copyright (c) 2024 Example Vendor' ' * Permission is hereby granted, free of charge.' ' */' \
+  '/*' ' * SPDX-FileCopyrightText: 2024 Example Contributors' ' * SPDX-License-Identifier: MIT' ' */' 'int f;' > "$d/f.c"
 for c in all plain absent subshell; do
   case $c in
-    all) call="alt_source_notices LICENSE.n a.c b.c c.c d.zsh" ;;
+    all) call="alt_source_notices LICENSE.n a.c b.c c.c d.zsh f.c" ;;
     plain) call="alt_source_notices LICENSE.n a.c e.c b.c" ;;
     absent) call="alt_source_notices LICENSE.n a.c gone.c" ;;
     subshell) call="(alt_source_notices LICENSE.n gone.c); echo still-running" ;;
   esac
   out=$(lic_run notices ". '$ALT_TREE/ndk/lib/env.sh'; $call")
   case "$c:$out" in
-    all:*rc=0) if [ "$(grep -c '^== ' "$d/LICENSE.n")" = 3 ] && grep -qx '== a.c c.c' "$d/LICENSE.n" &&
+    all:*rc=0) if [ "$(grep -c '^== ' "$d/LICENSE.n")" = 4 ] && grep -qx '== a.c c.c' "$d/LICENSE.n" &&
                   grep -q 'SPDX-License-Identifier: MIT' "$d/LICENSE.n" && grep -q 'Example Shell' "$d/LICENSE.n" &&
+                  grep -q 'Example Vendor' "$d/LICENSE.n" && grep -q 'Example Contributors' "$d/LICENSE.n" &&
                   ! grep -q 'first comment' "$d/LICENSE.n"; then
-                 ok "alt_source_notices: notices collected (an identical one once, SPDX-only header, # run)"
+                 ok "alt_source_notices: notices collected (an identical one once, SPDX-only header, SPDX copyright block, # run)"
                else bad "alt_source_notices: $(tr '\n' ' ' < "$d/LICENSE.n")"; fi ;;
     plain:*"no copyright and licence notice in e.c"*rc=[1-9]*) ok "alt_source_notices: a listed file without a notice stops the build" ;;
     absent:*"no file gone.c"*rc=[1-9]*) ok "alt_source_notices: a missing listed file stops the build" ;;

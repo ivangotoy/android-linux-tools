@@ -83,8 +83,8 @@ install_bin() {
 # alt_source_notices OUT FILE...: the notices of linked source files whose licence is only in their own header
 # (ndk/build.sh collects only top-level licence files; OUT is a LICENSE.* name in the source top). Per file: every
 # comment block (/* */, a run of // or # lines) with a copyright line and licence wording (redistribution, permission,
-# "provided that", BSD-style); a file with none of those but an SPDX-License-Identifier line gives its copyright and
-# SPDX lines (the recipe ships that licence's text). An identical notice is written once, under the names of every
+# "provided that", BSD-style, an SPDX-License-Identifier line); a file with none of those but an SPDX-License-Identifier
+# line gives its copyright and SPDX lines. For an SPDX identifier the recipe ships that licence's text. An identical notice is written once, under the names of every
 # file that carries it. A listed file that is missing or has no notice stops the build, also from a subshell.
 alt_source_notices() {
   local out=$1 f n k
@@ -97,7 +97,7 @@ alt_source_notices() {
       exit 1
     fi
     n=$(LC_ALL=C awk '
-      function keep(t) { u = tolower(t); return u ~ /copyright/ && u ~ /redistribution|permission|provided that|bsd-style/ }
+      function keep(t) { u = tolower(t); return u ~ /copyright/ && u ~ /redistribution|permission|provided that|bsd-style|spdx-license-identifier/ }
       function blk() { if (b != "" && keep(b)) { printf "%s", b; got = 1 }; b = "" }
       function run() { if (r != "" && keep(r)) { printf "%s", r; got = 1 }; r = "" }
       NR <= 80 && /SPDX-License-Identifier:|SPDX-FileCopyrightText:|[Cc]opyright/ { s = s $0 "\n"; if (/SPDX-License-Identifier:/) spdx = 1 }
