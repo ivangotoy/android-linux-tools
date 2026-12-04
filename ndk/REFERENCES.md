@@ -193,6 +193,74 @@ that inherited the adb value keeps `/data/local/tmp` unless `TMPDIR` is unset.
 Checks: `ndk/scripts/check.py` fails on `$MODDIR` or `/data/adb` in a wrapper, `/data/adb` in an NDK ELF, an ELF
 outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 
+### Header notices of compiled files (alt_source_notices)
+- Some compiled files carry their licence only in their own header, with a copyright holder or licence text that the
+  project's top-level licence files lack, under terms that ask for the notice in binary copies (BSD, MIT, ISC and
+  similar).
+- `alt_source_notices` (`ndk/lib/env.sh`) copies those header blocks (or the SPDX lines of an SPDX-only header) of the
+  files a recipe lists into `LICENSE.source-notices`. A listed file that is missing or has no such block stops the
+  build.
+- The lists come from the build trees: files named by dependency files or by objects with defined symbols, minus
+  code compiled out (`#if` state, empty objects), archive members no shipped program links, and builder-only tools.
+  Generated files are replaced by their sources (libpcap `grammar.y.in`, nfs-utils `support/export/mount.x`).
+- Licence field: an identifier is added when a listed file is compiled in (a source whose object defines symbols, or
+  a header that such a source includes outside a disabled `#if`), by the clause structure of its notice. Code that is
+  compiled out is not named (as zsh's `Src/compat.c`).
+- What the lists leave as it is:
+  - co-holder copyright lines without terms of their own are not copied (libtirpc `bindresvport.c`, tcpdump
+    `print-ipoib.c`); the file's notice is;
+  - cereal's Boost-licensed lines (BSL-1.0 exempts copies in object code);
+  - the CMU `ppp.h` terms (iftop, libpcap, tcpdump) and the Sun RPC legend (tcpdump) ship as notices, but have no
+    SPDX identifier and are not in the field.
+
+| Recipe | Files listed | Added to the licence field | Added licence text |
+|---|---|---|---|
+| amneziawg-tools | 3 | MIT | MIT (SPDX license-list-data v3.29.0, pinned): `LICENSE.MIT.txt` |
+| arp-scan | 2 | BSD-3-Clause | - |
+| bind | 3 | BSD-2-Clause, BSD-3-Clause | - |
+| binutils | 1 | MIPS | - |
+| bmon | 37 | - | - |
+| bpftrace | 5 | MIT | - |
+| cereal | 2 | - | - |
+| curl | 2 | ISC | - |
+| dropbear | 22 | - | - |
+| e2fsprogs | 6 | Kazlib | - |
+| erofs-utils | 5 | - | - |
+| f2fs-tools | 2 | - | - |
+| fio | 2 | BSD-2-Clause | - |
+| gdbserver | 2 | MIT | - |
+| git | 2 | - | - |
+| iftop | 2 | BSD-2-Clause | - |
+| iperf3 | 2 | BSD-2-Clause | - |
+| iproute2 | 1 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
+| iw | 1 | - | - |
+| ldns | 4 | ISC | - |
+| libevent | 6 | - | - |
+| libnl | 9 | BSD-3-Clause | - |
+| libpcap | 13 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-Shortened | - |
+| libtirpc | 58 | BSD-2-Clause | - |
+| liburcu | 4 | - | - |
+| libuv | 8 | BSD-2-Clause, ISC | - |
+| lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
+| llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
+| lz4 | 2 | - | - |
+| ncdu | 3 | - | - |
+| nfs-utils | 3 | BSD-2-Clause, BSD-3-Clause | - |
+| nmap | 1 | BSD-4-Clause-UC | - |
+| oniguruma | 1 | - | - |
+| openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
+| perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
+| ripgrep | 1 | BSD-3-Clause | - |
+| rizin | 66 | ISC | - |
+| rsync | 1 | PostgreSQL | - |
+| strace | 3 | BSD-2-Clause, ISC | - |
+| tcpdump | 98 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
+| tmux | 158 | BSD-2-Clause, BSD-3-Clause | - |
+| util-linux | 14 | - | - |
+| vim | 3 | BSD-3-Clause, Spencer-86 | - |
+| wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
+| zstd | 5 | MIT | - |
+
 ### Source verification
 - Every recipe pins `SHA256` and records in `CHECKSUM_SOURCE` how that value was verified: a detached signature
   with the signer's key fingerprint, or an upstream-published checksum.
@@ -1475,8 +1543,9 @@ Chosen approach:
   suffix. No patches.
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 - Licences: `NOTICE`, `lib/uuid/COPYING` (the private libuuid), and `LICENSE.source-notices`: the header notices of
-  lib/ss and lib/et (MIT S.I.P.B.), lib/et/com_right.c (Kerberos4kth, BSD-3-Clause) and lib/support/profile.c
-  (MIT Kerberos), collected at build time; a listed file without a notice stops the build.
+  lib/ss and lib/et (MIT S.I.P.B.), lib/et/com_right.c (Kerberos4kth, BSD-3-Clause), lib/support/profile.c
+  (MIT Kerberos) and lib/support/dict.c and dict.h (Kazlib), collected at build time; a listed file without a notice
+  stops the build.
 
 Why:
 - `qsort_r` (API 36) is in `libc.a` but hidden at API 35: `CONFIG_SITE` says no, and the recipe keeps it explicit.

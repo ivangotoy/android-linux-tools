@@ -4,10 +4,12 @@ URL=https://github.com/BurntSushi/ripgrep/archive/refs/tags/$VERSION.tar.gz
 TARBALL=ripgrep-$VERSION.tar.gz
 SHA256=7605249d3eb0d5f170e3414498e3344e26b1e7a147aec518b57090b80036a562
 CHECKSUM_SOURCE="tag $VERSION -> commit e89fff89ac9af12e8d4ce9d5fd07beb408ca730f (GitHub-verified signature on the tag object); GitHub tag archive, sha256 recorded at pin time; crates verified by cargo against the checksums in Cargo.lock"
-LICENSE="Unlicense OR MIT"
+LICENSE="(Unlicense OR MIT) AND BSD-3-Clause"
 # PIE against the system libc/libm/libdl (Rust's std for aarch64-linux-android); every crate is linked statically
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices crates/core/flags/complete/rg.zsh
   # Rust: toolchain from the builder image; crates pinned by Cargo.lock (--locked), kept in $DL/cargo-home.
   # A build with a complete crate cache runs offline; otherwise the missing crates are downloaded from crates.io
   # and checked against the Cargo.lock checksums.

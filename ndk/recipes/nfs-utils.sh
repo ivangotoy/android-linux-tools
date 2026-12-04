@@ -4,11 +4,13 @@ VERSION=2.9.2
 URL=https://www.kernel.org/pub/linux/utils/nfs-utils/$VERSION/nfs-utils-$VERSION.tar.xz
 SHA256=e1dd8a9c95af15492065942cc3b52b1339ffd586baa2280ed86c9d3dc4097e8c
 CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org checksum autosigner B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1)"
-LICENSE=GPL-2.0-or-later
+LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause"
 DEPS="libtirpc libnl libevent util-linux"
 # mount.nfs resolves the server name (getaddrinfo): system libc for netd DNS; libtirpc and the helpers static
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices support/export/mount.x support/include/conffile.h support/nfs/conffile.c
   # configure checks that mount.nfs does not need: libresolv's res_querydomain (libnfsidmap; bionic has the
   # resolver in libc: an empty libresolv.a) and getrpcbynumber() (in libtirpc, which the check does not link).
   # versionsort() (bionic has none) only orders nfs.conf.d-style drop-in files: alphasort()

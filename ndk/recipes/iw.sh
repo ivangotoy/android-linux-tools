@@ -5,6 +5,8 @@ CHECKSUM_SOURCE="kernel.org detached signature https://www.kernel.org/pub/softwa
 LICENSE=ISC
 DEPS="libnl"
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices nl80211.h
   # iw finds its command table through __start___cmd/__stop___cmd; with --gc-sections lld (start-stop-gc
   # by default) would drop the __cmd section, so keep sections referenced by __start_/__stop_
   make -j"$JOBS" CC="$CC" PKG_CONFIG="$PKG_CONFIG" LDFLAGS="$LDFLAGS -Wl,-z,nostart-stop-gc" V=1

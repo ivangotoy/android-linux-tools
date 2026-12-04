@@ -3,11 +3,13 @@ VERSION=7.993
 URL=https://nmap.org/dist/nmap-$VERSION.tar.bz2
 SHA256=270e55f04915bfcecb5db8feb959d4c5ba86a48c094520a4f1c07571e1c79c59
 CHECKSUM_SOURCE="detached signature https://nmap.org/dist/sigs/nmap-$VERSION.tar.bz2.asc (Nmap Project key 436D66AB9A798425FDA0E3F801AF9F036B9355D0) and the SHA256 in sigs/nmap-$VERSION.tar.bz2.digest.txt"
-LICENSE="LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT"
+LICENSE="LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC"
 DEPS="libpcap openssl"
 # resolves host names (getaddrinfo): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices libdnet-stripped/src/memcmp.c
   # licence texts of linked code that are not top-level files of the source (ndk/build.sh collects only those): the bundled PCRE2, libdnet, LIBLINEAR and Lua, and nmap's index of them
   cp libpcre/LICENCE.md LICENSE.libpcre-LICENCE.md
   cp libdnet-stripped/LICENSE LICENSE.libdnet-LICENSE

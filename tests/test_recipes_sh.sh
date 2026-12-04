@@ -122,16 +122,18 @@ for c in all plain absent subshell; do
   esac
 done
 # every recipe that calls alt_source_notices uses the one in env.sh (no copy of its own) and writes a LICENSE.* file
-# in the source top, the only place ndk/build.sh collects it from
+# in the source top, the only place ndk/build.sh collects it from, once per file (a second call would overwrite it)
 users=$(grep -l 'alt_source_notices ' "$ALT_TREE"/ndk/recipes/*.sh)
 bad_users=
 for f in $users; do
   r=$(basename "$f" .sh)
   grep -q '^alt_source_notices()' "$f" && bad_users="$bad_users $r(own copy)"
   grep -E '^\s*alt_source_notices ' "$f" | grep -qvE '^\s*alt_source_notices LICENSE\.[A-Za-z0-9._-]+ ' && bad_users="$bad_users $r(output)"
+  [ -n "$(grep -oE '^\s*alt_source_notices LICENSE\.[A-Za-z0-9._-]+' "$f" | awk '{print $2}' | sort | uniq -d)" ] &&
+    bad_users="$bad_users $r(two calls, one file)"
 done
 if [ -n "$users" ] && [ -z "$bad_users" ]; then
-  ok "alt_source_notices: the $(echo "$users" | wc -w) recipes that call it use env.sh's and write LICENSE.*"
+  ok "alt_source_notices: the $(echo "$users" | wc -w) recipes that call it use env.sh's and write each LICENSE.* once"
 else bad "alt_source_notices users:${bad_users:- none found}"; fi
 rm -rf "$h"
 

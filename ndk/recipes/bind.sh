@@ -3,12 +3,14 @@ VERSION=9.20.30
 URL=https://downloads.isc.org/isc/bind9/$VERSION/bind-$VERSION.tar.xz
 SHA256=9e1443a40a72a30272cbc3196d020a6b2e26937111c83e59e101e82e1e3b4fef
 CHECKSUM_SOURCE="detached signature $URL.asc, ISC code-signing key (Michal Nowak) D99CCEAF879747014F038D63182E23579462EFAA"
-LICENSE=MPL-2.0
+LICENSE="MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause"
 DEPS="libuv liburcu openssl libcap"
 # dig/host resolve server names (@name) with getaddrinfo: system libc for netd DNS; BIND's own libraries
 # (libisc, libdns, libisccfg) and all dependencies are linked in statically
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices lib/isc/rwlock.c lib/isc/string.c lib/isccfg/parser.c
   # the libcap recipe installs libcap.a and headers but no libcap.pc
   LIBCAP_CFLAGS=" " LIBCAP_LIBS="-lcap" \
   configure_std --disable-doh --without-libnghttp2 --without-jemalloc --without-libxml2 --without-json-c \

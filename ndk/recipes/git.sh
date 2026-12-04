@@ -13,6 +13,8 @@ DEPS="curl"
 # resolves host names (getaddrinfo, in git and in libcurl): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices khash.h xdiff/xhistogram.c
   local alt=/system/etc/android-linux-tools
   local gc=$alt/share/git-core
   # plain Makefile build (no configure). No gettext, Perl, Python, Tcl/Tk; no expat (WebDAV push); SHA-1/SHA-256

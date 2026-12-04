@@ -6,6 +6,8 @@ CHECKSUM_SOURCE="detached signature $URL.asc, Yoran Heling key 74460D32B80810EBA
 LICENSE=MIT
 DEPS="ncurses"
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices deps/khashl.h src/shell.c src/shell.h
   # the wide-character ncurses of the ncurses recipe (terminfo: $TERMINFO from the wrapper); the shell that the
   # "spawn shell" key starts when $NCDU_SHELL and $SHELL are unset
   configure_std --with-ncursesw --with-shell=/system/bin/sh

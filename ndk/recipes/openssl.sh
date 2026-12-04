@@ -3,10 +3,13 @@ VERSION=3.5.9
 URL=https://github.com/openssl/openssl/releases/download/openssl-$VERSION/openssl-$VERSION.tar.gz
 SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
 CHECKSUM_SOURCE="detached signature $URL.asc, OpenSSL key C46ED3F2CBEFDA1FDAADA44264ED7B1DCCE71CB2; also $URL.sha256"
-LICENSE=Apache-2.0
+LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause"
 # the openssl CLI resolves host names (s_client, s_time): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices crypto/LPdir_unix.c crypto/seed/seed.c crypto/seed/seed_local.h \
+    crypto/x509/v3_pci.c crypto/x509/v3_pcia.c include/internal/o_dir.h include/openssl/seed.h
   # OPENSSLDIR: default CA file is <dir>/cert.pem = the module's Mozilla bundle (dig +tls verification,
   # openssl s_client) and default config <dir>/openssl.cnf (shipped by the module)
   env -u CFLAGS -u CXXFLAGS -u LDFLAGS ANDROID_NDK_ROOT=/opt/ndk PATH="$TC/bin:$PATH" CC=clang \

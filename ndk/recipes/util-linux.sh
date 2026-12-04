@@ -11,6 +11,10 @@ CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org che
 LICENSE="GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain"
 DEPS="libcap-ng"
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices include/logindefs.h include/xxhash.h lib/crc64.c lib/logindefs.c \
+    lib/xxhash.c libuuid/src/gen_uuid.c libuuid/src/pack.c libuuid/src/parse.c libuuid/src/unpack.c \
+    libuuid/src/uuid.h libuuid/src/uuidP.h libuuid/src/uuidd.h sys-utils/rfkill.c term-utils/script.c
   # no --disable-all-programs: findmnt has no --enable switch and would stay disabled; only the
   # programs below (and the libraries they need) are built by make
   # script needs openpty(): configure looks for it in libutil only; bionic has it in libc: an empty libutil.a

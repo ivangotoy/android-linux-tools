@@ -17,7 +17,7 @@ CHECKSUM_SOURCE="kernel.org detached signature linux-$VERSION.tar.sign (over the
 # decoder of the Intel PT decoder), LGPL-2.1-only (tools/lib/zalloc.c, some of tools/perf/trace/beauty),
 # LGPL-2.1-only OR BSD-2-Clause (libbpf, libperf, libapi, the generated skeletons), GPL-2.0-only OR BSD-2-Clause
 # (the BPF programs), the uapi headers with the Linux-syscall-note
-LICENSE="GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note"
+LICENSE="GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT)"
 DEPS="elfutils libtraceevent zstd xz"
 # features the build must have (FEATURE-DUMP / .config-detected); a missing one stops the recipe
 ALT_PERF_FEATURES="feature-libelf=1 feature-libdw=1 feature-libtraceevent=1 feature-zlib=1 feature-lzma=1
@@ -26,6 +26,8 @@ ALT_PERF_CONFIG="CONFIG_LIBELF=y CONFIG_LIBDW=y CONFIG_LIBDW_DWARF_UNWIND=y CONF
   CONFIG_LIBTRACEEVENT=y CONFIG_TRACE=y CONFIG_ZLIB=y CONFIG_LZMA=y CONFIG_ZSTD=y CONFIG_LIBBPF=y
   CONFIG_PERF_BPF_SKEL=y CONFIG_CXX_DEMANGLE=y"
 build() {
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices tools/perf/util/demangle-rust-v0.c tools/perf/util/demangle-rust-v0.h
   local top=$PWD p=$PWD/tools/perf f
   # one-word helpers on PATH: perf's makefiles look PKG_CONFIG up as one executable name; BPF skeleton objects are
   # compiled by the NDK clang with the build directory mapped out of their BTF line info
@@ -90,5 +92,6 @@ build() {
   cp LICENSES/preferred/GPL-2.0 LICENSE.GPL-2.0
   cp LICENSES/preferred/LGPL-2.1 LICENSE.LGPL-2.1
   cp LICENSES/preferred/BSD-2-Clause LICENSE.BSD-2-Clause
+  cp LICENSES/preferred/MIT LICENSE.MIT
   cp LICENSES/exceptions/Linux-syscall-note LICENSE.Linux-syscall-note
 }

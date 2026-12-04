@@ -7,7 +7,7 @@ URL=https://github.com/rizinorg/rizin/releases/download/v$VERSION/rizin-src-v$VE
 SRCDIR=rizin-v$VERSION
 SHA256=7ac1cd7daca7afdda742e15478b1f747fc1f813e496fee71839d1e109e543dca
 CHECKSUM_SOURCE="no upstream signature; sha256 equals the GitHub release asset digest (tag v$VERSION -> commit c3a90e9226d977f58f4e9c75f78fa6b07afe13c7); zydis and zycore-c GitHub commit archives (licence files only): sha256 recorded at pin time"
-LICENSE="LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0"
+LICENSE="LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC"
 # the licence files of zydis 4.1.0 and of the Zycore it bundles (the in-tree amalgamated copy, subprojects/zydis, keeps
 # only the permission text, without the copyright line): GitHub archives of zydis tag v4.1.0 (commit 569320ad...) and of
 # its dependencies/zycore submodule commit at that tag (74620eef...); only their LICENSE files are used
@@ -62,6 +62,31 @@ INI
     cp "alt-dest$alt/share/$f" "$t/$f"
   done
   [ "$(find "$t/rizin" -type f | wc -l)" -gt 50 ]
+  # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
+  alt_source_notices LICENSE.source-notices librz/arch/isa/cil/opcodes_double.def \
+    librz/arch/isa/cil/opcodes_prefix.def librz/arch/isa/cil/opcodes_single.def librz/arch/isa/dcpu16/asm.c \
+    librz/arch/isa/i8080/i8080dis.c librz/arch/isa/i8080/i8080dis.h librz/arch/isa/lm32/lm32_isa.h \
+    librz/arch/p/analysis/analysis_riscv_cs.c librz/arch/p/analysis/analysis_riscv_utils.h \
+    librz/arch/p/arch_riscv_cs.c librz/arch/p/arch_riscv_extension_parser.inc librz/arch/p/asm/asm_lm32.c \
+    librz/arch/p/asm/asm_riscv_cs.c librz/core/basefind.c librz/hash/algorithms/murmur3/murmur3.c \
+    librz/hash/algorithms/murmur3/murmur3.h librz/hash/algorithms/sha2/sha2.c librz/hash/algorithms/sha2/sha2.h \
+    librz/hash/algorithms/sha3/sha3.c librz/hash/algorithms/sha3/sha3.h librz/hash/randomart.c \
+    librz/include/rz_basefind.h librz/include/rz_skiplist.h librz/include/rz_util/ht_inc.h \
+    librz/include/rz_util/ht_pp.h librz/include/rz_util/ht_pu.h librz/include/rz_util/ht_sp.h \
+    librz/include/rz_util/ht_ss.h librz/include/rz_util/ht_su.h librz/include/rz_util/ht_up.h \
+    librz/include/rz_util/ht_uu.h librz/include/rz_util/rz_set.h librz/magic/magic-common.c librz/magic/magic-load.c \
+    librz/magic/magic-test.c librz/util/base85.c librz/util/ht/ht_inc.c librz/util/ht/ht_pp.c librz/util/ht/ht_pu.c \
+    librz/util/ht/ht_sp.c librz/util/ht/ht_ss.c librz/util/ht/ht_su.c librz/util/ht/ht_up.c librz/util/ht/ht_uu.c \
+    librz/util/rbtree.c librz/util/sdb/src/diff.c librz/util/sdb/src/text.c librz/util/set.c librz/util/skiplist.c \
+    subprojects/capstone-next/MCAsmInfo.h subprojects/capstone-next/arch/BPF/BPFConstants.h \
+    subprojects/capstone-next/arch/BPF/BPFDisassembler.c subprojects/capstone-next/arch/BPF/BPFInstPrinter.c \
+    subprojects/capstone-next/arch/BPF/BPFMapping.c subprojects/capstone-next/arch/M68K/M68KDisassembler.c \
+    subprojects/capstone-next/include/capstone/bpf.h subprojects/zstd-1.5.7/lib/common/threading.h \
+    subprojects/zstd-1.5.7/lib/common/xxhash.c subprojects/zstd-1.5.7/lib/common/xxhash.h \
+    subprojects/zstd-1.5.7/lib/dictBuilder/divsufsort.h subprojects/zstd-1.5.7/lib/legacy/zstd_v05.c \
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v05.h subprojects/zstd-1.5.7/lib/legacy/zstd_v06.c \
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v06.h subprojects/zstd-1.5.7/lib/legacy/zstd_v07.c \
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v07.h
   # licence texts of rizin (REUSE: LICENSES/) and of the bundled subprojects
   for f in LICENSES/*.txt; do cp "$f" "LICENSE.$(basename "$f" .txt)"; done
   cp COPYING.LESSER LICENSE.COPYING.LESSER
