@@ -18,17 +18,17 @@ build() {
     cmd-server-access.c cmd-set-buffer.c cmd-set-environment.c cmd-set-option.c cmd-show-environment.c \
     cmd-show-messages.c cmd-show-options.c cmd-show-prompt-history.c cmd-source-file.c cmd-split-window.c \
     cmd-swap-pane.c cmd-swap-window.c cmd-switch-client.c cmd-unbind-key.c cmd-wait-for.c cmd.c colour.c compat.h \
-    compat/closefrom.c compat/fdforkpty.c compat/freezero.c compat/getdtablecount.c compat/getopt_long.c \
-    compat/getpeereid.c compat/imsg-buffer.c compat/imsg.c compat/imsg.h compat/reallocarray.c \
-    compat/recallocarray.c compat/setproctitle.c compat/strtonum.c compat/tree.h compat/vis.h control-notify.c \
-    control.c environ.c events-payload.c events.c file.c format-draw.c format.c fuzzy.c grid-reader.c grid-view.c \
-    grid.c hooks.c hyperlinks.c input-keys.c input.c job.c json.c key-bindings.c key-string.c layout-custom.c \
-    layout-set.c layout.c log.c menu.c mode-tree.c monitor.c names.c options-table.c options.c osdep-linux.c paste.c \
-    popup.c proc.c prompt-history.c prompt.c regsub.c resize.c screen-redraw.c screen-write.c screen.c server-acl.c \
-    server-client.c server-fn.c server.c session.c sort.c spawn.c status.c style.c tmux-protocol.h tmux.c tmux.h \
-    tty-acs.c tty-draw.c tty-features.c tty-keys.c tty-term.c tty.c utf8-combined.c utf8.c window-border.c \
-    window-buffer.c window-client.c window-clock.c window-copy.c window-customize.c window-panes.c window-switch.c \
-    window-tree.c window-visible.c window.c
+    compat/closefrom.c compat/fdforkpty.c compat/freezero.c compat/getopt_long.c compat/getpeereid.c \
+    compat/imsg-buffer.c compat/imsg.c compat/imsg.h compat/reallocarray.c compat/recallocarray.c \
+    compat/setproctitle.c compat/strtonum.c compat/tree.h compat/vis.h control-notify.c control.c environ.c \
+    events-payload.c events.c file.c format-draw.c format.c fuzzy.c grid-reader.c grid-view.c grid.c hooks.c \
+    hyperlinks.c input-keys.c input.c job.c json.c key-bindings.c key-string.c layout-custom.c layout-set.c layout.c \
+    log.c menu.c mode-tree.c monitor.c names.c options-table.c options.c osdep-linux.c paste.c popup.c proc.c \
+    prompt-history.c prompt.c regsub.c resize.c screen-redraw.c screen-write.c screen.c server-acl.c server-client.c \
+    server-fn.c server.c session.c sort.c spawn.c status.c style.c tmux-protocol.h tmux.c tmux.h tty-acs.c \
+    tty-draw.c tty-features.c tty-keys.c tty-term.c tty.c utf8-combined.c utf8.c window-border.c window-buffer.c \
+    window-client.c window-clock.c window-copy.c window-customize.c window-panes.c window-switch.c window-tree.c \
+    window-visible.c window.c
   # Android has no /tmp: default socket/temp dir (the wrapper also sets TMUX_TMPDIR)
   export CPPFLAGS="$CPPFLAGS -D_PATH_TMP=\\\"/data/local/tmp/\\\""
   # the "working reallocarray" probe is a run test, so a cross build always adds compat/reallocarray.c,

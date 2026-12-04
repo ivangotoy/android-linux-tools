@@ -8,14 +8,14 @@ build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
   alt_source_notices LICENSE.source-notices src/auth_none.c src/auth_unix.c src/authunix_prot.c src/bindresvport.c \
     src/clnt_dg.c src/clnt_fd_locks.h src/clnt_generic.c src/clnt_perror.c src/clnt_vc.c src/debug.c src/debug.h \
-    src/getnetconfig.c src/getnetpath.c src/netname.c src/nis.h src/pmap_clnt.c src/pmap_getport.c src/pmap_prot.c \
-    src/rpc_com.h src/rpc_commondata.c src/rpc_generic.c src/rpc_prot.c src/rpc_soc.c src/rpcb_clnt.c \
-    src/rpcb_prot.c src/svc_dg.c src/svc_simple.c src/svc_vc.c src/xdr.c src/xdr_array.c src/xdr_mem.c src/xdr_rec.c \
-    tirpc/reentrant.h tirpc/rpc/auth.h tirpc/rpc/auth_des.h tirpc/rpc/auth_unix.h tirpc/rpc/clnt.h \
-    tirpc/rpc/clnt_soc.h tirpc/rpc/key_prot.h tirpc/rpc/nettype.h tirpc/rpc/pmap_clnt.h tirpc/rpc/pmap_prot.h \
-    tirpc/rpc/pmap_rmt.h tirpc/rpc/raw.h tirpc/rpc/rpc.h tirpc/rpc/rpc_com.h tirpc/rpc/rpc_msg.h \
-    tirpc/rpc/rpcb_clnt.h tirpc/rpc/rpcb_prot.h tirpc/rpc/rpcent.h tirpc/rpc/svc.h tirpc/rpc/svc_auth.h \
-    tirpc/rpc/svc_dg.h tirpc/rpc/svc_mt.h tirpc/rpc/svc_soc.h tirpc/rpc/types.h tirpc/rpc/xdr.h tirpc/un-namespace.h
+    src/getnetconfig.c src/getnetpath.c src/nis.h src/pmap_getport.c src/pmap_prot.c src/rpc_com.h \
+    src/rpc_commondata.c src/rpc_generic.c src/rpc_prot.c src/rpc_soc.c src/rpcb_prot.c src/xdr.c src/xdr_array.c \
+    src/xdr_mem.c src/xdr_rec.c tirpc/reentrant.h tirpc/rpc/auth.h tirpc/rpc/auth_des.h tirpc/rpc/auth_unix.h \
+    tirpc/rpc/clnt.h tirpc/rpc/clnt_soc.h tirpc/rpc/key_prot.h tirpc/rpc/nettype.h tirpc/rpc/pmap_clnt.h \
+    tirpc/rpc/pmap_prot.h tirpc/rpc/pmap_rmt.h tirpc/rpc/raw.h tirpc/rpc/rpc.h tirpc/rpc/rpc_com.h \
+    tirpc/rpc/rpc_msg.h tirpc/rpc/rpcb_clnt.h tirpc/rpc/rpcb_prot.h tirpc/rpc/rpcent.h tirpc/rpc/svc.h \
+    tirpc/rpc/svc_auth.h tirpc/rpc/svc_dg.h tirpc/rpc/svc_mt.h tirpc/rpc/svc_soc.h tirpc/rpc/types.h tirpc/rpc/xdr.h \
+    tirpc/un-namespace.h
   # the netconfig database (transports for rpcbind queries, NFSv3 mounts) is read from the module's runtime tree:
   # Android has no /etc/netconfig
   sed -i 's|#define NETCONFIG "/etc/netconfig"|#define NETCONFIG "/system/etc/android-linux-tools/etc/netconfig"|' tirpc/netconfig.h

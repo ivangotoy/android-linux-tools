@@ -7,7 +7,7 @@ LICENSE="MIT AND (GPL-2.0-or-later OR MIT)"
 DEPS="zstd xz lz4"
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
-  alt_source_notices LICENSE.source-notices contrib/stress.c dump/main.c fsck/main.c include/erofs_fs.h mkfs/main.c
+  alt_source_notices LICENSE.source-notices dump/main.c fsck/main.c include/erofs_fs.h mkfs/main.c
   ./autogen.sh
   # zlib: the NDK's libz (no zlib.pc); no libuuid, SELinux, FUSE, libdeflate, QPL or xxhash; single-threaded
   # (the multi-threaded build requires a separate libpthread, which bionic does not have)

@@ -225,7 +225,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | curl | 2 | ISC | - |
 | dropbear | 22 | - | - |
 | e2fsprogs | 6 | Kazlib | - |
-| erofs-utils | 5 | - | - |
+| erofs-utils | 4 | - | - |
 | f2fs-tools | 2 | - | - |
 | fio | 2 | BSD-2-Clause | - |
 | gdbserver | 2 | MIT | - |
@@ -236,18 +236,15 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | iw | 1 | - | - |
 | ldns | 4 | ISC | - |
 | libevent | 6 | - | - |
-| libnl | 9 | BSD-3-Clause | - |
 | libpcap | 13 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-Shortened | - |
-| libtirpc | 58 | BSD-2-Clause | - |
+| libtirpc | 52 | BSD-2-Clause | - |
 | liburcu | 4 | - | - |
 | libuv | 8 | BSD-2-Clause, ISC | - |
 | lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
-| lz4 | 2 | - | - |
 | ncdu | 3 | - | - |
 | nfs-utils | 3 | BSD-2-Clause, BSD-3-Clause | - |
 | nmap | 1 | BSD-4-Clause-UC | - |
-| oniguruma | 1 | - | - |
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
 | ripgrep | 1 | BSD-3-Clause | - |
@@ -255,7 +252,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | rsync | 1 | PostgreSQL | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
 | tcpdump | 98 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
-| tmux | 158 | BSD-2-Clause, BSD-3-Clause | - |
+| tmux | 157 | BSD-2-Clause, BSD-3-Clause | - |
 | util-linux | 14 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
 | wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
