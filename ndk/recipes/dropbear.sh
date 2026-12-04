@@ -13,10 +13,10 @@ build() {
   # the linked files whose licence (BSD-2-Clause, BSD-3-Clause, MIT) is only in their own header: from OpenSSH (scp,
   # atomicio, loginrec, progressmeter, fake-rfc2553, strlcpy/strlcat in compat.c and dbutil.c), libcrux ML-KEM and
   # files with their own authors
-  (cd src && alt_source_notices ../LICENSE.source-notices scp.c scpmisc.c progressmeter.c progressmeter.h atomicio.c \
-    atomicio.h compat.c dbutil.c loginrec.c loginrec.h fake-rfc2553.c fake-rfc2553.h svr-authpubkey.c \
-    svr-authpubkeyoptions.c svr-authpam.c mlkem768.c libcrux_mlkem768_sha3.h chachapoly.c chachapoly.h gcm.c gcm.h \
-    cli-readconf.c)
+  alt_source_notices LICENSE.source-notices src/scp.c src/scpmisc.c src/progressmeter.c src/progressmeter.h \
+    src/atomicio.c src/atomicio.h src/compat.c src/dbutil.c src/loginrec.c src/loginrec.h src/fake-rfc2553.c \
+    src/fake-rfc2553.h src/svr-authpubkey.c src/svr-authpubkeyoptions.c src/svr-authpam.c src/mlkem768.c \
+    src/libcrux_mlkem768_sha3.h src/chachapoly.c src/chachapoly.h src/gcm.c src/gcm.h src/cli-readconf.c
   # Android: host keys, pid file and authorized_keys (patched default of -D, for every user) in
   # /data/local/dropbear; public-key authentication only (no shadow/crypt on Android); PATH of the
   # session = bionic's _PATH_DEFPATH (includes /system/bin); scp runs the module's dbclient
@@ -41,21 +41,5 @@ H
   make -j"$JOBS" PROGRAMS="dropbear dbclient dropbearkey dropbearconvert scp"
   for p in dropbear dbclient dropbearkey dropbearconvert scp; do
     install_bin "$p" "$p"
-  done
-}
-# alt_source_notices OUT FILE...: the copyright and permission notices (comment blocks with "Copyright" and
-# "Redistribution" or "permission") of linked source files whose licence is only in their headers, each under a
-# "== FILE" line, into OUT; a listed file without such a block stops the build (a source bump moved the notice)
-alt_source_notices() {
-  local out=$1 f n
-  shift
-  : > "$out"
-  for f in "$@"; do
-    n=$(LC_ALL=C awk '/\/\*/{b=""; c=1} c{b=b $0 "\n"} /\*\//{if (c && b ~ /Copyright/ && tolower(b) ~ /redistribution|permission/) printf "%s", b; c=0}' "$f")
-    if [ -z "$n" ]; then
-      echo "no copyright and permission notice in $f" >&2
-      exit 1
-    fi
-    printf '== %s\n%s\n\n' "$f" "$n" >> "$out"
   done
 }

@@ -27,19 +27,3 @@ build() {
   local p
   for p in dumpe2fs e2image filefrag; do install_bin "misc/$p" "$p"; done
 }
-# alt_source_notices OUT FILE...: the copyright and permission notices (comment blocks with "Copyright" and
-# "Redistribution" or "permission") of linked source files whose licence is only in their headers, each under a
-# "== FILE" line, into OUT; a listed file without such a block stops the build (a source bump moved the notice)
-alt_source_notices() {
-  local out=$1 f n
-  shift
-  : > "$out"
-  for f in "$@"; do
-    n=$(LC_ALL=C awk '/\/\*/{b=""; c=1} c{b=b $0 "\n"} /\*\//{if (c && b ~ /Copyright/ && tolower(b) ~ /redistribution|permission/) printf "%s", b; c=0}' "$f")
-    if [ -z "$n" ]; then
-      echo "no copyright and permission notice in $f" >&2
-      exit 1
-    fi
-    printf '== %s\n%s\n\n' "$f" "$n" >> "$out"
-  done
-}

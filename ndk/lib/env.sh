@@ -79,3 +79,46 @@ install_bin() {
   chmod 0755 "$OUT/bin/$n"
   echo "$n" >> "$B/meta/$NAME.bins"
 }
+
+# alt_source_notices OUT FILE...: the notices of linked source files whose licence is only in their own header
+# (ndk/build.sh collects only top-level licence files; OUT is a LICENSE.* name in the source top). Per file: every
+# comment block (/* */, a run of // or # lines) with a copyright line and licence wording (redistribution, permission,
+# "provided that", BSD-style); a file with none of those but an SPDX-License-Identifier line gives its copyright and
+# SPDX lines (the recipe ships that licence's text). An identical notice is written once, under the names of every
+# file that carries it. A listed file that is missing or has no notice stops the build, also from a subshell.
+alt_source_notices() {
+  local out=$1 f n k
+  local -a keys=()
+  local -A names=()
+  shift
+  for f in "$@"; do
+    if [ ! -f "$f" ]; then
+      echo "alt_source_notices: no file $f" >&2
+      exit 1
+    fi
+    n=$(LC_ALL=C awk '
+      function keep(t) { u = tolower(t); return u ~ /copyright/ && u ~ /redistribution|permission|provided that|bsd-style/ }
+      function blk() { if (b != "" && keep(b)) { printf "%s", b; got = 1 }; b = "" }
+      function run() { if (r != "" && keep(r)) { printf "%s", r; got = 1 }; r = "" }
+      NR <= 80 && /SPDX-License-Identifier:|SPDX-FileCopyrightText:|[Cc]opyright/ { s = s $0 "\n"; if (/SPDX-License-Identifier:/) spdx = 1 }
+      inc { b = b $0 "\n"; if (index($0, "*/")) { inc = 0; blk() }; next }
+      /\/\*/ { run(); b = $0 "\n"; if (index(substr($0, index($0, "/*") + 2), "*/")) blk(); else inc = 1; next }
+      /^[ \t]*(\/\/|#)/ { r = r $0 "\n"; next }
+      { run() }
+      END { if (inc) blk(); run(); if (!got && spdx) printf "%s", s }' "$f")
+    if [ -z "$n" ]; then
+      echo "alt_source_notices: no copyright and licence notice in $f" >&2
+      exit 1
+    fi
+    if [ -n "${names[$n]+x}" ]; then
+      names[$n]+=" $f"
+    else
+      keys+=("$n")
+      names[$n]=$f
+    fi
+  done
+  : > "$out"
+  for k in "${keys[@]}"; do
+    printf '== %s\n%s\n\n' "${names[$k]}" "$k" >> "$out"
+  done
+}

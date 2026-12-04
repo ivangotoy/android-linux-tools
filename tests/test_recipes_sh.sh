@@ -85,28 +85,51 @@ for c in all missing; do
     *) bad "rizin ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
   esac
 done
-# alt_source_notices (dropbear, e2fsprogs, zsh): the copyright and permission comment blocks of the listed files, each
-# under "== FILE"; a listed file without one stops the recipe, naming it. Made-up files: a BSD-style block after a
-# plain comment, a one-line MIT-style block, a file with only a plain comment.
-for r in dropbear e2fsprogs zsh; do
-  for c in all missing; do
-    d="$h/notices-$r-$c"; mkdir -p "$d"
-    printf '%s\n' '/* first comment, no notice */' '/*' ' * Copyright (c) 2001 Example Author' \
-      ' * Redistribution and use in source and binary forms are permitted.' ' */' 'int a;' > "$d/a.c"
-    printf '%s\n' '/* Copyright 1990 Example Board. Permission to use is granted. */' 'int b;' > "$d/b.h"
-    printf '%s\n' '/* plain comment */' 'int c;' > "$d/c.c"
-    files="a.c b.h"; [ "$c" = all ] || files="a.c c.c b.h"
-    out=$(lic_run "notices-$r-$c" ". '$ALT_TREE/ndk/recipes/$r.sh'; alt_source_notices LICENSE.source-notices $files")
-    case "$c:$out" in
-      all:*rc=0) if grep -q '^== a.c$' "$d/LICENSE.source-notices" && grep -q 'Example Author' "$d/LICENSE.source-notices" &&
-                    grep -q '^== b.h$' "$d/LICENSE.source-notices" && ! grep -q 'first comment' "$d/LICENSE.source-notices"; then
-                   ok "$r: header notices of the listed files collected"
-                 else bad "$r: header notices: $(tr '\n' ' ' < "$d/LICENSE.source-notices")"; fi ;;
-      missing:*"no copyright and permission notice in c.c"*rc=[1-9]*) ok "$r: a listed file without a notice stops the recipe" ;;
-      *) bad "$r notices ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
-    esac
-  done
+# alt_source_notices (ndk/lib/env.sh): the licence notices of the listed files into OUT. Made-up files: a BSD-style
+# block after a plain comment (a.c), the same block in a second file (c.c: written once, under both names), an
+# SPDX-only header (b.c), a # run (d.zsh); a file with only a plain comment, a missing file, and a missing file in a
+# subshell under bash -e each stop the build, naming the file.
+d="$h/notices"; mkdir -p "$d"
+printf '%s\n' '/* first comment, no notice */' '/*' ' * Copyright (c) 2001 Example Author' \
+  ' * Redistribution and use in source and binary forms are permitted.' ' */' 'int a;' > "$d/a.c"
+printf '%s\n' '/*' ' * Copyright (c) 2001 Example Author' ' * Redistribution and use in source and binary forms are permitted.' \
+  ' */' 'int c;' > "$d/c.c"
+printf '%s\n' '// SPDX-FileCopyrightText: 2020 Example Board' '// SPDX-License-Identifier: MIT' 'int b;' > "$d/b.c"
+printf '%s\n' '# Copyright 2011 Example Shell' '# Permission to use is granted.' 'x=1' > "$d/d.zsh"
+printf '%s\n' '/* plain comment */' 'int e;' > "$d/e.c"
+for c in all plain absent subshell; do
+  case $c in
+    all) call="alt_source_notices LICENSE.n a.c b.c c.c d.zsh" ;;
+    plain) call="alt_source_notices LICENSE.n a.c e.c b.c" ;;
+    absent) call="alt_source_notices LICENSE.n a.c gone.c" ;;
+    subshell) call="(alt_source_notices LICENSE.n gone.c); echo still-running" ;;
+  esac
+  out=$(lic_run notices ". '$ALT_TREE/ndk/lib/env.sh'; $call")
+  case "$c:$out" in
+    all:*rc=0) if [ "$(grep -c '^== ' "$d/LICENSE.n")" = 3 ] && grep -qx '== a.c c.c' "$d/LICENSE.n" &&
+                  grep -q 'SPDX-License-Identifier: MIT' "$d/LICENSE.n" && grep -q 'Example Shell' "$d/LICENSE.n" &&
+                  ! grep -q 'first comment' "$d/LICENSE.n"; then
+                 ok "alt_source_notices: notices collected (an identical one once, SPDX-only header, # run)"
+               else bad "alt_source_notices: $(tr '\n' ' ' < "$d/LICENSE.n")"; fi ;;
+    plain:*"no copyright and licence notice in e.c"*rc=[1-9]*) ok "alt_source_notices: a listed file without a notice stops the build" ;;
+    absent:*"no file gone.c"*rc=[1-9]*) ok "alt_source_notices: a missing listed file stops the build" ;;
+    subshell:*still-running*) bad "alt_source_notices: the build went on after a failed call in a subshell" ;;
+    subshell:*"no file gone.c"*rc=[1-9]*) ok "alt_source_notices: a failed call in a subshell stops the build" ;;
+    *) bad "alt_source_notices ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
+  esac
 done
+# every recipe that calls alt_source_notices uses the one in env.sh (no copy of its own) and writes a LICENSE.* file
+# in the source top, the only place ndk/build.sh collects it from
+users=$(grep -l 'alt_source_notices ' "$ALT_TREE"/ndk/recipes/*.sh)
+bad_users=
+for f in $users; do
+  r=$(basename "$f" .sh)
+  grep -q '^alt_source_notices()' "$f" && bad_users="$bad_users $r(own copy)"
+  grep -E '^\s*alt_source_notices ' "$f" | grep -qvE '^\s*alt_source_notices LICENSE\.[A-Za-z0-9._-]+ ' && bad_users="$bad_users $r(output)"
+done
+if [ -n "$users" ] && [ -z "$bad_users" ]; then
+  ok "alt_source_notices: the $(echo "$users" | wc -w) recipes that call it use env.sh's and write LICENSE.*"
+else bad "alt_source_notices users:${bad_users:- none found}"; fi
 rm -rf "$h"
 
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
