@@ -2502,8 +2502,10 @@ Why:
 - Termux's glob, setresuid/setresgid, TIOCSETD and module-path patches were not taken: fdsan is off (the glob
   change works around descriptors closed behind a DIR*), setresuid/setresgid exist in bionic and are only reached
   for setuid use, `NTTYDISC` is not defined on Linux, and nothing is loaded dynamically.
-- Licence: `LICENCE` (MIT-Modern-Variant); four completion functions are GPL (`_darcs` GPL-2.0-or-later, `_qdbus`,
-  `_zypper`, `_osc` "GPLv2").
+- Licences: `LICENCE` (MIT-Modern-Variant); four completion functions are GPL (`_darcs` GPL-2.0-or-later, `_qdbus`,
+  `_zypper`, `_osc` "GPLv2"). zsh has no GPL text, so the GPL-2.0 text of SPDX license-list-data v3.29.0 (commit
+  `31ba1a50e5397e00a304dbadc76531740e89ee48`, as cacert's MPL-2.0) is fetched by sha256 and shipped as
+  `LICENSE.GPL-2.0.txt`.
 
 ### tealdeer 1.9.1 (tldr; dynamic) and the tldr-pages
 | Source | Observed |
