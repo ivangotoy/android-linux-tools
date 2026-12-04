@@ -412,8 +412,9 @@ against AOSP main for Android 15-17 (2026-11-08):
   `network users add`, `network route add`, `network destroy`, `interface setcfg`, `interface setmtu`,
   `interface ipv6 <if> enable` all exist; `resolver setnetdns` does not, but android.c uses it only when
   `libbinder_ndk.so` cannot be loaded (never on Android 10+). `server/Android.bp` still builds `ndc`.
-- The wg-quick for `wg` and the awg-quick for `awg` are separate programs of their own tools (awg-quick also
-  starts amneziawg-go and has the module's kernel-link-type patch; see amneziawg-tools).
+- The wg-quick for `wg` and the awg-quick for `awg` are separate programs of their own tools (awg-quick has
+  AmneziaWG's userspace fallback, amneziawg-go, which is not shipped, and the module's kernel-link-type patch; see
+  amneziawg-tools).
 
 ### amneziawg-tools 3.1.20260812 (awg, awg-quick)
 Sources checked:
