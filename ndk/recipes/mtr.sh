@@ -9,7 +9,7 @@ DEPS="ncurses libcap"
 # resolves host names (getaddrinfo/gethostbyname2/getnameinfo): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {
-  # licence texts of linked code that are not top-level files of the source (ndk/build.sh collects only those): the BSD notice of portability/queue.h
+  # the BSD notice of portability/queue.h: BSDCOPYING, a top-level file whose name ndk/build.sh does not collect
   cp BSDCOPYING LICENSE.BSDCOPYING
   echo "$VERSION" > .tarball-version
   ./bootstrap.sh
