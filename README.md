@@ -398,7 +398,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `view` | vim | 9.2.1355 | dynamic | 3667 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT |
 | `rvim` | vim | 9.2.1355 | dynamic | 3667 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT |
 | `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT |
-| `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only |
+| `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only AND Spencer-86 |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
 | `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |

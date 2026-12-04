@@ -2514,8 +2514,9 @@ Why:
   `_zypper`, `_osc` "GPLv2"). zsh has no GPL text, so the GPL-2.0 text of SPDX license-list-data v3.29.0 (commit
   `31ba1a50e5397e00a304dbadc76531740e89ee48`, as cacert's MPL-2.0) is fetched by sha256 and shipped as
   `LICENSE.GPL-2.0.txt`. `LICENSE.source-notices`: the header notices of the linked files with other copyright holders
-  (zsh-style terms, the BSD code in `Src/compat.c` and `Src/openssh_bsd_setres_id.c`, `Src/pattern.c`), collected at
-  build time; a listed file without a notice stops the build.
+  (zsh-style terms, the BSD code in `Src/compat.c` and `Src/openssh_bsd_setres_id.c`, which bionic builds compile
+  out, and Henry Spencer's Spencer-86 notice in the linked `Src/pattern.c`), collected at build time; a listed file
+  without a notice stops the build.
 
 ### tealdeer 1.9.1 (tldr; dynamic) and the tldr-pages
 | Source | Observed |

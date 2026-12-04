@@ -10,7 +10,7 @@ EXTRA_SRCS=("https://raw.githubusercontent.com/spdx/license-list-data/$SPDX_COMM
 CHECKSUM_SOURCE="detached signature $URL.asc, dana key 7CA7ECAAF06216B90F894146ACF8146CAE8CBBC4; GPL-2.0-only.txt: no upstream checksum, SPDX license-list-data tag v3.29.0 (commit $SPDX_COMMIT), sha256 recorded at pin time"
 # the shell and its core functions: zsh's LICENCE (MIT-Modern-Variant); some completion functions are GPL:
 # Completion/Unix/Command/_darcs (2.0 or later), Linux/Command/_qdbus, openSUSE/Command/_zypper and _osc (GPLv2)
-LICENSE="MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only"
+LICENSE="MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only AND Spencer-86"
 DEPS="ncurses"
 build() {
   local alt=/system/etc/android-linux-tools m
