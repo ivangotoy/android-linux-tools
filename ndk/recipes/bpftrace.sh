@@ -11,8 +11,8 @@ LICENSE="Apache-2.0 AND (LGPL-2.1-only OR BSD-2-Clause) AND MIT"
 DEPS="llvm bcc cereal elfutils xz libpcap"
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
-  alt_source_notices LICENSE.source-notices src/stdlib/include/__stddef_max_align_t.h src/stdlib/include/limits.h \
-    src/stdlib/include/stdarg.h src/stdlib/include/stddef.h src/stdlib/include/stdint.h
+  alt_source_notices LICENSE.source-notices src/stdlib/include/__stddef_max_align_t.h src/stdlib/include/float.h \
+    src/stdlib/include/limits.h src/stdlib/include/stdarg.h src/stdlib/include/stddef.h src/stdlib/include/stdint.h
   rm -rf libbpf
   tar -xf "$DL/$LIBBPF_COMMIT.tar.gz" --no-same-owner
   mv "libbpf-$LIBBPF_COMMIT" libbpf

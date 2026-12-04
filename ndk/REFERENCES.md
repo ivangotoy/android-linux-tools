@@ -202,16 +202,19 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
   build.
 - The lists come from the build trees: files named by dependency files or by objects with defined symbols, minus
   code compiled out (`#if` state, empty objects), archive members no shipped program links, and builder-only tools.
-  Generated files are replaced by their sources (libpcap `grammar.y.in`, nfs-utils `support/export/mount.x`).
-- Licence field: an identifier is added when a listed file is compiled in (a source whose object defines symbols, or
-  a header that such a source includes outside a disabled `#if`), by the clause structure of its notice. Code that is
-  compiled out is not named (as zsh's `Src/compat.c`).
+  Generated files are replaced by their sources (libpcap `grammar.y.in` and `scanner.l`, nfs-utils
+  `support/export/mount.x`).
+- Licence field: an identifier is added when a listed file is compiled in (a source whose object defines a symbol
+  that a shipped program contains, or a header that such a source includes outside a disabled `#if`), by the clause
+  structure of its notice. Code that is compiled out is not named (as zsh's `Src/compat.c`).
 - What the lists leave as it is:
   - co-holder copyright lines without terms of their own are not copied (libtirpc `bindresvport.c`, tcpdump
     `print-ipoib.c`); the file's notice is;
   - cereal's Boost-licensed lines (BSL-1.0 exempts copies in object code);
   - the CMU `ppp.h` terms (iftop, libpcap, tcpdump) and the Sun RPC legend (tcpdump) ship as notices, but have no
-    SPDX identifier and are not in the field.
+    SPDX identifier and are not in the field;
+  - nfs-utils `support/nfs/exports.c` and `xlog.c` have no copyright line: their terms ask to keep "the above
+    copyright notice", and above is only a list of authors.
 
 | Recipe | Files listed | Added to the licence field | Added licence text |
 |---|---|---|---|
@@ -220,7 +223,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | bind | 3 | BSD-2-Clause, BSD-3-Clause | - |
 | binutils | 1 | MIPS | - |
 | bmon | 37 | - | - |
-| bpftrace | 5 | MIT | - |
+| bpftrace | 6 | MIT | - |
 | cereal | 2 | - | - |
 | curl | 2 | ISC | - |
 | dropbear | 22 | - | - |
@@ -230,20 +233,20 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | fio | 2 | BSD-2-Clause | - |
 | gdbserver | 2 | MIT | - |
 | git | 2 | - | - |
-| iftop | 2 | BSD-2-Clause | - |
+| iftop | 8 | BSD-2-Clause, BSD-4-Clause-Shortened, BSD-4-Clause-UC | - |
 | iperf3 | 2 | BSD-2-Clause | - |
 | iproute2 | 1 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
 | iw | 1 | - | - |
 | ldns | 4 | ISC | - |
 | libevent | 6 | - | - |
-| libpcap | 13 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-Shortened | - |
+| libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
 | libtirpc | 52 | BSD-2-Clause | - |
 | liburcu | 4 | - | - |
 | libuv | 8 | BSD-2-Clause, ISC | - |
 | lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | ncdu | 3 | - | - |
-| nfs-utils | 3 | BSD-2-Clause, BSD-3-Clause | - |
+| nfs-utils | 4 | BSD-2-Clause, BSD-3-Clause | - |
 | nmap | 1 | BSD-4-Clause-UC | - |
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
@@ -251,8 +254,8 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | rizin | 66 | ISC | - |
 | rsync | 1 | PostgreSQL | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
-| tcpdump | 98 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
-| tmux | 157 | BSD-2-Clause, BSD-3-Clause | - |
+| tcpdump | 224 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
+| tmux | 161 | BSD-2-Clause, BSD-3-Clause | - |
 | util-linux | 14 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
 | wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |

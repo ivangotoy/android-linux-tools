@@ -185,7 +185,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `jq` | jq | 1.8.2 | static | 1144 | MIT |
 | `bash` | bash | 5.3.20 | static | 1972 | GPL-3.0-or-later |
 | `ncat` | nmap | 7.993 | dynamic | 153 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
-| `iftop` | iftop | 1.0pre4 | dynamic | 426 | GPL-2.0-or-later AND BSD-2-Clause |
+| `iftop` | iftop | 1.0pre4 | dynamic | 426 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-4-Clause-Shortened AND BSD-4-Clause-UC |
 | `tree` | tree | 2.3.2 | static | 369 | GPL-2.0-or-later |
 | `pv` | pv | 1.12.7 | static | 433 | GPL-3.0-or-later |
 | `wg-quick` | wireguard-tools | 1.0.20260223 | dynamic | 29 | GPL-2.0-only AND MIT |

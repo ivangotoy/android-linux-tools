@@ -10,7 +10,8 @@ DEPS="libtirpc libnl libevent util-linux"
 LINKAGE=dynamic
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
-  alt_source_notices LICENSE.source-notices support/export/mount.x support/include/conffile.h support/nfs/conffile.c
+  alt_source_notices LICENSE.source-notices support/export/mount.x support/include/conffile.h \
+    support/include/fsloc.h support/nfs/conffile.c
   # configure checks that mount.nfs does not need: libresolv's res_querydomain (libnfsidmap; bionic has the
   # resolver in libc: an empty libresolv.a) and getrpcbynumber() (in libtirpc, which the check does not link).
   # versionsort() (bionic has none) only orders nfs.conf.d-style drop-in files: alphasort()
