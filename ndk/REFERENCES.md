@@ -1763,7 +1763,7 @@ passwords or `crypt()`, and no `getpass()` in bionic. One root-owned directory u
 and `authorized_keys` out of the read-only `/system` and out of `/data/adb`. Termux's single-user patches do not fit
 a root server that can log in as any Android user, and its gensignkey.c rename() is no longer applied (see above).
 
-### libnl 3.12.0 (library for iw) and iw 6.17 (static)
+### libnl 3.12.0 (library for iw, nfs-utils and bmon) and iw 6.17 (static)
 Sources checked (2026-11-09):
 | Source | Observed |
 |---|---|

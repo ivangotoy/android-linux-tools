@@ -1,4 +1,4 @@
-# libnl-3 and libnl-genl-3 (static) for iw
+# libnl-3 with libnl-genl-3 and libnl-route-3 (static): for iw, nfs-utils (genl) and bmon (route)
 VERSION=3.12.0
 URL=https://github.com/thom311/libnl/releases/download/libnl${VERSION//./_}/libnl-$VERSION.tar.gz
 SHA256=fc51ca7196f1a3f5fdf6ffd3864b50f4f9c02333be28be4eeca057e103c0dd18
