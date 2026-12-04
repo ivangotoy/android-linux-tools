@@ -62,6 +62,8 @@ conf() { sed -n "s/^$1=//p" ndk/build.conf; }
 # private dir and the downloaded-back assets; keeps the exit code
 cleanup() {
     local rc=$? gone=1
+    # a SIGHUP from now on (the terminal closed during cleanup) must not cut cleanup off: ignored, also by its children
+    trap '' HUP
     set +e
     if [ "$PUBLISHED" != 1 ]; then
         [ "$DRAFT_SENT" = 1 ] && gone=0
@@ -110,6 +112,10 @@ cleanup() {
 RELEASE_ID='' PUBLISHED=0 DRAFT_SENT=0 TAG_SENT=0 TAG_PUSHED=0 MAIN_PUSHED=0 COPIED=0
 PRIV=$(mktemp -d)
 trap cleanup EXIT
+# SIGHUP (the terminal of a hand run closed): a trap, so the shell exits through cleanup. Without one, a command
+# substitution that runs a pipeline answers the SIGHUP by sending SIGHUP to the whole process group (the shell has no
+# job control), and that second SIGHUP kills the shell before or while cleanup runs. cleanup ignores HUP.
+trap 'trap "" HUP; exit 129' HUP
 (umask 077 && printf 'Authorization: token %s\n' "$RELEASE_TOKEN" > "$PRIV/auth" &&
     printf 'Authorization: Bearer %s\n' "$GH_RELEASE_TOKEN" > "$PRIV/ghauth")
 

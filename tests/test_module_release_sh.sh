@@ -192,6 +192,14 @@ elif ghmode == "partial": g = {"rel": {"id": 3, "draft": False, "assets": {zipn:
 elif ghmode == "existing_draft": g = {"rel": {"id": 3, "draft": True, "assets": {}}}
 else: g = {"rel": None}
 def gsave(): json.dump(g, open(gp, "w"))
+# ALT_HOLD_CLEANUP=1: the draft check of a cleanup (GET of the release by id) writes $STATE/held and waits for
+# $STATE/go (at most 15 s), so the test can signal the script while its cleanup runs
+def hold():
+    if os.environ.get("ALT_HOLD_CLEANUP") == "1":
+        open(st + "/held", "w").write(str(os.getpid()))
+        for _ in range(150):
+            if os.path.exists(st + "/go"): break
+            __import__("time").sleep(0.1)
 gapi, gup = "https://api.github.com/repos/gh/r", "https://uploads.github.com/repos/gh/r"
 if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "https://github.com/")):
     r = g["rel"]
@@ -218,7 +226,7 @@ if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "ht
         if meth == "PATCH" and ghmode == "patch_lost": r["draft"] = False; gsave(); sys.exit(56)
         if meth == "PATCH": r["draft"] = False; greply({"id": r["id"], "draft": False})
         if meth == "DELETE" and ghmode == "upload_delete_fail": gfail(22)
-        if meth == "GET": greply({"id": r["id"], "draft": r["draft"]})
+        if meth == "GET": hold(); greply({"id": r["id"], "draft": r["draft"]})
         if meth == "DELETE": r["deleted"] = True; gsave(); sys.exit(0)
     if meth == "GET" and url.startswith(f"https://github.com/gh/r/releases/download/{tag}/"):
         name = url.rsplit("/", 1)[1]
@@ -242,6 +250,8 @@ elif meth == "POST" and path == "/releases":
     reply({"id": 7})
 elif meth == "POST" and path.startswith("/releases/7/assets?name="):
     if mode in ("upload_fail", "delete_fail", "tag_delete_fail"): fail(22, '{"message":"upload rejected"}')
+    # upload_slow: the upload hangs (the test signals the release script)
+    if mode == "upload_slow": save(); open(st + "/slow", "w").write(str(os.getpid())); __import__("time").sleep(15)
     name = path.split("=", 1)[1]
     shutil.copy(form.split("@", 1)[1], st + "/asset-" + name)
     s["assets"][str(len(s["assets"]) + 1)] = name
@@ -259,6 +269,7 @@ elif meth == "PATCH" and path == "/releases/7":
     if mode in ("patch_lost", "get_fail"): fail(56)
     reply({"id": 7, "draft": False})
 elif meth == "GET" and path == "/releases/7":
+    hold()
     if mode == "get_fail": fail(7)
     reply({"id": 7, "draft": s["draft"]})
 elif meth == "DELETE" and path == "/releases/7":
@@ -785,6 +796,113 @@ case_release_signal() {
   fi
   rm -rf "$h"
 }
+# Signals to the whole process group, as a terminal sends them (Ctrl-C: INT; terminal closed: HUP) and as a job
+# runner may stop a job (TERM). ALT_PG_START DIR CMD...: run CMD in DIR in a new session (own process group, pid =
+# pgid) with INT, HUP and TERM at their default action (a job started with & by a non-interactive shell inherits INT
+# ignored, and bash cannot trap a signal ignored at its start). Use: VAR=value... python3 -I -c "$ALT_PG_START" ... &
+ALT_PG_START='import os, signal, sys
+for s in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM): signal.signal(s, signal.SIG_DFL)
+os.chdir(sys.argv[1]); os.setsid(); os.execvp(sys.argv[2], sys.argv[2:])'
+# pg_wait PID SECONDS: wait for PID at most SECONDS (past that the status is 124), then for the rest of its process
+# group (a child such as the GitHub copy may still be cleaning up) within the same bound; whatever is left is killed
+pg_wait() {
+  local p=$1 n=$(( $2 * 5 )) rc
+  while kill -0 "$p" 2>/dev/null && [ "$n" -gt 0 ]; do sleep 0.2; n=$((n - 1)); done
+  if kill -0 "$p" 2>/dev/null; then rc=124; else wait "$p" 2>/dev/null; rc=$?; fi
+  while kill -0 -- "-$p" 2>/dev/null && [ "$n" -gt 0 ]; do sleep 0.2; n=$((n - 1)); done
+  kill -KILL -- "-$p" 2>/dev/null
+  [ "$rc" = 124 ] && wait "$p" 2>/dev/null
+  return "$rc"
+}
+# marker H NAME: wait (at most 20 s) until H/state/NAME exists
+marker() { local i; for i in $(seq 100); do [ -s "$1/state/$2" ] && return 0; sleep 0.2; done; return 1; }
+# gh_pg_start H MODE: ci/github-copy.sh by hand in a new session; PG_PID
+gh_pg_start() {
+  GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$1" ok >/dev/null
+  echo "$TAG $(cd "$1/repo" && "$REAL_GIT" rev-parse "$TAG")" >> "$1/state/gh-tags"
+  rm -f "$1/state/slow" "$1/state/held" "$1/state/go"
+  GH_RELEASE_TOKEN=$ghtok PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok \
+    ALT_TEST_GH_TOKEN=$ghtok GH_MODE=$2 GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r \
+    python3 -I -c "$ALT_PG_START" "$1/repo" bash ci/github-copy.sh "$TAG" > "$1/sig.txt" 2>&1 &
+  PG_PID=$!
+}
+# release_pg_start H FORGE_MODE GH_MODE: ci/module-release.sh in a new session; PG_PID
+release_pg_start() {
+  RELEASE_TOKEN=$tok GH_RELEASE_TOKEN=$ghtok PATH="$1/bin:$PATH" TMPDIR="$1/tmp" STATE="$1/state" FORGE_MODE=$2 \
+    REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok GH_MODE=$3 GH_REPO=gh/r GH_TAG_WAIT=5 GH_TAG_POLL=1 \
+    SERVER_URL=https://forge.example.invalid REPOSITORY=o/r ALT_BUILD_CACHE="$1/cache" \
+    python3 -I -c "$ALT_PG_START" "$1/repo" bash ci/module-release.sh > "$1/out.txt" 2>&1 &
+  PG_PID=$!
+}
+# the copy stopped by INT or TERM to its process group while a GitHub request hangs: as case_gh_signal
+case_gh_signal_pg() {
+  local h sig=$1 m=$2 rc; h=$(new_fixture)
+  gh_pg_start "$h" "$m"
+  marker "$h" slow; kill "-$sig" -- "-$PG_PID"
+  pg_wait "$PG_PID" 30; rc=$?
+  if [ "$rc" != 0 ] && [ "$rc" != 124 ] && grep -qF "GitHub copy of release $TAG failed: " "$h/sig.txt" &&
+     grep -qF "$retry_line" "$h/sig.txt" && [ -z "$(ls -A "$h/tmp")" ] &&
+     case "$m" in
+       upload_slow) [ "$(gh_state "$h")" = "deleted " ] && grep -q "deleted the draft release 11 ($TAG) on GitHub" "$h/sig.txt" ;;
+       create_slow) grep -qF "GitHub may hold a draft release for $TAG, check https://github.com/gh/r/releases by hand" "$h/sig.txt" ;;
+     esac; then
+    ok "github copy stopped by $sig to its process group ($m): rc=$rc, failure line with the retry command, the draft $( [ "$m" = upload_slow ] && echo deleted || echo named)"
+  else
+    bad "github copy stopped by $sig to its process group ($m): rc=$rc, GitHub '$(gh_state "$h")', left in TMPDIR '$(ls -A "$h/tmp")': $(tr '\n' ' ' < "$h/sig.txt" | cut -c1-300)"
+  fi
+  rm -rf "$h"
+}
+# the release script stopped by INT, TERM or HUP to its process group after publish: as case_release_signal
+case_release_signal_pg() {
+  local h sig=$1 m=$2 gm=$3 rc st; h=$(new_fixture)
+  release_pg_start "$h" "$m" "$gm"
+  marker "$h" slow; kill "-$sig" -- "-$PG_PID"
+  pg_wait "$PG_PID" 30; rc=$?
+  st=$(gh_state "$h")
+  if [ "$rc" != 0 ] && [ "$rc" != 124 ] && [ "$(draft "$h")" = False ] && grep -qF "bash ci/github-copy.sh $TAG" "$h/out.txt" &&
+     [ -z "$(ls -A "$h/tmp")" ] &&
+     case "$m" in
+       push_main_slow) grep -q "release $TAG is published, but the push of main did not finish" "$h/out.txt" ;;
+       *) [ "$st" = "deleted " ] && grep -q "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed or did not finish" "$h/out.txt" ;;
+     esac; then
+    ok "release stopped by $sig to its process group after publish ($m/$gm): rc=$rc, the hand steps left are named$( [ "$gm" = upload_slow ] && echo ', the GitHub draft is deleted')"
+  else
+    bad "release stopped by $sig to its process group after publish ($m/$gm): rc=$rc, GitHub '$(gh_state "$h")', left in TMPDIR '$(ls -A "$h/tmp")': $(tail -n 3 "$h/out.txt" | tr '\n' ' ' | cut -c1-300)"
+  fi
+  rm -rf "$h"
+}
+# HUP (terminal closed) to the process group. twice: while a request inside $(... | ...) hangs, and again while the
+# cleanup runs (held at its draft check); during: once, while the cleanup of a failed upload runs. Either way the
+# cleanup finishes: the copy deletes its draft and prints the failure line, the release script (before publish)
+# deletes its draft and tag, and neither leaves anything in TMPDIR (the token header files).
+case_hup_pg() {
+  local h what=$1 when=$2 rc ok_state m; h=$(new_fixture)
+  if [ "$when" = twice ]; then m=upload_slow; else m=upload_fail; fi
+  case "$what" in
+    copy) ALT_HOLD_CLEANUP=1 gh_pg_start "$h" "$m" ;;
+    release) ALT_HOLD_CLEANUP=1 release_pg_start "$h" "$m" ok ;;
+  esac
+  if [ "$when" = twice ]; then marker "$h" slow; kill -HUP -- "-$PG_PID"; fi
+  if ! marker "$h" held; then
+    pg_wait "$PG_PID" 1
+    bad "HUP to the process group, $when ($what): the cleanup did not start, left in TMPDIR '$(ls -A "$h/tmp")': $(tail -n 2 "$h/out.txt" "$h/sig.txt" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+    rm -rf "$h"; return
+  fi
+  kill -HUP -- "-$PG_PID" 2>/dev/null
+  touch "$h/state/go"
+  pg_wait "$PG_PID" 30; rc=$?
+  case "$what" in
+    copy) case "$(gh_state "$h")" in deleted*) true ;; *) false ;; esac && grep -qF "GitHub copy of release $TAG failed: " "$h/sig.txt" && grep -qF "$retry_line" "$h/sig.txt" && ok_state=1 ;;
+    release) [ "$(draft "$h")" = deleted ] && [ -z "$(awk '{print $1}' "$h/state/remote-tags" 2>/dev/null)" ] &&
+             grep -q "deleted draft release 7 ($TAG)" "$h/out.txt" && ok_state=1 ;;
+  esac
+  if [ "$rc" != 0 ] && [ "$rc" != 124 ] && [ "${ok_state:-}" = 1 ] && [ -z "$(ls -A "$h/tmp")" ]; then
+    ok "HUP to the process group, $when ($what): rc=$rc, the cleanup finished$( [ "$what" = copy ] && echo ', GitHub draft deleted' || echo ', draft and tag deleted'), nothing left in TMPDIR"
+  else
+    bad "HUP to the process group, $when ($what): rc=$rc, GitHub '$(gh_state "$h")', forge $(draft "$h"), left in TMPDIR '$(ls -A "$h/tmp")': $(tail -n 2 "$h/out.txt" "$h/sig.txt" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+  fi
+  rm -rf "$h"
+}
 case_gh_ok
 case_gh_token
 case_gh_complete
@@ -806,6 +924,17 @@ case_gh_signal create_slow
 case_gh_signal upload_slow
 case_release_signal push_main_slow ok
 case_release_signal ok upload_slow
+for s in INT TERM; do
+  case_gh_signal_pg "$s" create_slow
+  case_gh_signal_pg "$s" upload_slow
+  case_release_signal_pg "$s" push_main_slow ok
+  case_release_signal_pg "$s" ok upload_slow
+done
+case_release_signal_pg HUP ok upload_slow
+for w in twice during; do
+  case_hup_pg copy "$w"
+  case_hup_pg release "$w"
+done
 
 case_build_env
 case_foreign_url

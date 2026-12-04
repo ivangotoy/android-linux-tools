@@ -53,6 +53,8 @@ RID='' CREATED=0 PUBLISHED=0 DONE=0
 # a check by hand when no release id came back
 cleanup() {
     local rc=$?
+    # a SIGHUP from now on (the terminal closed during cleanup) must not cut cleanup off: ignored, also by its children
+    trap '' HUP
     set +e
     if [ "$DONE" != 1 ] && [ "$FAILED" != 1 ]; then
         FAILED=1
@@ -74,6 +76,10 @@ cleanup() {
     exit "$rc"
 }
 trap cleanup EXIT
+# SIGHUP (the terminal of a hand run closed): a trap, so the shell exits through cleanup. Without one, a command
+# substitution that runs a pipeline answers the SIGHUP by sending SIGHUP to the whole process group (the shell has no
+# job control), and that second SIGHUP kills the shell before or while cleanup runs. cleanup ignores HUP.
+trap 'trap "" HUP; exit 129' HUP
 # the header file is this run's own copy: the caller may remove its file while the copy still runs (module-release.sh
 # stopped by a signal removes its private dir), and cleanup still needs it to delete a draft
 if [ -n "${GH_RELEASE_TOKEN:-}" ]; then
