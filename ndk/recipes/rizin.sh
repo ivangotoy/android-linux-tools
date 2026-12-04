@@ -83,10 +83,9 @@ INI
     subprojects/capstone-next/arch/BPF/BPFMapping.c subprojects/capstone-next/arch/M68K/M68KDisassembler.c \
     subprojects/capstone-next/include/capstone/bpf.h subprojects/zstd-1.5.7/lib/common/threading.h \
     subprojects/zstd-1.5.7/lib/common/xxhash.c subprojects/zstd-1.5.7/lib/common/xxhash.h \
-    subprojects/zstd-1.5.7/lib/dictBuilder/divsufsort.h subprojects/zstd-1.5.7/lib/legacy/zstd_v05.c \
-    subprojects/zstd-1.5.7/lib/legacy/zstd_v05.h subprojects/zstd-1.5.7/lib/legacy/zstd_v06.c \
-    subprojects/zstd-1.5.7/lib/legacy/zstd_v06.h subprojects/zstd-1.5.7/lib/legacy/zstd_v07.c \
-    subprojects/zstd-1.5.7/lib/legacy/zstd_v07.h
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v05.c subprojects/zstd-1.5.7/lib/legacy/zstd_v05.h \
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v06.c subprojects/zstd-1.5.7/lib/legacy/zstd_v06.h \
+    subprojects/zstd-1.5.7/lib/legacy/zstd_v07.c subprojects/zstd-1.5.7/lib/legacy/zstd_v07.h
   # licence texts of rizin (REUSE: LICENSES/) and of the bundled subprojects
   for f in LICENSES/*.txt; do cp "$f" "LICENSE.$(basename "$f" .txt)"; done
   cp COPYING.LESSER LICENSE.COPYING.LESSER

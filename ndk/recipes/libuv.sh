@@ -6,8 +6,8 @@ CHECKSUM_SOURCE="detached signature $URL.sign, Santiago Gimeno key 612F0EAD94016
 LICENSE="MIT AND CC-BY-4.0 AND BSD-2-Clause AND ISC"
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
-  alt_source_notices LICENSE.source-notices include/uv/tree.h src/heap-inl.h src/idna.h src/inet.c src/queue.h \
-    src/random.c src/unix/random-devurandom.c src/unix/random-getentropy.c
+  alt_source_notices LICENSE.source-notices include/uv/tree.h src/heap-inl.h src/inet.c src/queue.h src/random.c \
+    src/unix/random-devurandom.c src/unix/random-getentropy.c
   # src/unix/linux.c already disables io_uring for __ANDROID_API__ (seccomp) and statx below API 30
   cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/ndk/build/cmake/android.toolchain.cmake \
     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-$API -DCMAKE_BUILD_TYPE=Release \

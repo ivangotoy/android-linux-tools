@@ -238,20 +238,20 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | iproute2 | 1 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
 | iw | 1 | - | - |
 | ldns | 4 | ISC | - |
-| libevent | 6 | - | - |
+| libevent | 5 | - | - |
 | libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
-| libtirpc | 52 | BSD-2-Clause | - |
+| libtirpc | 48 | BSD-2-Clause | - |
 | liburcu | 4 | - | - |
-| libuv | 8 | BSD-2-Clause, ISC | - |
+| libuv | 7 | BSD-2-Clause, ISC | - |
 | lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | ncdu | 3 | - | - |
-| nfs-utils | 4 | BSD-2-Clause, BSD-3-Clause | - |
+| nfs-utils | 3 | BSD-2-Clause, BSD-3-Clause | - |
 | nmap | 1 | BSD-4-Clause-UC | - |
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
 | ripgrep | 1 | BSD-3-Clause | - |
-| rizin | 66 | ISC | - |
+| rizin | 65 | ISC | - |
 | rsync | 1 | PostgreSQL | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
 | tcpdump | 224 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
