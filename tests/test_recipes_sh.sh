@@ -85,6 +85,28 @@ for c in all missing; do
     *) bad "rizin ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
   esac
 done
+# alt_source_notices (dropbear, e2fsprogs): the copyright and permission comment blocks of the listed files, each
+# under "== FILE"; a listed file without one stops the recipe, naming it. Made-up files: a BSD-style block after a
+# plain comment, a one-line MIT-style block, a file with only a plain comment.
+for r in dropbear e2fsprogs; do
+  for c in all missing; do
+    d="$h/notices-$r-$c"; mkdir -p "$d"
+    printf '%s\n' '/* first comment, no notice */' '/*' ' * Copyright (c) 2001 Example Author' \
+      ' * Redistribution and use in source and binary forms are permitted.' ' */' 'int a;' > "$d/a.c"
+    printf '%s\n' '/* Copyright 1990 Example Board. Permission to use is granted. */' 'int b;' > "$d/b.h"
+    printf '%s\n' '/* plain comment */' 'int c;' > "$d/c.c"
+    files="a.c b.h"; [ "$c" = all ] || files="a.c c.c b.h"
+    out=$(lic_run "notices-$r-$c" ". '$ALT_TREE/ndk/recipes/$r.sh'; alt_source_notices LICENSE.source-notices $files")
+    case "$c:$out" in
+      all:*rc=0) if grep -q '^== a.c$' "$d/LICENSE.source-notices" && grep -q 'Example Author' "$d/LICENSE.source-notices" &&
+                    grep -q '^== b.h$' "$d/LICENSE.source-notices" && ! grep -q 'first comment' "$d/LICENSE.source-notices"; then
+                   ok "$r: header notices of the listed files collected"
+                 else bad "$r: header notices: $(tr '\n' ' ' < "$d/LICENSE.source-notices")"; fi ;;
+      missing:*"no copyright and permission notice in c.c"*rc=[1-9]*) ok "$r: a listed file without a notice stops the recipe" ;;
+      *) bad "$r notices ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
+    esac
+  done
+done
 rm -rf "$h"
 
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series

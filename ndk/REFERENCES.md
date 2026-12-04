@@ -1474,6 +1474,9 @@ Chosen approach:
 - Then `make libs` and only `e2fsck`, `mke2fs`, `tune2fs` and `resize2fs`. Static. The wrappers carry the `-ng`
   suffix. No patches.
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
+- Licences: `NOTICE`, `lib/uuid/COPYING` (the private libuuid), and `LICENSE.source-notices`: the header notices of
+  lib/ss and lib/et (MIT S.I.P.B.), lib/et/com_right.c (Kerberos4kth, BSD-3-Clause) and lib/support/profile.c
+  (MIT Kerberos), collected at build time; a listed file without a notice stops the build.
 
 Why:
 - `qsort_r` (API 36) is in `libc.a` but hidden at API 35: `CONFIG_SITE` says no, and the recipe keeps it explicit.
@@ -1760,6 +1763,11 @@ Chosen approach:
 - Wrapper: as root and without `-r`, `dropbear` runs `mkdir -p -m 700 /data/local/dropbear` and adds `-R`
   (keys generated on the first connection). The module starts nothing.
 - CHECKSUM_SOURCE: `.asc`, Dropbear SSH Release Signing key `F7347EF2EE2E07A267628CA944931494F29C6773`.
+- Licences: `LICENSE` (Matt Johnston's MIT and the notes on the other parts), `libtomcrypt/LICENSE` and
+  `libtommath/LICENSE`, and `LICENSE.source-notices`: the header notices of the linked files whose licence is only in
+  their own header (OpenSSH's scp, atomicio, loginrec, progressmeter, fake-rfc2553 and the strlcpy/strlcat code,
+  BSD-2-Clause and BSD-3-Clause; libcrux ML-KEM and other MIT files), collected at build time; a listed file without
+  a notice stops the build.
 
 Why: Android has no per-user home directories with `.ssh`, no usable `pw_shell`, no `/etc/shells`, no shadow
 passwords or `crypt()`, and no `getpass()` in bionic. One root-owned directory under `/data/local` keeps host keys
