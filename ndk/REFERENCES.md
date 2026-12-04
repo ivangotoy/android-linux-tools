@@ -201,7 +201,8 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
   files a recipe lists into `LICENSE.source-notices`. A listed file that is missing or has no such block stops the
   build.
 - The lists come from the build trees: files named by dependency files or by objects with defined symbols, minus
-  code compiled out (`#if` state, empty objects), archive members no shipped program links, and builder-only tools.
+  code compiled out (`#if` state, empty objects), archive members no shipped program links, headers that only such
+  members (or sources that are not built) include, and builder-only tools.
   Generated files are replaced by their sources (libpcap `grammar.y.in` and `scanner.l`, nfs-utils
   `support/export/mount.x`).
 - Licence field: an identifier is added when a listed file is compiled in (a source whose object defines a symbol
