@@ -53,6 +53,8 @@ json.dump({"version": tag, "versionCode": 909001, "zipUrl": f"{url}/releases/dow
 json.dump({"version": tag, "versionCode": 909001, "host_check_errors": 0, "zip_bytes": os.path.getsize(z),
            "unpacked_mb": 0.1, "tools": tools}, open("dist/MANIFEST-v2.json", "w"))
 PY
+# ./build-ndk.sh mounts the clone into the builder: no file in it may hold a token
+grep -rlF -e "$ALT_TEST_TOKEN" -e "$ALT_TEST_GH_TOKEN" . > "$STATE/build-tokenfiles" 2>/dev/null || true
 cd dist && sha256sum android-linux-tools-v9.9-r1.zip > android-linux-tools-v9.9-r1.zip.sha256
 env > "$STATE/build-env"
 EOF
@@ -369,8 +371,6 @@ case_token() {
     bad "token ($m): calls without the token from a private file or the environment: $(echo "$bad_calls" | head -3)"
   elif [ -n "$(ls -A "$h/tmp")" ]; then
     bad "token ($m): left in TMPDIR: $(ls -A "$h/tmp")"
-  elif [ -n "$(cd "$h/repo/.work" 2>/dev/null && ls -d priv.* ghpriv.* 2>/dev/null)" ]; then
-    bad "token ($m): private dir left in the clone: $(cd "$h/repo/.work" && ls -d priv.* ghpriv.*)"
   else
     ok "token ($m, rc=$rc): not in $(grep -c '^curl\|^git' "$h/state/argv") git/curl command lines or the output; $calls forge calls authenticated off argv"
   fi
@@ -385,8 +385,10 @@ case_build_env() {
     bad "build env: the stub build did not run (rc=$rc): $(tail -n 2 "$h/out.txt")"
   elif grep -v -e '^ALT_TEST_TOKEN=' -e '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF -e "$tok" -e "$ghtok"; then
     bad "build env: a token is in the environment of ./build-ndk.sh: $(grep -v -e '^ALT_TEST_TOKEN=' -e '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -F -e "$tok" -e "$ghtok" | cut -d= -f1 | tr '\n' ' ')"
+  elif [ -s "$h/state/build-tokenfiles" ]; then
+    bad "build env: a file in the clone holds a token while ./build-ndk.sh runs: $(tr '\n' ' ' < "$h/state/build-tokenfiles")"
   else
-    ok "build env: ./build-ndk.sh runs without the token in its environment (rc=$rc)"
+    ok "build env: ./build-ndk.sh runs without the token in its environment or in a file of the clone (rc=$rc)"
   fi
   rm -rf "$h"
 }
@@ -940,23 +942,22 @@ done
 
 # A CI cancel: forgejo-runner (host executor) sends SIGKILL to the step's process group, so no trap runs. KILL while the
 # release's upload hangs (tag pushed, draft on the forge) or while the GitHub copy's draft request hangs (release
-# published): no token file is left in TMPDIR (they are in the clone's .work); the next run in the same clone removes
-# them and stops at "tag exists" before any forge write
+# published): the private token directories stay in TMPDIR; the next run removes them and stops at "tag exists" before
+# any forge write
 case_kill_pg() {
   local h m=$1 gm=$2 rc w0 w1 left; h=$(new_fixture)
   release_pg_start "$h" "$m" "$gm"
   marker "$h" slow; kill -KILL -- "-$PG_PID"
   pg_wait "$PG_PID" 30
-  left=$(cd "$h/repo/.work" 2>/dev/null && ls -d priv.* ghpriv.* 2>/dev/null | tr '\n' ' ')
+  left=$(ls -A "$h/tmp" | tr '\n' ' ')
   w0=$(grep -cE '^(POST|PATCH|DELETE|push) ' "$h/state/calls")
   rm -f "$h/state/slow"
   rc=$(run_release "$h" ok)
   w1=$(grep -cE '^(POST|PATCH|DELETE|push) ' "$h/state/calls")
-  if [ -z "$(ls -A "$h/tmp")" ] && [ -n "$left" ] && [ "$rc" != 0 ] && grep -qF "tag $TAG exists" "$h/out.txt" &&
-     [ "$w0" = "$w1" ] && [ -z "$(cd "$h/repo/.work" && ls -d priv.* ghpriv.* 2>/dev/null)" ]; then
-    ok "killed release ($m/$gm): no token file in TMPDIR; the next run removes the clone's (${left% }) and stops at 'tag exists' with no forge write"
+  if [ -n "$left" ] && [ -z "$(ls -A "$h/tmp")" ] && [ "$rc" != 0 ] && grep -qF "tag $TAG exists" "$h/out.txt" && [ "$w0" = "$w1" ]; then
+    ok "killed release ($m/$gm): the next run removes what it left in TMPDIR (${left% }) and stops at 'tag exists' with no forge write"
   else
-    bad "killed release ($m/$gm): TMPDIR '$(ls -A "$h/tmp")', left '$left', rerun rc=$rc, writes $w0->$w1, .work '$(ls -A "$h/repo/.work" | tr '\n' ' ')': $(tail -n 2 "$h/out.txt" | tr '\n' ' ' | cut -c1-200)"
+    bad "killed release ($m/$gm): left '$left', after the rerun '$(ls -A "$h/tmp" | tr '\n' ' ')', rerun rc=$rc, writes $w0->$w1: $(tail -n 2 "$h/out.txt" | tr '\n' ' ' | cut -c1-200)"
   fi
   rm -rf "$h"
 }
