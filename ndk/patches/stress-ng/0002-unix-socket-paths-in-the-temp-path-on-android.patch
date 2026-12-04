@@ -6,7 +6,8 @@ syscall stressor's client socket is /tmp/stress-ng-client-<pid> (stress-syscall.
 fails with ENOENT: the sockfd stressor fails on every device and the syscall stressor records errors for its socket
 calls. On Android both names are made in the temp-path (--temp-path, default the current directory, where the other
 stressors put their files; stress-ng refuses to start when it is not writable). A temp-path too long for sun_path
-(107 bytes) fails the stressor with a message instead of binding a truncated name.
+(107 bytes) fails the socket stressors with a message instead of binding a truncated name; in the syscall stressor
+that socket call returns an error and the stressor goes on.
 
 Source: written for android-linux-tools (upstream master has the same /tmp names)
 
