@@ -412,7 +412,8 @@ against AOSP main for Android 15-17 (2026-11-08):
   `network users add`, `network route add`, `network destroy`, `interface setcfg`, `interface setmtu`,
   `interface ipv6 <if> enable` all exist; `resolver setnetdns` does not, but android.c uses it only when
   `libbinder_ndk.so` cannot be loaded (never on Android 10+). `server/Android.bp` still builds `ndc`.
-- The wg-quick for `wg` and the awg-quick for `awg` differ only in names (see amneziawg-tools).
+- The wg-quick for `wg` and the awg-quick for `awg` are separate programs of their own tools (awg-quick also
+  starts amneziawg-go and has the module's kernel-link-type patch; see amneziawg-tools).
 
 ### amneziawg-tools 3.1.20260812 (awg, awg-quick)
 Sources checked:
@@ -742,7 +743,8 @@ Chosen approach:
   --with-build-cc=gcc --with-default-terminfo-dir=/system/etc/android-linux-tools/share/terminfo
   --with-terminfo-dirs=/system/etc/android-linux-tools/share/terminfo:/system/etc/terminfo --disable-termcap --disable-db-install
   --without-gpm --disable-stripping`.
-- Only include/ and ncurses/ are built and installed. Compatibility links are added: `libncurses.a`,
+- Only include/, ncurses/ and misc/ (`install.libs`: `ncurses-config` and the `.pc` files) are built and
+  installed. Compatibility links are added: `libncurses.a`,
   `libtinfo(w).a`, `ncurses.pc`, and `include/ncurses(w)/`.
 - No patches. CHECKSUM_SOURCE: GNU `.sig`, Thomas E. Dickey key `19882D92DDA4C400C22C0D56CC2AF4472167BE03`.
 
@@ -2207,8 +2209,8 @@ NO_RUST NO_INSTALL_HARDLINKS`, `PTHREAD_LIBS=` (pthreads are in bionic's libc), 
   name. `git-upload-pack`, `git-receive-pack` and `git-upload-archive` are wrappers (`git upload-pack ...`) for the
   remote side of ssh transfers.
 - Patch 0001: bionic has no thread cancellation (`pthread_setcancelstate`); a no-op for run-command.c.
-- Not built: Perl/Python/Tcl parts, `git-http-push` (expat), `git-imap-send`, `git-daemon`, `git-shell`, the ftp
-  helper names, gettext.
+- Not built: Perl/Python/Tcl parts, `git-http-push` (expat), the ftp helper names, gettext. Built but not
+  shipped: `git-imap-send`, `git-daemon`, `git-shell`.
 
 ### ripgrep 15.2.0 (rg) and fd 10.5.2 (dynamic)
 | Source | Observed |
@@ -2758,7 +2760,8 @@ optional libraries that `Makefile.config` probes by linking, only the NDK's zlib
   one of the two names undefined).
 - Patch 0002: the AF_UNIX socket names of the socket stressors (`core-net.c`; `sockfd`, and `sock`, `udp`, `dccp`
   with the unix domain) and of the syscall stressor's client socket are made in the temp-path instead of `/tmp`;
-  a name longer than `sun_path` fails the stressor with a message.
+  a name longer than `sun_path` fails the socket stressors with a message (the syscall stressor's measurement of
+  that call returns an error and the stressor goes on).
 - Licence: `COPYING` (GPL-2.0); the sources are GPL-2.0-or-later.
 
 Why:
