@@ -16,6 +16,12 @@ build() {
   local alt=/system/etc/android-linux-tools m
   # LICENSE*: collected into the licence directory by build.sh
   install -m 0644 "$DL/GPL-2.0-only.txt" LICENSE.GPL-2.0.txt
+  # the notices of linked files with their own authors (zsh-style terms with another copyright holder, the BSD code
+  # in compat.c and openssh_bsd_setres_id.c, Henry Spencer's in pattern.c): only in their headers
+  alt_source_notices LICENSE.source-notices Src/compat.c Src/pattern.c Src/openssh_bsd_setres_id.c \
+    Src/Zle/textobjects.c Src/Modules/attr.c Src/Modules/curses.c Src/Modules/datetime.c Src/Modules/langinfo.c \
+    Src/Modules/mapfile.c Src/Modules/nearcolor.c Src/Modules/param_private.c Src/Modules/regex.c \
+    Src/Modules/terminfo.c
   # configure's run tests cannot run in a cross build and would take their pessimistic answers (no 64-bit integer
   # type, no named FIFOs, ...): the answers for aarch64 bionic. rlim_t: Termux packages/zsh's values.
   configure_std --disable-dynamic --enable-multibyte --with-term-lib=ncursesw --disable-gdbm --disable-pcre \
@@ -46,4 +52,20 @@ build() {
   mkdir -p "$OUT/data/rt/zsh/share"
   cp -a "$d$alt/share/zsh" "$OUT/data/rt/zsh/share/zsh"
   [ -z "$(find "$OUT/data/rt/zsh" ! -type f ! -type d)" ]
+}
+# alt_source_notices OUT FILE...: the copyright and permission notices (comment blocks with "Copyright" and
+# "Redistribution" or "permission") of linked source files whose licence is only in their headers, each under a
+# "== FILE" line, into OUT; a listed file without such a block stops the build (a source bump moved the notice)
+alt_source_notices() {
+  local out=$1 f n
+  shift
+  : > "$out"
+  for f in "$@"; do
+    n=$(LC_ALL=C awk '/\/\*/{b=""; c=1} c{b=b $0 "\n"} /\*\//{if (c && b ~ /Copyright/ && tolower(b) ~ /redistribution|permission/) printf "%s", b; c=0}' "$f")
+    if [ -z "$n" ]; then
+      echo "no copyright and permission notice in $f" >&2
+      exit 1
+    fi
+    printf '== %s\n%s\n\n' "$f" "$n" >> "$out"
+  done
 }

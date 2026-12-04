@@ -85,10 +85,10 @@ for c in all missing; do
     *) bad "rizin ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
   esac
 done
-# alt_source_notices (dropbear, e2fsprogs): the copyright and permission comment blocks of the listed files, each
+# alt_source_notices (dropbear, e2fsprogs, zsh): the copyright and permission comment blocks of the listed files, each
 # under "== FILE"; a listed file without one stops the recipe, naming it. Made-up files: a BSD-style block after a
 # plain comment, a one-line MIT-style block, a file with only a plain comment.
-for r in dropbear e2fsprogs; do
+for r in dropbear e2fsprogs zsh; do
   for c in all missing; do
     d="$h/notices-$r-$c"; mkdir -p "$d"
     printf '%s\n' '/* first comment, no notice */' '/*' ' * Copyright (c) 2001 Example Author' \
