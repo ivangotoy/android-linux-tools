@@ -13,7 +13,7 @@ DEPS="libcap-ng"
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
   alt_source_notices LICENSE.source-notices include/logindefs.h include/xxhash.h lib/crc64.c lib/logindefs.c \
-    lib/xxhash.c libuuid/src/gen_uuid.c libuuid/src/pack.c libuuid/src/parse.c libuuid/src/unpack.c \
+    lib/xxhash.c libuuid/src/gen_uuid.c libuuid/src/pack.c libuuid/src/unpack.c \
     libuuid/src/uuid.h libuuid/src/uuidP.h libuuid/src/uuidd.h sys-utils/rfkill.c term-utils/script.c
   # no --disable-all-programs: findmnt has no --enable switch and would stay disabled; only the
   # programs below (and the libraries they need) are built by make

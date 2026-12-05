@@ -77,11 +77,11 @@ INI
     librz/include/rz_util/ht_uu.h librz/include/rz_util/rz_set.h librz/magic/magic-common.c librz/magic/magic-load.c \
     librz/magic/magic-test.c librz/util/base85.c librz/util/ht/ht_inc.c librz/util/ht/ht_pp.c librz/util/ht/ht_pu.c \
     librz/util/ht/ht_sp.c librz/util/ht/ht_ss.c librz/util/ht/ht_su.c librz/util/ht/ht_up.c librz/util/ht/ht_uu.c \
-    librz/util/rbtree.c librz/util/sdb/src/diff.c librz/util/sdb/src/text.c librz/util/set.c librz/util/skiplist.c \
+    librz/util/rbtree.c librz/util/sdb/src/text.c librz/util/set.c librz/util/skiplist.c \
     subprojects/capstone-next/MCAsmInfo.h subprojects/capstone-next/arch/BPF/BPFConstants.h \
     subprojects/capstone-next/arch/BPF/BPFDisassembler.c subprojects/capstone-next/arch/BPF/BPFInstPrinter.c \
     subprojects/capstone-next/arch/BPF/BPFMapping.c subprojects/capstone-next/arch/M68K/M68KDisassembler.c \
-    subprojects/capstone-next/include/capstone/bpf.h subprojects/zstd-1.5.7/lib/common/threading.h \
+    subprojects/capstone-next/include/capstone/bpf.h \
     subprojects/zstd-1.5.7/lib/common/xxhash.c subprojects/zstd-1.5.7/lib/common/xxhash.h \
     subprojects/zstd-1.5.7/lib/legacy/zstd_v05.c subprojects/zstd-1.5.7/lib/legacy/zstd_v05.h \
     subprojects/zstd-1.5.7/lib/legacy/zstd_v06.c subprojects/zstd-1.5.7/lib/legacy/zstd_v06.h \

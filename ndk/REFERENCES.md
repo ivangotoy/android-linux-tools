@@ -252,12 +252,12 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
 | ripgrep | 1 | BSD-3-Clause | - |
-| rizin | 65 | ISC | - |
+| rizin | 63 | ISC | - |
 | rsync | 1 | PostgreSQL | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
 | tcpdump | 225 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
 | tmux | 161 | BSD-2-Clause, BSD-3-Clause | - |
-| util-linux | 14 | - | - |
+| util-linux | 13 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
 | wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
 | zsh | 13 | Spencer-86 | - |
