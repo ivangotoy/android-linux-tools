@@ -209,6 +209,13 @@ PY
 if [ "$e2" = none-of-8 ]; then ok "REFERENCES.md e2fsprogs names all 8 programs the recipe installs"
 else bad "REFERENCES.md e2fsprogs build notes miss: $e2"; fi
 
+# iftop 0004: the cancel it skips (iftop.c pthread_cancel(thread)) is of the packet_loop thread made at iftop.c:822;
+# the resolver threads are other, local threads (resolver.c): the header, the patch comment and REFERENCES.md say so
+p2=$(grep -c 'resolver thread' "$ALT_TREE/ndk/patches/iftop/0004-no-pthread_cancel-on-bionic.patch")
+p2r=$(grep -c 'packet capture thread' "$ALT_TREE/ndk/patches/iftop/0004-no-pthread_cancel-on-bionic.patch")
+r2=$(sed -n '/^### iftop/,/^### /p' "$ALT_TREE/ndk/REFERENCES.md" | grep -c 'cancel of the$\|packet capture thread, `packet_loop`')
+if [ "$p2" = 0 ] && [ "$p2r" = 2 ] && [ "$r2" = 2 ]; then ok "iftop 0004 names the cancelled thread as packet_loop (patch header, comment, REFERENCES.md)"
+else bad "iftop 0004 thread name: 'resolver thread' x$p2, 'packet capture thread' x$p2r in the patch, REFERENCES.md x$r2"; fi
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

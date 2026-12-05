@@ -2,8 +2,8 @@ Subject: build without pthread_cancel() (bionic)
 
 Why: bionic does not implement pthread_cancel()/pthread_testcancel(). configure's POSIX threads
 probe (config/pthread.c, pasted into configure) uses them, so configure aborts with "can't figure
-out how to compile with POSIX threads"; iftop.c only cancels the resolver thread right before
-main() returns, which process exit does anyway. On __ANDROID__ the probe detaches the worker
+out how to compile with POSIX threads"; iftop.c only cancels the packet capture thread (packet_loop)
+right before main() returns, which process exit does anyway. On __ANDROID__ the probe detaches the worker
 instead and iftop.c skips the cancel.
 Source: written for this module, after the survey of Zackptg5/Cross-Compiled-Binaries-Android,
 which instead emulates pthread_cancel with a signal (build_script/patches/Bpthread.h); not doing
@@ -42,7 +42,7 @@ that keeps the change to two #ifdefs.
      }
  
 +#ifndef __ANDROID__
-+    /* bionic has no pthread_cancel(); the resolver thread ends when main() returns */
++    /* bionic has no pthread_cancel(); the packet capture thread ends when main() returns */
      pthread_cancel(thread);
 +#endif
  

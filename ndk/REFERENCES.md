@@ -1442,7 +1442,7 @@ Chosen approach:
 - Patches 0001-0003: buildroot's at fcf8bdc6, unchanged.
 - Patch `iftop/0004-no-pthread_cancel-on-bionic.patch` is written for this module. On `__ANDROID__`, configure's
   POSIX threads probe detaches the worker instead of cancelling it, and iftop.c skips the final cancel of the
-  resolver thread (process exit does that anyway).
+  packet capture thread, `packet_loop` (process exit does that anyway).
 - CHECKSUM_SOURCE: upstream publishes no checksum or signature. The sha256 was pinned at download and is the same
   file as Alpine community/iftop.
 
