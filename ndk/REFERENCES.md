@@ -260,6 +260,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | util-linux | 14 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
 | wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
+| zsh | 13 | Spencer-86 | - |
 | zstd | 5 | MIT | - |
 
 ### Source verification

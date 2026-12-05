@@ -135,6 +135,29 @@ done
 if [ -n "$users" ] && [ -z "$bad_users" ]; then
   ok "alt_source_notices: the $(echo "$users" | wc -w) recipes that call it use env.sh's and write each LICENSE.* once"
 else bad "alt_source_notices users:${bad_users:- none found}"; fi
+# ndk/REFERENCES.md "Header notices of compiled files": one table row per recipe that calls alt_source_notices, and
+# its "Files listed" count is the number of files the call lists
+rows=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+calls = {}
+for f in sorted(os.listdir(os.path.join(tree, 'ndk', 'recipes'))):
+    s = open(os.path.join(tree, 'ndk', 'recipes', f)).read().replace('\\\n', ' ')
+    for line in s.splitlines():
+        m = re.match(r'\s*alt_source_notices\s+\S+\s+(.*)$', line)
+        if m:
+            calls[f[:-3]] = calls.get(f[:-3], 0) + len(m.group(1).split())
+ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
+sec = ref.split('### Header notices of compiled files', 1)[1].split('\n### ', 1)[0]
+table = {m.group(1): int(m.group(2)) for m in re.finditer(r'^\| ([a-z0-9_-]+) \| (\d+) \|', sec, re.M)}
+for r in sorted(set(calls) | set(table)):
+    if calls.get(r) != table.get(r):
+        print('%s(list %s, table %s)' % (r, calls.get(r, 'none'), table.get(r, 'none')))
+PY
+)
+if [ -z "$rows" ]; then
+  ok "REFERENCES.md header-notice table: one row per alt_source_notices recipe, with its file count"
+else bad "REFERENCES.md header-notice table differs from the recipes: $(echo "$rows" | tr '\n' ' ')"; fi
 rm -rf "$h"
 
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
