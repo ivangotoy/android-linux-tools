@@ -158,6 +158,38 @@ PY
 if [ -z "$rows" ]; then
   ok "REFERENCES.md header-notice table: one row per alt_source_notices recipe, with its file count"
 else bad "REFERENCES.md header-notice table differs from the recipes: $(echo "$rows" | tr '\n' ' ')"; fi
+# the header-notice lists hold the files whose notices the linked code carries (liburcu's Boehm-GC uatomic headers,
+# tcpdump's print-rx.c) and not files that no shipped program links: rizin's sdb diff.c and zstd threading.h,
+# util-linux's libuuid parse.c, dropbear's objects that compile empty, zsh's openssh_bsd_setres_id.c and e2fsprogs'
+# com_right.c; liburcu also ships the Boehm-GC text
+lists=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+want = {'liburcu': ['include/urcu/uatomic/aarch64.h', 'include/urcu/uatomic/generic.h'], 'tcpdump': ['print-rx.c']}
+drop = {'rizin': ['librz/util/sdb/src/diff.c', 'subprojects/zstd-1.5.7/lib/common/threading.h'],
+        'util-linux': ['libuuid/src/parse.c'],
+        'dropbear': ['src/progressmeter.c', 'src/fake-rfc2553.c', 'src/svr-authpam.c', 'src/gcm.c', 'src/cli-readconf.c'],
+        'zsh': ['Src/openssh_bsd_setres_id.c'], 'e2fsprogs': ['lib/et/com_right.c']}
+for r in sorted(set(want) | set(drop)):
+    s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read().replace('\\\n', ' ')
+    files = set()
+    for line in s.splitlines():
+        m = re.match(r'\s*alt_source_notices\s+\S+\s+(.*)$', line)
+        if m:
+            files.update(m.group(1).split())
+    for f in want.get(r, []):
+        if f not in files:
+            print('%s(lacks %s)' % (r, f))
+    for f in drop.get(r, []):
+        if f in files:
+            print('%s(lists %s)' % (r, f))
+    if r == 'liburcu' and not re.search(r'^\s*cp LICENSES/LicenseRef-Boehm-GC\.txt LICENSE\.LicenseRef-Boehm-GC\.txt$', s, re.M):
+        print('liburcu(no LicenseRef-Boehm-GC text)')
+PY
+)
+if [ -z "$lists" ]; then
+  ok "header-notice lists: linked notices listed (liburcu uatomic, tcpdump print-rx.c), unlinked files not"
+else bad "header-notice lists: $(echo "$lists" | tr '\n' ' ')"; fi
 rm -rf "$h"
 
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
