@@ -277,6 +277,37 @@ PY
 if [ -z "$fld" ]; then ok "licence fields name the licences of the linked code the test lists"
 else bad "licence fields lack: $(echo "$fld" | tr '\n' ' ')"; fi
 
+# REFERENCES.md quoted build lines carry these recipe options: htop's two cache answers, wg-quick's (and so
+# awg-quick's) -D_GNU_SOURCE, libuv's -DBUILD_TESTING=OFF, lldb-server's llvm-min-tblgen and vim's empty
+# vim_cv_uname_r_output= (outside the survey tables; each option must still be in its recipe)
+d2=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
+want = [('htop', r'^### htop ', ['ac_cv_header_execinfo_h=no', 'ac_cv_search_backtrace=no']),
+        ('wireguard-tools', r'^### wireguard-tools ', ['-D_GNU_SOURCE']),
+        ('libuv', r'^### libuv ', ['-DBUILD_TESTING=OFF']),
+        ('lldb-server', r'^### lldb-server ', ['llvm-min-tblgen']),
+        ('vim', r'^### Vim ', ['vim_cv_uname_r_output='])]
+for r, head, toks in want:
+    rec = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read()
+    m = re.search(head, ref, re.M)
+    if not m:
+        print('%s: section not found' % r)
+        continue
+    j = ref.find('\n### ', m.start() + 1)
+    sec = '\n'.join(l for l in ref[m.start():j if j > 0 else None].splitlines() if not l.startswith('|'))
+    words = set(re.findall(r'[^\s`,;()]+', sec))
+    for t in toks:
+        if t not in rec:
+            print('%s: recipe lacks %s' % (r, t))
+        elif t not in words:
+            print('%s: %s' % (r, t))
+PY
+) || d2="python step failed: $d2"
+if [ -z "$d2" ]; then ok "REFERENCES.md build quotes of htop, wg-quick, libuv, lldb-server and vim carry the recipe options"
+else bad "REFERENCES.md build quotes miss: $(echo "$d2" | tr '\n' ' ')"; fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

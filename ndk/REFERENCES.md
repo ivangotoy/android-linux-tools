@@ -468,7 +468,7 @@ Sources checked:
 | buildroot, OpenWrt | 1.0.20260223, `make -C src`, no patches |
 | Upstream | ships src/wg-quick/android.c (the Android wg-quick: "a shell script written in C"); wireguard-android builds the same file as libwg-quick.so for its root/kernel backend |
 
-Chosen approach: `make -C src wg PLATFORM=linux`; then `wg-quick` = `$CC $CFLAGS -std=gnu11 -o wg-quick
+Chosen approach: `make -C src wg PLATFORM=linux`; then `wg-quick` = `$CC $CFLAGS $CPPFLAGS -std=gnu11 -D_GNU_SOURCE -o wg-quick
 src/wg-quick/android.c $LDFLAGS -ldl` with upstream's default config search paths (`/data/misc/wireguard`,
 `/data/data/com.wireguard.android/files`). `LINKAGE=dynamic`: wg resolves endpoint host names with
 `getaddrinfo`, and wg-quick `dlopen()`s `libbinder_ndk.so`. No patches. CHECKSUM_SOURCE: cgit signed snapshot
@@ -715,7 +715,7 @@ Sources checked:
 | buildroot, OpenWrt, Alpine | shared library builds [U] |
 
 Chosen approach: CMake with the NDK toolchain file (as for mbedtls), `-DLIBUV_BUILD_SHARED=OFF
--DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF`; only `libuv.a` and the headers are kept, plus a written
+-DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF -DBUILD_TESTING=OFF`; only `libuv.a` and the headers are kept, plus a written
 `libuv.pc` (the static-only install has just `libuv-static.pc`; BIND asks for `libuv`). No patches.
 CHECKSUM_SOURCE: `.sign`, Santiago Gimeno key `612F0EAD9401622379DF4402F28C3C8DA33C03BE`.
 
@@ -1085,9 +1085,11 @@ Sources checked:
 | buildroot | 3.5.1, hash from upstream `.sha256`, no patches |
 | Zackptg5 | htop 3.2.2 `--enable-static --enable-unicode`, removes `-rdynamic` from Makefile.am, `ffsl` -> `__builtin_ffsl` |
 
-Chosen approach: `LIBS=-lm configure_std --enable-unicode --disable-sensors --disable-delayacct
+Chosen approach: `ac_cv_header_execinfo_h=no ac_cv_search_backtrace=no LIBS=-lm configure_std --enable-unicode --disable-sensors --disable-delayacct
 --disable-capabilities --disable-hwloc --disable-unwind --enable-affinity`, then `make`. Static, with the phase-1
-ncursesw. No patches. CHECKSUM_SOURCE: `htop-3.5.3.tar.xz.sha256` published in the GitHub release.
+ncursesw. No patches. The two cache answers hide `execinfo.h`: with it, htop links `backtrace_symbols()`, which
+in the static libc.a needs `dladdr()` from libdl, and crash-handler backtraces are not needed.
+CHECKSUM_SOURCE: `htop-3.5.3.tar.xz.sha256` published in the GitHub release.
 
 Why:
 - `LIBS=-lm`: `pow`/`log10` live in `libm.a`. configure's `ceil()` probe is satisfied by a compiler builtin, so
@@ -2212,7 +2214,7 @@ recipe (symbol helpers for bpftrace) stays as it is. Upstream's Makefile with `A
 Chosen approach: a recipe of its own (`lldb-server.sh`) on the LLVM tarball that the llvm recipe pins, with its own
 build directories. The llvm recipe (BPF-only static libraries for bpftrace) is not changed, so bpftrace links the
 same libraries as before. `LLVM_ENABLE_PROJECTS="clang;lldb"` (lldb requires clang), `LLVM_TARGETS_TO_BUILD=AArch64`,
-Python, Lua, libedit, curses, lzma and libxml2 off; native `llvm-tblgen`, `clang-tblgen` and `lldb-tblgen` first with
+Python, Lua, libedit, curses, lzma and libxml2 off; native `llvm-min-tblgen`, `llvm-tblgen`, `clang-tblgen` and `lldb-tblgen` first with
 the builder's g++ (`LLVM_NATIVE_TOOL_DIR`); then only the `lldb-server` ninja target, linked static like the NDK's.
 
 ### libtirpc 1.3.8 and nfs-utils 2.9.2 (mount.nfs, mount.nfs4, umount.nfs, umount.nfs4; dynamic)
@@ -2532,7 +2534,7 @@ Why:
 Chosen approach: the GitHub tag archive `v9.2.1355`, `configure_std --datadir=/system/etc/android-linux-tools/share
 --with-features=huge --enable-gui=no --without-x --disable-netbeans --with-tlib=ncursesw --disable-libsodium
 --disable-canberra --enable-fail-if-missing --with-compiledby=android-linux-tools`, Termux's cross answers and
-`vim_cv_uname_output=Linux vim_cv_uname_m_output=aarch64`. Make variables `VIMRTDIR=` and
+`vim_cv_uname_output=Linux vim_cv_uname_r_output= vim_cv_uname_m_output=aarch64`. Make variables `VIMRTDIR=` and
 `VIMRUNTIMEDIR=$ALTDIR/share/vim`, so `$VIM` and `$VIMRUNTIME` are both `$ALTDIR/share/vim`. Runtime files from
 upstream's `make installruntime` (DESTDIR), copied to `$ALTDIR/share/vim` (no symlinks). No patches.
 - `src/auto/pathdef.c` records the compile and link command lines for `:version`; they contain build paths. The
