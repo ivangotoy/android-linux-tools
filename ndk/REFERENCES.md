@@ -1047,7 +1047,8 @@ Chosen approach:
 - blkid is installed as the wrapper `blkid-ng`.
 - Patch `util-linux/0001-libmount-versionsort-from-termux.patch`: Termux `versionsort.patch` at 433f5e9e (the
   strverscmp comes from musl, MIT). It is rebased to 2.42.4, and strverscmp is made static so it cannot clash with
-  a libc definition.
+  a libc definition. musl's `COPYRIGHT` (MIT, Rich Felker et al.) ships as `LICENSE.musl-COPYRIGHT`, from the
+  pinned musl 1.2.5 release tarball (as for cifs-utils).
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 
 Why:
@@ -1798,6 +1799,9 @@ Chosen approach:
   libcap so mount.cifs drops capabilities as upstream intends), `ac_cv_func_malloc_0_nonnull=yes
   ac_cv_func_realloc_0_nonnull=yes` (as Nix for cross), `make mount.cifs`.
 - CHECKSUM_SOURCE: `.asc`, cifs-utils Distribution Verification Key `C699981A31F338706C817650DF5BA9D30642D5A0`.
+- Licences: `COPYING` (GPL-3.0) and `LICENSE.musl-COPYRIGHT`, musl's `COPYRIGHT` (MIT, Rich Felker et al.) for
+  the musl-derived `android_compat.c`, from the musl 1.2.5 release tarball (pinned by sha256; only `COPYRIGHT`
+  is used, the same file as at tag v1.2.5).
 
 Why: v2.0 left mount.cifs on Alpine because of talloc and the missing addmntent/getpass. talloc is kept (it is
 used by the DFS cldap ping in `resolve_host`), not patched out. Many Android kernels lack `CONFIG_CIFS`.

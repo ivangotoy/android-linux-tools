@@ -246,6 +246,34 @@ PY
 ) || d1="python step failed: $d1"
 if [ -z "$d1" ]; then ok "REFERENCES.md ncurses and nfs-utils configure quotes name every configure_std flag of the recipes"
 else bad "REFERENCES.md configure quotes miss: $(echo "$d1" | tr '\n' ' ')"; fi
+# cifs-utils and util-linux compile code from musl (their patches 0001): both pin the musl release tarball and
+# ship its COPYRIGHT (holder line and MIT terms) as LICENSE.musl-COPYRIGHT
+mu=$(for r in cifs-utils util-linux; do
+  f="$ALT_TREE/ndk/recipes/$r.sh"
+  grep -qF 'https://musl.libc.org/releases/musl-1.2.5.tar.gz a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4' "$f" &&
+    grep -qF 'tar -xzOf "$DL/musl-1.2.5.tar.gz" musl-1.2.5/COPYRIGHT > LICENSE.musl-COPYRIGHT' "$f" || echo "$r"
+done)
+if [ -z "$mu" ]; then ok "musl COPYRIGHT shipped for the musl-derived code of cifs-utils and util-linux"
+else bad "musl COPYRIGHT not shipped by: $(echo "$mu" | tr '\n' ' ')"; fi
+
+# licence fields: the identifiers of linked code that the recipes must name (REFERENCES.md "Header notices of
+# compiled files", licence field rules)
+fld=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, shlex, sys
+tree = sys.argv[1]
+fields = {'cifs-utils': ['MIT']}
+for r, ids in sorted(fields.items()):
+    s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read()
+    m = re.search(r'^LICENSE=(.*)$', s, re.M)
+    have = set(re.findall(r'[A-Za-z0-9.+-]+', shlex.split(m.group(1))[0])) if m else set()
+    miss = [i for i in ids if i not in have]
+    if miss:
+        print('%s(%s)' % (r, ' '.join(miss)))
+PY
+) || fld="python step failed: $fld"
+if [ -z "$fld" ]; then ok "licence fields name the licences of the linked code the test lists"
+else bad "licence fields lack: $(echo "$fld" | tr '\n' ' ')"; fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

@@ -1,7 +1,9 @@
 VERSION=2.42.4
 URL=https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-$VERSION.tar.xz
 SHA256=fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec
-CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org checksum autosigner B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1)"
+CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org checksum autosigner B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1); musl-1.2.5.tar.gz (only its COPYRIGHT is used): no signature checked, sha256 recorded at pin time, its COPYRIGHT equal to the file at tag v1.2.5 of git.musl-libc.org"
+# musl release tarball: only its COPYRIGHT (musl-derived code from patch 0001)
+EXTRA_SRCS=("https://musl.libc.org/releases/musl-1.2.5.tar.gz a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4")
 # licences of the compiled sources (SPDX lines and licence headers of the files built; README.licensing): most
 # programs GPL-2.0-or-later; nsenter, lscpu-dmi, chrt, taskset and ionice GPL-2.0-only; fallocate, zramctl and
 # lib/ismounted.c GPL-1.0-or-later (no version named); hexdump and script BSD-4-Clause-UC; rfkill ISC; libblkid,
@@ -50,4 +52,6 @@ build() {
   for l in GPL-2.0-only LGPL-2.1-or-later BSD-4-Clause-UC BSD-3-Clause BSD-2-Clause ISC MIT GPL-3.0-or-later; do
     cp "Documentation/licenses/COPYING.$l" "LICENSE.$l"
   done
+  # libmount's strverscmp() (patch 0001) comes from musl: musl's MIT COPYRIGHT with its holder line
+  tar -xzOf "$DL/musl-1.2.5.tar.gz" musl-1.2.5/COPYRIGHT > LICENSE.musl-COPYRIGHT
 }
