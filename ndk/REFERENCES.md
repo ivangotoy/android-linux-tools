@@ -242,7 +242,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | libevent | 5 | - | - |
 | libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
 | libtirpc | 48 | BSD-2-Clause | - |
-| liburcu | 4 | - | - |
+| liburcu | 6 | LicenseRef-Boehm-GC | `LICENSES/LicenseRef-Boehm-GC.txt` as `LICENSE.LicenseRef-Boehm-GC.txt` |
 | libuv | 7 | BSD-2-Clause, ISC | - |
 | lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
@@ -727,6 +727,9 @@ Sources checked:
 | OpenWrt, buildroot, Alpine | default configure [U] |
 
 Chosen approach: `configure_std --disable-numa`; only `include/` and `src/` are built and installed. No patches.
+Licences: `LICENSES/LGPL-2.1-or-later.txt`, `LICENSES/MIT.txt` and `LICENSES/LicenseRef-Boehm-GC.txt` (the
+atomic_ops terms of `include/urcu/uatomic/aarch64.h` and `generic.h`, which the library and BIND compile in), and
+`LICENSE.source-notices`: the header lines of the listed MIT and Boehm-GC files.
 CHECKSUM_SOURCE: `.asc`, Mathieu Desnoyers key `2A0B4ED915F2D3FA45F5B16217280A9781186ACF` (and the published
 `.sha256`).
 
