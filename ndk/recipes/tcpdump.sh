@@ -28,7 +28,7 @@ build() {
     print-msnlb.c print-nflog.c print-nfs.c print-nsh.c print-ntp.c print-null.c print-olsr.c print-openflow-1.0.c \
     print-openflow-1.3.c print-openflow.c print-ospf.c print-ospf6.c print-pflog.c print-pgm.c print-pim.c \
     print-pktap.c print-ppp.c print-pppoe.c print-pptp.c print-ptp.c print-radius.c print-raw.c print-realtek.c \
-    print-resp.c print-rip.c print-ripng.c print-rpki-rtr.c print-rsvp.c print-rt6.c print-rtsp.c print-sctp.c \
+    print-resp.c print-rip.c print-ripng.c print-rpki-rtr.c print-rsvp.c print-rt6.c print-rtsp.c print-rx.c print-sctp.c \
     print-sflow.c print-sip.c print-sl.c print-sll.c print-slow.c print-smtp.c print-snmp.c print-someip.c \
     print-ssh.c print-stp.c print-sunatm.c print-sunrpc.c print-symantec.c print-syslog.c print-tcp.c print-telnet.c \
     print-tftp.c print-timed.c print-tipc.c print-token.c print-udld.c print-udp.c print-unsupported.c print-usb.c \

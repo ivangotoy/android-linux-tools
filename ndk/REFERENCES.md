@@ -255,7 +255,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | rizin | 65 | ISC | - |
 | rsync | 1 | PostgreSQL | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
-| tcpdump | 224 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
+| tcpdump | 225 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened, ISC, BSD-4.3RENO | - |
 | tmux | 161 | BSD-2-Clause, BSD-3-Clause | - |
 | util-linux | 14 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
