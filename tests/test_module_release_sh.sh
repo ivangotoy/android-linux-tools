@@ -728,13 +728,15 @@ case_gh_retry() {
 case_gh_hand_unknown() {
   local h c rc; h=$(new_fixture)
   for c in noassets norelease; do
-    [ "$c" = norelease ] && (cd "$h/repo" && STATE="$h/state" bash build-ndk.sh)
+    [ "$c" = norelease ] && (cd "$h/repo" && ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok STATE="$h/state" bash build-ndk.sh)
     (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
       PATH="$h/bin:$PATH" TMPDIR="$h/tmp" STATE="$h/state" REAL_GIT=$REAL_GIT ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok \
       GH_REPO=gh/r SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh "$TAG") > "$h/$c.txt" 2>&1
     rc=$?
-    if [ "$rc" = 1 ] && grep -qF "$retry_line" "$h/$c.txt" && ! grep -qi -e 'Forgejo release is published' -e 'main is pushed' "$h/$c.txt"; then
-      ok "github copy by hand ($c): rc=1, retry named, nothing claimed about the Forgejo release or main"
+    case $c in noassets) why='or its .sha256 missing' ;; norelease) why="cannot read the Forgejo release $TAG" ;; esac
+    if [ "$rc" = 1 ] && grep -qF "$retry_line" "$h/$c.txt" && grep -qF "$why" "$h/$c.txt" &&
+       ! grep -qi -e 'Forgejo release is published' -e 'main is pushed' "$h/$c.txt"; then
+      ok "github copy by hand ($c): rc=1, '$why', retry named, nothing claimed about the Forgejo release or main"
     else
       bad "github copy by hand ($c): rc=$rc: $(grep ERROR "$h/$c.txt" | cut -c1-200)"
     fi
