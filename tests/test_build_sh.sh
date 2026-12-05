@@ -65,6 +65,44 @@ case_failed_rebuild() {
   rm -rf "$h"
 }
 
+# a download whose connection the server resets once must be retried, not fail the recipe
+case_fetch_reset() {
+  local h sha port spid rc i; h=$(new_tree) || exit 2
+  sha=$(tarball "$h" altrst)
+  cat > "$h/server.py" <<'PY'
+import socket, struct, sys
+# first connection: request read, then reset (RST); later ones get the tarball
+data = open(sys.argv[1], 'rb').read()
+s = socket.socket()
+s.bind(('127.0.0.1', 0))
+s.listen(8)
+open(sys.argv[2], 'w').write(str(s.getsockname()[1]))
+c, _ = s.accept()
+c.recv(65536)
+c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+c.close()
+while True:
+    c, _ = s.accept()
+    c.recv(65536)
+    c.sendall(b'HTTP/1.0 200 OK\r\nContent-Length: %d\r\n\r\n' % len(data) + data)
+    c.close()
+PY
+  python3 -I "$h/server.py" "$h/src/fx/altrst-1.tar.gz" "$h/port" & spid=$!
+  for i in $(seq 50); do [ -s "$h/port" ] && break; sleep 0.1; done
+  port=$(cat "$h/port")
+  [ -n "$port" ] || { bad "fetch reset: test server did not start"; kill "$spid" 2>/dev/null; rm -rf "$h"; return; }
+  recipe "$h" altrst "http://127.0.0.1:$port/altrst-1.tar.gz" "$sha" 'cat hello.txt'
+  ALT_TOOLS=$ALT_TOOLS timeout 120 bash -c "$(declare -f alt_bwrap build); build \"\$1\" altrst" _ "$h" > "$h/run.txt" 2>&1
+  rc=$?
+  kill "$spid" 2>/dev/null; wait "$spid" 2>/dev/null
+  if [ "$rc" -eq 0 ] && ls "$h/work/build/stamps/altrst."* >/dev/null 2>&1; then
+    ok "fetch reset: a download reset by the server is retried and fetches the source"
+  else
+    bad "fetch reset: rc=$rc $(grep -m2 -e 'curl:' -e 'FETCH FAILED' "$h/run.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 # a download that stalls (connection open, no data) must time out and be retried, not hang the build
 case_fetch_stall() {
   local h sha port spid rc i; h=$(new_tree) || exit 2 || exit 2
@@ -349,6 +387,7 @@ case_licence_required
 case_failed_rebuild
 case_source_date_epoch
 case_fetch_stall
+case_fetch_reset
 case_cacert_licence
 case_dl_collision
 case_fetch_verify

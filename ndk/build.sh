@@ -56,8 +56,10 @@ mk_sysroot() {
 }
 
 # curl has no transfer timeout of its own: a server that stops sending would hang the build. Less than 1 byte/s
-# for 60 s (or no connection in 30 s) fails the attempt, and --retry starts the next one.
-CURL_FETCH=(curl -fsSL --retry 5 --connect-timeout 30 --speed-limit 1 --speed-time 60)
+# for 60 s (or no connection in 30 s) fails the attempt, and --retry starts the next one. --retry alone skips
+# errors such as a connection reset by the server; --retry-all-errors retries those too (the sha256 check
+# below still decides what is used).
+CURL_FETCH=(curl -fsSL --retry 5 --retry-all-errors --connect-timeout 30 --speed-limit 1 --speed-time 60)
 # fetch_one URL SHA256 FILE: FILE (under $DL) with that SHA256. A cached FILE that matches is used without any
 # download; otherwise the download goes to FILE.part, is checked, and only a matching file is renamed to FILE.
 # A failed download or a mismatch removes FILE.part and fails the recipe.
