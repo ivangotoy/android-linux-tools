@@ -227,7 +227,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | bpftrace | 6 | MIT | - |
 | cereal | 2 | - | - |
 | curl | 2 | ISC | - |
-| dropbear | 22 | - | - |
+| dropbear | 17 | - | - |
 | e2fsprogs | 6 | Kazlib | - |
 | erofs-utils | 4 | - | - |
 | f2fs-tools | 2 | - | - |

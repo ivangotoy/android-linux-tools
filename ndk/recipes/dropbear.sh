@@ -13,10 +13,11 @@ build() {
   # the linked files whose licence (BSD-2-Clause, BSD-3-Clause, MIT) is only in their own header: from OpenSSH (scp,
   # atomicio, loginrec, progressmeter, fake-rfc2553, strlcpy/strlcat in compat.c and dbutil.c), libcrux ML-KEM and
   # files with their own authors
-  alt_source_notices LICENSE.source-notices src/scp.c src/scpmisc.c src/progressmeter.c src/progressmeter.h \
-    src/atomicio.c src/atomicio.h src/compat.c src/dbutil.c src/loginrec.c src/loginrec.h src/fake-rfc2553.c \
-    src/fake-rfc2553.h src/svr-authpubkey.c src/svr-authpubkeyoptions.c src/svr-authpam.c src/mlkem768.c \
-    src/libcrux_mlkem768_sha3.h src/chachapoly.c src/chachapoly.h src/gcm.c src/gcm.h src/cli-readconf.c
+  # (progressmeter.c, fake-rfc2553.c, svr-authpam.c, gcm.c and cli-readconf.c compile to empty objects here: not listed)
+  alt_source_notices LICENSE.source-notices src/scp.c src/scpmisc.c src/progressmeter.h src/atomicio.c \
+    src/atomicio.h src/compat.c src/dbutil.c src/loginrec.c src/loginrec.h src/fake-rfc2553.h src/svr-authpubkey.c \
+    src/svr-authpubkeyoptions.c src/mlkem768.c src/libcrux_mlkem768_sha3.h src/chachapoly.c src/chachapoly.h \
+    src/gcm.h
   # Android: host keys, pid file and authorized_keys (patched default of -D, for every user) in
   # /data/local/dropbear; public-key authentication only (no shadow/crypt on Android); PATH of the
   # session = bionic's _PATH_DEFPATH (includes /system/bin); scp runs the module's dbclient
