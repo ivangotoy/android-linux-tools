@@ -216,12 +216,14 @@ p2r=$(grep -c 'packet capture thread' "$ALT_TREE/ndk/patches/iftop/0004-no-pthre
 r2=$(sed -n '/^### iftop/,/^### /p' "$ALT_TREE/ndk/REFERENCES.md" | grep -c 'cancel of the$\|packet capture thread, `packet_loop`')
 if [ "$p2" = 0 ] && [ "$p2r" = 2 ] && [ "$r2" = 2 ]; then ok "iftop 0004 names the cancelled thread as packet_loop (patch header, comment, REFERENCES.md)"
 else bad "iftop 0004 thread name: 'resolver thread' x$p2, 'packet capture thread' x$p2r in the patch, REFERENCES.md x$r2"; fi
-# REFERENCES.md quotes the configure_std flags of ncurses and nfs-utils: every --flag the recipe passes is in its section
+# REFERENCES.md quotes the configure_std flags of ncurses and nfs-utils: every --flag the recipe passes is in the
+# quoted options of its section (backtick spans outside the survey tables; a table row naming another build's flag
+# does not count). The python step must succeed: a missing section is a failure, not an empty result.
 d1=$(python3 -I - "$ALT_TREE" <<'PY'
 import os, re, sys
 tree = sys.argv[1]
 ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
-for r, head in (('ncurses', '### ncurses'), ('nfs-utils', '### nfs-utils')):
+for r, head in (('ncurses', r'^### ncurses '), ('nfs-utils', r'^### libtirpc [^\n]* and nfs-utils ')):
     s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read().replace('\\\n', ' ')
     flags = set()
     for line in s.splitlines():
@@ -230,15 +232,19 @@ for r, head in (('ncurses', '### ncurses'), ('nfs-utils', '### nfs-utils')):
         m = re.search(r'configure_std (.*)', line)
         if m:
             flags.update(f.split('=')[0] for f in m.group(1).split() if f.startswith('--'))
-    i = ref.index(head)
-    j = ref.find('\n### ', i + 1)
-    sec = ref[i:j if j > 0 else None]
-    miss = sorted(f for f in flags if f not in sec)
+    m = re.search(head, ref, re.M)
+    if not m or not flags:
+        print('%s: section or flags not found' % r)
+        continue
+    j = ref.find('\n### ', m.start() + 1)
+    sec = '\n'.join(l for l in ref[m.start():j if j > 0 else None].splitlines() if not l.startswith('|'))
+    quoted = {t.split('=')[0] for sp in re.findall(r'`([^`]*)`', sec, re.S) for t in sp.split() if t.startswith('--')}
+    miss = sorted(flags - quoted)
     if miss:
         print('%s: %s' % (r, ' '.join(miss)))
 PY
-)
-if [ -z "$d1" ]; then ok "REFERENCES.md ncurses and nfs-utils sections name every configure_std flag of the recipes"
+) || d1="python step failed: $d1"
+if [ -z "$d1" ]; then ok "REFERENCES.md ncurses and nfs-utils configure quotes name every configure_std flag of the recipes"
 else bad "REFERENCES.md configure quotes miss: $(echo "$d1" | tr '\n' ' ')"; fi
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
