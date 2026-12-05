@@ -238,7 +238,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | iperf3 | 2 | BSD-2-Clause | - |
 | iproute2 | 1 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
 | iw | 1 | - | - |
-| ldns | 4 | ISC | - |
+| ldns | 8 | ISC, BSD-2-Clause | - |
 | libevent | 5 | - | - |
 | libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
 | libtirpc | 48 | BSD-2-Clause | - |

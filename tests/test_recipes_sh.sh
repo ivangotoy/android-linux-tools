@@ -165,7 +165,9 @@ else bad "REFERENCES.md header-notice table differs from the recipes: $(echo "$r
 lists=$(python3 -I - "$ALT_TREE" <<'PY'
 import os, re, sys
 tree = sys.argv[1]
-want = {'liburcu': ['include/urcu/uatomic/aarch64.h', 'include/urcu/uatomic/generic.h'], 'tcpdump': ['print-rx.c']}
+want = {'ldns': ['ldns/duration.h', 'ldns/radix.h', 'ldns/rbtree.h', 'rbtree.c'],
+        'liburcu': ['include/urcu/uatomic/aarch64.h', 'include/urcu/uatomic/generic.h'],
+        'tcpdump': ['print-rx.c']}
 drop = {'rizin': ['librz/util/sdb/src/diff.c', 'subprojects/zstd-1.5.7/lib/common/threading.h'],
         'util-linux': ['libuuid/src/parse.c'],
         'dropbear': ['src/progressmeter.c', 'src/fake-rfc2553.c', 'src/svr-authpam.c', 'src/gcm.c', 'src/cli-readconf.c'],
@@ -261,7 +263,7 @@ else bad "musl COPYRIGHT not shipped by: $(echo "$mu" | tr '\n' ' ')"; fi
 fld=$(python3 -I - "$ALT_TREE" <<'PY'
 import os, re, shlex, sys
 tree = sys.argv[1]
-fields = {'cifs-utils': ['MIT']}
+fields = {'cifs-utils': ['MIT'], 'ldns': ['BSD-2-Clause']}
 for r, ids in sorted(fields.items()):
     s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read()
     m = re.search(r'^LICENSE=(.*)$', s, re.M)
