@@ -814,7 +814,7 @@ Chosen approach:
   rxvt-unicode-256color.
 - Target library flags: `configure_std --without-shared --with-normal --without-debug --without-ada --without-cxx
   --without-cxx-binding --without-tests --without-progs --without-manpages --enable-widec --enable-pc-files
-  --with-build-cc=gcc --with-default-terminfo-dir=/system/etc/android-linux-tools/share/terminfo
+  --with-pkg-config-libdir=/usr/lib/pkgconfig --with-build-cc=gcc --with-default-terminfo-dir=/system/etc/android-linux-tools/share/terminfo
   --with-terminfo-dirs=/system/etc/android-linux-tools/share/terminfo:/system/etc/terminfo --disable-termcap --disable-db-install
   --without-gpm --disable-stripping`.
 - Only include/, ncurses/ and misc/ (`install.libs`: `ncurses-config` and the `.pc` files) are built and
@@ -2219,7 +2219,8 @@ the builder's g++ (`LLVM_NATIVE_TOOL_DIR`); then only the `lldb-server` ninja ta
 Chosen approach: nfs-utils 2.9.2 from kernel.org (the 2.x line; `sha256sums.asc` by the kernel.org autosigner), only
 `mount.nfs`: `--disable-nfsv4 --disable-nfsv41` (these switch off idmapd, nfsidmap and the NFSv4 server parts, not
 NFSv4 mounting, which is the kernel's), `--disable-gss --disable-uuid --disable-nfsdcld --disable-nfsrahead
---disable-nfsdctl --disable-junction --disable-caps --disable-ldap --with-rpcgen=internal`; `make` in
+--disable-nfsdctl --disable-junction --disable-caps --disable-ldap --without-systemd --without-tcp-wrappers
+--with-rpcgen=internal`; `make` in
 `tools/rpcgen` (with the builder's gcc), `support/{include,misc,nfs,export}`, `support/reexport libreexport.a` and
 `utils/mount mount.nfs`.
 - configure requires libnl, libevent, `<uuid/uuid.h>`, `res_querydomain` in libresolv and `getrpcbynumber()` even

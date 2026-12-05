@@ -216,6 +216,30 @@ p2r=$(grep -c 'packet capture thread' "$ALT_TREE/ndk/patches/iftop/0004-no-pthre
 r2=$(sed -n '/^### iftop/,/^### /p' "$ALT_TREE/ndk/REFERENCES.md" | grep -c 'cancel of the$\|packet capture thread, `packet_loop`')
 if [ "$p2" = 0 ] && [ "$p2r" = 2 ] && [ "$r2" = 2 ]; then ok "iftop 0004 names the cancelled thread as packet_loop (patch header, comment, REFERENCES.md)"
 else bad "iftop 0004 thread name: 'resolver thread' x$p2, 'packet capture thread' x$p2r in the patch, REFERENCES.md x$r2"; fi
+# REFERENCES.md quotes the configure_std flags of ncurses and nfs-utils: every --flag the recipe passes is in its section
+d1=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
+for r, head in (('ncurses', '### ncurses'), ('nfs-utils', '### nfs-utils')):
+    s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read().replace('\\\n', ' ')
+    flags = set()
+    for line in s.splitlines():
+        if line.lstrip().startswith('#'):
+            continue
+        m = re.search(r'configure_std (.*)', line)
+        if m:
+            flags.update(f.split('=')[0] for f in m.group(1).split() if f.startswith('--'))
+    i = ref.index(head)
+    j = ref.find('\n### ', i + 1)
+    sec = ref[i:j if j > 0 else None]
+    miss = sorted(f for f in flags if f not in sec)
+    if miss:
+        print('%s: %s' % (r, ' '.join(miss)))
+PY
+)
+if [ -z "$d1" ]; then ok "REFERENCES.md ncurses and nfs-utils sections name every configure_std flag of the recipes"
+else bad "REFERENCES.md configure quotes miss: $(echo "$d1" | tr '\n' ' ')"; fi
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.
