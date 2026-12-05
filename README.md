@@ -787,6 +787,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   the licence data of nmap, vim, picocom, rsync, gdbserver, mtr, libbpf-tools, dropbear, zsh and 27 more recipes
   (`ndk/REFERENCES.md`, "Header notices of compiled files") names those licences; the note of the stress-ng socket
   path patch is reworded.
+- v2.9-r3: same programs as v2.9-r2; liburcu's licence data adds LicenseRef-Boehm-GC and the module ships its
+  text and the header notices of the linked `uatomic` headers, and tcpdump's `LICENSE.source-notices` adds the
+  notice of `print-rx.c`; the header notices of files that no shipped program links are dropped: rizin's
+  `sdb/src/diff.c` and zstd `threading.h`, util-linux's `libuuid/src/parse.c`, dropbear's `progressmeter.c`,
+  `fake-rfc2553.c`, `svr-authpam.c`, `gcm.c` and `cli-readconf.c`, zsh's `openssh_bsd_setres_id.c` and
+  e2fsprogs' `lib/et/com_right.c`.
 
 ## Licences
 
