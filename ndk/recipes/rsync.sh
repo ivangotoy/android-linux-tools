@@ -2,7 +2,7 @@ VERSION=3.5.2
 URL=https://download.samba.org/pub/rsync/src/rsync-$VERSION.tar.gz
 SHA256=a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8
 CHECKSUM_SOURCE="detached signature $URL.asc, key 8EDF88F4731A1E8B45D67FBE6909546B2C52EC2D"
-LICENSE="GPL-3.0-or-later AND MIT AND PostgreSQL"
+LICENSE="GPL-3.0-or-later AND MIT AND PostgreSQL AND Zlib"
 # resolves host names (rsync:// and daemon mode use getaddrinfo): link against the system libc for netd DNS
 LINKAGE=dynamic
 build() {

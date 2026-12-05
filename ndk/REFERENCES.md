@@ -208,6 +208,10 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 - Licence field: an identifier is added when a listed file is compiled in (a source whose object defines a symbol
   that a shipped program contains, or a header that such a source includes outside a disabled `#if`), by the clause
   structure of its notice. Code that is compiled out is not named (as zsh's `Src/compat.c`).
+- Linked bundled code under terms that ask for no notice in binary copies is named in the field too: rsync's
+  included zlib and ncdu's `deps/strnatcmp.c` (Zlib), rizin's zlib subproject (Zlib) and its sdb `cdb` code
+  (CC-PDDC). The NDK's `libz.a`, which several programs link statically, belongs to the toolchain like bionic
+  and is not named.
 - What the lists leave as it is:
   - co-holder copyright lines without terms of their own are not copied (libtirpc `bindresvport.c`, tcpdump
     `print-ipoib.c`); the file's notice is;

@@ -7,7 +7,7 @@ URL=https://github.com/rizinorg/rizin/releases/download/v$VERSION/rizin-src-v$VE
 SRCDIR=rizin-v$VERSION
 SHA256=7ac1cd7daca7afdda742e15478b1f747fc1f813e496fee71839d1e109e543dca
 CHECKSUM_SOURCE="no upstream signature; sha256 equals the GitHub release asset digest (tag v$VERSION -> commit c3a90e9226d977f58f4e9c75f78fa6b07afe13c7); zydis and zycore-c GitHub commit archives (licence files only): sha256 recorded at pin time"
-LICENSE="LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC"
+LICENSE="LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC"
 # the licence files of zydis 4.1.0 and of the Zycore it bundles (the in-tree amalgamated copy, subprojects/zydis, keeps
 # only the permission text, without the copyright line): GitHub archives of zydis tag v4.1.0 (commit 569320ad...) and of
 # its dependencies/zycore submodule commit at that tag (74620eef...); only their LICENSE files are used

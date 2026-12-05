@@ -264,7 +264,7 @@ else bad "musl COPYRIGHT not shipped by: $(echo "$mu" | tr '\n' ' ')"; fi
 fld=$(python3 -I - "$ALT_TREE" <<'PY'
 import os, re, shlex, sys
 tree = sys.argv[1]
-fields = {'cifs-utils': ['MIT'], 'ldns': ['BSD-2-Clause']}
+fields = {'cifs-utils': ['MIT'], 'ldns': ['BSD-2-Clause'], 'ncdu': ['Zlib'], 'rizin': ['Zlib', 'CC-PDDC'], 'rsync': ['Zlib']}
 for r, ids in sorted(fields.items()):
     s = open(os.path.join(tree, 'ndk', 'recipes', r + '.sh')).read()
     m = re.search(r'^LICENSE=(.*)$', s, re.M)
