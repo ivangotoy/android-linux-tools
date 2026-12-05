@@ -256,9 +256,8 @@ mu=$(for r in cifs-utils util-linux; do
   grep -qF 'https://musl.libc.org/releases/musl-1.2.5.tar.gz a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4' "$f" &&
     grep -qF 'tar -xzOf "$DL/musl-1.2.5.tar.gz" musl-1.2.5/COPYRIGHT > LICENSE.musl-COPYRIGHT' "$f" || echo "$r"
 done)
-for r in util-linux; do
-  grep -q "^| $r | [0-9]* | .* | .*LICENSE.musl-COPYRIGHT" "$ALT_TREE/ndk/REFERENCES.md" || mu="$mu $r(table row)"
-done
+# only util-linux has a notice-table row (cifs-utils lists no header notices)
+grep -q "^| util-linux | [0-9]* | .* | .*LICENSE.musl-COPYRIGHT" "$ALT_TREE/ndk/REFERENCES.md" || mu="$mu util-linux(table row)"
 if [ -z "$mu" ]; then ok "musl COPYRIGHT shipped for the musl-derived code of cifs-utils and util-linux"
 else bad "musl COPYRIGHT not shipped by: $(echo "$mu" | tr '\n' ' ')"; fi
 
