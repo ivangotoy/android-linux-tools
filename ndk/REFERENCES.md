@@ -228,7 +228,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | cereal | 2 | - | - |
 | curl | 2 | ISC | - |
 | dropbear | 17 | - | - |
-| e2fsprogs | 6 | Kazlib | - |
+| e2fsprogs | 5 | Kazlib | - |
 | erofs-utils | 4 | - | - |
 | f2fs-tools | 2 | - | - |
 | fio | 2 | BSD-2-Clause | - |
@@ -1548,9 +1548,8 @@ Chosen approach:
   suffix. No patches.
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 - Licences: `NOTICE`, `lib/uuid/COPYING` (the private libuuid), and `LICENSE.source-notices`: the header notices of
-  lib/ss and lib/et (MIT S.I.P.B.), lib/et/com_right.c (Kerberos4kth, BSD-3-Clause), lib/support/profile.c
-  (MIT Kerberos) and lib/support/dict.c and dict.h (Kazlib), collected at build time; a listed file without a notice
-  stops the build.
+  lib/ss and lib/et (MIT S.I.P.B.), lib/support/profile.c (MIT Kerberos) and lib/support/dict.c and dict.h (Kazlib),
+  collected at build time; a listed file without a notice stops the build.
 
 Why:
 - `qsort_r` (API 36) is in `libc.a` but hidden at API 35: `CONFIG_SITE` says no, and the recipe keeps it explicit.
