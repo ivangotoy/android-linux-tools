@@ -3,7 +3,7 @@
 
 # new_tree: scratch dir with the build scripts of ALT_TREE under src/ndk; prints its path
 new_tree() {
-  local h; h=$(alt_scratch)
+  local h; h=$(alt_scratch) || exit 2
   mkdir -p "$h/src/ndk/lib" "$h/src/ndk/recipes" "$h/src/fx" "$h/work"
   cp "$ALT_TREE/ndk/build.sh" "$ALT_TREE/ndk/Dockerfile" "$ALT_TREE/ndk/build.conf" "$h/src/ndk/"
   cp "$ALT_TREE/ndk/lib/env.sh" "$ALT_TREE/ndk/lib/api-site.py" "$h/src/ndk/lib/"

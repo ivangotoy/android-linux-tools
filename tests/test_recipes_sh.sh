@@ -20,7 +20,7 @@ if [ -z "$nosrc" ]; then ok "patches: every header has a Source: line"; else bad
 # licence collection of the linked components (crates, Go modules, rizin subprojects): a component that yields no
 # licence file stops the recipe, naming it; components on a recipe's commented exception list are let through.
 # Each helper runs on made-up components in a scratch dir, once with all licences present, once with one missing.
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 mkdir -p "$h/bin"
 # cargo stand-in for `cargo tree ... --format '{p}|{l}'`: the crates in $ALT_CRATES
 printf '#!/bin/sh\nfor c in $ALT_CRATES; do echo "$c v1.0.0|MIT"; done\n' > "$h/bin/cargo"
@@ -195,7 +195,7 @@ rm -rf "$h"
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 for r in zip unzip; do
   for c in empty one; do
     d="$h/$r-$c"

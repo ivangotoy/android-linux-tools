@@ -1,7 +1,7 @@
 # tests/lib.sh alt_bwrap with a python3 that the caller's PATH finds outside /usr first (a shim directory as
 # version managers install): the sandbox must still run the host's python3 from /usr.
 . "$ALT_TESTS/lib.sh"
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 mkdir -p "$h/shim" "$h/work" "$h/src"
 printf '#!/bin/sh\nexec /usr/bin/python3 "$@"\n' > "$h/shim/python3"
 chmod 755 "$h/shim/python3"
@@ -10,6 +10,15 @@ if [ "$out" = "sandbox python ok" ]; then
   ok "alt_bwrap runs python3 from /usr when a shim directory comes first in PATH"
 else
   bad "alt_bwrap with a python3 shim first in PATH: $(echo "$out" | head -n 3 | tr '\n' ' ')"
+fi
+# alt_scratch: a failed mktemp exits only the $(...) subshell, so every caller must stop on its status
+# (h='' would turn "$h/work" into /work); checked once by behaviour (mktemp in a missing TMPDIR) and once over every caller
+out=$(TMPDIR="$h/missing" bash -c '. "$ALT_TESTS/lib.sh"; d=$(alt_scratch); echo "rc=$? d=[$d]"' 2>/dev/null)
+unchecked=$(grep -n 'h=$(alt_scratch)' "$ALT_TESTS"/test_*.sh | grep -v 'h=$(alt_scratch) || exit' | sed "s|^$ALT_TESTS/||")
+if [ "$out" = "rc=2 d=[]" ] && [ -z "$unchecked" ]; then
+  ok "alt_scratch: a failed mktemp gives status 2 and every caller stops on it"
+else
+  bad "alt_scratch with a failing mktemp: $out; callers that go on with an empty path: $(echo "$unchecked" | tr '\n' ' ')"
 fi
 # alt_drun: a container whose script ignores TERM still ends (TERM after ALT_DRUN_TIMEOUT, KILL 10 s later: status
 # 137) and is removed. Every docker

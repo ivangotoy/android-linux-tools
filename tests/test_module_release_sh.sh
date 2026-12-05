@@ -10,7 +10,7 @@ TAG=v9.9-r1
 
 # new_fixture: scratch dir with repo/ (fixture git repo with the script under test), bin/ (stubs), state/; prints it
 new_fixture() {
-  local h; h=$(alt_scratch)
+  local h; h=$(alt_scratch) || exit 2
   mkdir -p "$h/repo/ndk" "$h/repo/ci" "$h/bin" "$h/state" "$h/tmp" "$h/cache"
   cp "$ALT_TREE/ci/module-release.sh" "$h/repo/ci/"
   [ ! -f "$ALT_TREE/ci/github-copy.sh" ] || cp "$ALT_TREE/ci/github-copy.sh" "$h/repo/ci/"

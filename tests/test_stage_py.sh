@@ -5,7 +5,7 @@
 # dependency).
 . "$ALT_TESTS/lib.sh"
 ALT_TOOLS="$ALT_TOOLS readelf"
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 mkdir -p "$h/work/out/meta" "$h/work/out/bin" "$h/work/out/data" "$h/work/stage" "$h/sysroot"
 python3 -I - "$ALT_TREE/ndk/tools.tsv" "$h/work/out" "$(type -P true)" <<'PY'
 import json, os, shutil, sys

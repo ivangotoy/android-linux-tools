@@ -5,7 +5,7 @@
 
 # run_case NAME: stage a module as the stub stage.py does for ALT_CASE=NAME, run package.sh; prints rc and stderr
 run_case() {
-  local h; h=$(alt_scratch)
+  local h; h=$(alt_scratch) || exit 2
   mkdir -p "$h/src/ndk/lib" "$h/src/ndk/scripts" "$h/work/build/logs" "$h/work/build/tmp" "$h/work/stage" "$h/work/dist"
   cp "$ALT_TREE/ndk/package.sh" "$h/src/ndk/"
   cp "$ALT_TREE/ndk/lib/env.sh" "$h/src/ndk/lib/"

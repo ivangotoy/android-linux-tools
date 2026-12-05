@@ -4,7 +4,7 @@
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
 docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 cp "$ALT_TREE/ndk/module/uninstall.sh" "$h/"
 cat > "$h/run.sh" <<'SH'
 R=/data/local/android-linux-tools

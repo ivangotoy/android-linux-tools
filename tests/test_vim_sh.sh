@@ -9,7 +9,7 @@
 command -v vim >/dev/null || { echo "tests: missing host tool vim" >&2; exit 2; }
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
 docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
-h=$(alt_scratch)
+h=$(alt_scratch) || exit 2
 mkdir -p "$h/empty" "$h/out" "$h/swap"
 vimrc="$ALT_TREE/ndk/module/vim/vimrc"
 if [ ! -f "$vimrc" ]; then
