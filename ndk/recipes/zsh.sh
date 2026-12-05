@@ -17,8 +17,9 @@ build() {
   # LICENSE*: collected into the licence directory by build.sh
   install -m 0644 "$DL/GPL-2.0-only.txt" LICENSE.GPL-2.0.txt
   # the notices of linked files with their own authors (zsh-style terms with another copyright holder, the BSD code
-  # in compat.c and openssh_bsd_setres_id.c, Henry Spencer's in pattern.c): only in their headers
-  alt_source_notices LICENSE.source-notices Src/compat.c Src/pattern.c Src/openssh_bsd_setres_id.c \
+  # in compat.c, Henry Spencer's in pattern.c): only in their headers. openssh_bsd_setres_id.c compiles to an empty
+  # object on bionic (setresuid/setresgid exist): not listed
+  alt_source_notices LICENSE.source-notices Src/compat.c Src/pattern.c \
     Src/Zle/textobjects.c Src/Modules/attr.c Src/Modules/curses.c Src/Modules/datetime.c Src/Modules/langinfo.c \
     Src/Modules/mapfile.c Src/Modules/nearcolor.c Src/Modules/param_private.c Src/Modules/regex.c \
     Src/Modules/terminfo.c

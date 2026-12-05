@@ -260,7 +260,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | util-linux | 13 | - | - |
 | vim | 3 | BSD-3-Clause, Spencer-86 | - |
 | wireguard-tools | 3 | MIT | MIT (SPDX, pinned): `LICENSE.MIT.txt` |
-| zsh | 13 | Spencer-86 | - |
+| zsh | 12 | Spencer-86 | - |
 | zstd | 5 | MIT | - |
 
 ### Source verification
@@ -2588,9 +2588,9 @@ Why:
   `_zypper`, `_osc` "GPLv2"). zsh has no GPL text, so the GPL-2.0 text of SPDX license-list-data v3.29.0 (commit
   `31ba1a50e5397e00a304dbadc76531740e89ee48`, as cacert's MPL-2.0) is fetched by sha256 and shipped as
   `LICENSE.GPL-2.0.txt`. `LICENSE.source-notices`: the header notices of the linked files with other copyright holders
-  (zsh-style terms, the BSD code in `Src/compat.c` and `Src/openssh_bsd_setres_id.c`, which bionic builds compile
-  out, and Henry Spencer's Spencer-86 notice in the linked `Src/pattern.c`), collected at build time; a listed file
-  without a notice stops the build.
+  (zsh-style terms, the BSD code in `Src/compat.c`, which bionic builds compile out while the file is linked, and
+  Henry Spencer's Spencer-86 notice in the linked `Src/pattern.c`), collected at build time; a listed file without a
+  notice stops the build. `Src/openssh_bsd_setres_id.c` compiles to an empty object and is not listed.
 
 ### tealdeer 1.9.1 (tldr; dynamic) and the tldr-pages
 | Source | Observed |
