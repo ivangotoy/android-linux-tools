@@ -192,6 +192,23 @@ if [ -z "$lists" ]; then
 else bad "header-notice lists: $(echo "$lists" | tr '\n' ' ')"; fi
 rm -rf "$h"
 
+# ndk/REFERENCES.md e2fsprogs "Chosen approach" names every program the recipe installs (install_bin)
+e2=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+r = open(os.path.join(tree, 'ndk', 'recipes', 'e2fsprogs.sh')).read()
+progs = set(re.findall(r'install_bin \S+ (\w+)', r))
+for loop in re.findall(r'for p in ([\w ]+); do install_bin', r):
+    progs.update(loop.split())
+ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
+sec = re.search(r'^### e2fsprogs .*?(?=^### )', ref, re.S | re.M).group(0)
+ch = sec[sec.index('Chosen approach'):]
+print(' '.join(sorted(p for p in progs if '`%s`' % p not in ch)) or ('none-of-%d' % len(progs)))
+PY
+)
+if [ "$e2" = none-of-8 ]; then ok "REFERENCES.md e2fsprogs names all 8 programs the recipe installs"
+else bad "REFERENCES.md e2fsprogs build notes miss: $e2"; fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.
