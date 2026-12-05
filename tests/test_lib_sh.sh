@@ -14,9 +14,11 @@ fi
 # alt_scratch: a failed mktemp exits only the $(...) subshell, so every caller must stop on its status
 # (h='' would turn "$h/work" into /work); checked once by behaviour (mktemp in a missing TMPDIR) and once over every caller
 out=$(TMPDIR="$h/missing" bash -c '. "$ALT_TESTS/lib.sh"; d=$(alt_scratch); echo "rc=$? d=[$d]"' 2>/dev/null)
-unchecked=$(grep -n 'h=$(alt_scratch)' "$ALT_TESTS"/test_*.sh | grep -v 'h=$(alt_scratch) || exit' | sed "s|^$ALT_TESTS/||")
+# the wrappers that print alt_scratch's dir (new_tree, new_fixture) have the same gap at their own callers
+unchecked=$(grep -n -E 'h=\$\((alt_scratch|new_tree|new_fixture)\)' "$ALT_TESTS"/test_*.sh |
+            grep -v -E 'h=\$\((alt_scratch|new_tree|new_fixture)\) \|\| exit' | sed "s|^$ALT_TESTS/||")
 if [ "$out" = "rc=2 d=[]" ] && [ -z "$unchecked" ]; then
-  ok "alt_scratch: a failed mktemp gives status 2 and every caller stops on it"
+  ok "alt_scratch: a failed mktemp gives status 2 and every caller (also of new_tree, new_fixture) stops on it"
 else
   bad "alt_scratch with a failing mktemp: $out; callers that go on with an empty path: $(echo "$unchecked" | tr '\n' ' ')"
 fi

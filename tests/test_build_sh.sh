@@ -28,7 +28,7 @@ build() {
 
 # a recipe input under ndk/module/<recipe>/ (git's gitconfig) is part of the recipe's identity
 case_module_input() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altmod)
   recipe "$h" altmod file:///src/fx/altmod-1.tar.gz "$sha" \
     'mkdir -p "$OUT/data/rt/altmod/etc"; cp "$SRCROOT/ndk/module/altmod/conf" "$OUT/data/rt/altmod/etc/conf"'
@@ -48,7 +48,7 @@ case_module_input() {
 # a failed rebuild must not leave the previous stamp: build.sh has already removed the recipe's package
 # (pkg/<recipe>) at that point, so reverting the recipe would otherwise reuse a stamp whose output is gone
 case_failed_rebuild() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altlib)
   recipe "$h" altlib file:///src/fx/altlib-1.tar.gz "$sha" 'mkdir -p "$PKGDIR/lib"; echo lib > "$PKGDIR/lib/libalt.a"'
   cp "$h/src/ndk/recipes/altlib.sh" "$h/altlib.sh.good"
@@ -67,7 +67,7 @@ case_failed_rebuild() {
 
 # a download that stalls (connection open, no data) must time out and be retried, not hang the build
 case_fetch_stall() {
-  local h sha port spid rc i; h=$(new_tree)
+  local h sha port spid rc i; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altnet)
   cat > "$h/server.py" <<'PY'
 import socket, sys
@@ -103,7 +103,7 @@ PY
 
 # SOURCE_DATE_EPOCH (ndk/build.conf) is exported into every build: a new value must rebuild the recipe
 case_source_date_epoch() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altsde)
   recipe "$h" altsde file:///src/fx/altsde-1.tar.gz "$sha" \
     'mkdir -p "$OUT/data"; echo "$SOURCE_DATE_EPOCH" > "$OUT/data/altsde"'
@@ -121,7 +121,7 @@ case_source_date_epoch() {
 # the real cacert recipe (offline: its downloads are placed in dl/ and the recipe's pins are set to them) must
 # leave the MPL-2.0 text of the CA bundle in out/licenses/cacert/ for stage.py's licence rows
 case_cacert_licence() {
-  local h v; h=$(new_tree)
+  local h v; h=$(new_tree) || exit 2 || exit 2
   mkdir -p "$h/work/dl"
   v=$(sed -n 's/^VERSION=//p' "$ALT_TREE/ndk/recipes/cacert.sh")
   printf '## example CA bundle\n-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n' > "$h/work/dl/cacert-$v.pem"
@@ -152,7 +152,7 @@ PY
 # fetch; the same name with the same sha256 (one file used by several recipes) stays allowed
 case_dl_collision() {
   local h sa sb
-  h=$(new_tree)
+  h=$(new_tree) || exit 2 || exit 2
   mkdir -p "$h/src/fx/a" "$h/src/fx/b" "$h/fx-src/x-1"
   echo "MIT example" > "$h/fx-src/x-1/LICENSE"
   echo a > "$h/fx-src/x-1/hello.txt"; tar -C "$h/fx-src" -czf "$h/src/fx/a/x-1.tar.gz" x-1
@@ -185,7 +185,7 @@ case_dl_collision() {
 # sha256 (main source or EXTRA_SRCS) never appears under the download name, and the recipe fails
 ZERO64=0000000000000000000000000000000000000000000000000000000000000000
 case_fetch_verify() {
-  local h sha port spid; h=$(new_tree)
+  local h sha port spid; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altpart)
   cat > "$h/short.py" <<'PY2'
 import socket, sys
@@ -240,7 +240,7 @@ PY2
 # a source already in dl/ with the right sha256 is used without any download (URL unreachable); a cached file
 # with the wrong sha256 is not used: the recipe downloads again and fails when that download fails
 case_fetch_cached() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altcache)
   mkdir -p "$h/work/dl"
   cp "$h/src/fx/altcache-1.tar.gz" "$h/work/dl/"
@@ -265,7 +265,7 @@ case_fetch_cached() {
 # recipe values reach the meta record byte for byte: quotes, a backslash, $(...) and a line break in
 # CHECKSUM_SOURCE and LICENSE are data, never code
 case_meta_values() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altmeta)
   recipe "$h" altmeta file:///src/fx/altmeta-1.tar.gz "$sha" 'cat hello.txt'
   cat >> "$h/src/ndk/recipes/altmeta.sh" <<'R'
@@ -292,7 +292,7 @@ PY2
 # every package ships a licence text: a source without COPYING*/LICENSE*/... and no LICENSE.* from the recipe stops
 # the build, naming the recipe; a recipe that adds its own LICENSE.* file builds
 case_licence_required() {
-  local h sha; h=$(new_tree)
+  local h sha; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altnolic nolicence)
   recipe "$h" altnolic file:///src/fx/altnolic-1.tar.gz "$sha" 'cat hello.txt'
   if build "$h" altnolic > "$h/run1.txt" 2>&1; then
@@ -314,7 +314,7 @@ case_licence_required() {
 # the patches in ndk/patches/<recipe>/: applied in order before build(), listed in the meta record and shipped next
 # to the licence; an edited patch rebuilds the recipe; a patch that does not apply stops the build without a stamp
 case_patches() {
-  local h sha p; h=$(new_tree)
+  local h sha p; h=$(new_tree) || exit 2 || exit 2
   sha=$(tarball "$h" altpat)
   recipe "$h" altpat file:///src/fx/altpat-1.tar.gz "$sha" 'mkdir -p "$PKGDIR"; cp hello.txt "$PKGDIR/hello.txt"'
   mkdir -p "$h/src/ndk/patches/altpat"
