@@ -1544,8 +1544,8 @@ Sources checked:
 Chosen approach:
 - `configure_std --disable-fuse2fs --disable-uuidd --disable-fsck --disable-defrag --disable-e2initrd-helper
   --disable-backtrace --without-libarchive --disable-tdb ac_cv_func_qsort_r=no ac_cv_func_backtrace=no`.
-- Then `make libs` and only `e2fsck`, `mke2fs`, `tune2fs` and `resize2fs`. Static. The wrappers carry the `-ng`
-  suffix. No patches.
+- Then `make libs` and only `e2fsck`, `mke2fs`, `tune2fs`, `resize2fs`, `debugfs`, `dumpe2fs`, `e2image` and
+  `filefrag`. Static. The wrappers of the first four carry the `-ng` suffix. No patches.
 - CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 - Licences: `NOTICE`, `lib/uuid/COPYING` (the private libuuid), and `LICENSE.source-notices`: the header notices of
   lib/ss and lib/et (MIT S.I.P.B.), lib/support/profile.c (MIT Kerberos) and lib/support/dict.c and dict.h (Kazlib),
