@@ -182,7 +182,8 @@ not a symlink, owned by the running uid and writable): the adb key pair of root 
 `TMPDIR` in an opt-in set of three wrappers with TMPDIR unset: `mkfs.erofs` (erofs-utils `lib/diskbuf.c:69-79`),
 `iperf3` (`src/iperf_api.c:4973-5011`) and `eu-readelf` (elfutils `src/readelf.c:928-934`), which make temporary
 files under `$TMPDIR` and start no other program that could run as another uid with that `TMPDIR`. Every other
-wrapper keeps `/data/local/tmp` for an unset `TMPDIR`. Every wrapper replaces an inherited `TMPDIR` of
+wrapper keeps `/data/local/tmp` for an unset `TMPDIR`. perf ignores `TMPDIR` for the temporary files it opens
+again by name and, run as root, makes them in `tmp/` itself (perf patch 0001). Every wrapper replaces an inherited `TMPDIR` of
 `/data/local/android-linux-tools/tmp` that the caller cannot write with `/data/local/tmp`; the tmux wrapper drops
 such an inherited `TMUX_TMPDIR` and takes its `TMPDIR` instead.
 adbd sets `TMPDIR=/data/local/tmp` for every shell it starts (packages/modules/adb 1cf2f017
@@ -2727,9 +2728,18 @@ libsubcmd and libsymbol are built and linked in by perf's makefiles.
 - Patch 0001: perf's temporary files (`.gnu_debugdata` decompression, the vDSO copy, tracing data for a pipe, the
   inject guest session, decompressed kernel modules, the kcore extract) are made in `/data/local/tmp` instead of
   `/tmp`, in their fixed-size templates. `/tmp/perf-<pid>.map` (written by JIT runtimes) keeps its name.
-  The pipe tracing data (`util/trace-event-info.c`) is written through the descriptor `mkstemp()` returns; upstream
-  opened the name again for writing, which in the shell user's `/data/local/tmp` (not sticky like `/tmp`) could be
-  replaced between the two calls.
+  `/data/local/tmp` (shell shell 0771) is not sticky like `/tmp`, so the shell user can replace a name in it
+  between `mkstemp()` and a later open of that name. The pipe tracing data (`util/trace-event-info.c`) is written
+  through the descriptor `mkstemp()` returns; upstream opened the name again for writing. The vDSO copy (both
+  `mkstemp()` sites of `util/vdso.c`), the decompressed kernel module (`filename__decompress()`, opened again by
+  name in `util/dso.c` and `util/disasm.c`) and the kcore extract (`kcore_extract__create()`, passed by name to
+  `objdump`) are used by name by design: their templates come from `perf_tmp_template()` (`util/dso.c`), which for
+  euid 0 uses the module's root-only `/data/local/android-linux-tools/tmp` when it and its parent exist or are made
+  with mode 0700, are real directories owned by root and the last is writable (the checks of `rootdir_ok()` in
+  `ndk/scripts/stage.py`), and `/data/local/tmp` otherwise and for every other uid. perf makes these directories
+  itself and chooses by its euid, not by `TMPDIR`. The template macros hold the longer root form, so the buffers
+  they size fit either directory. The `.gnu_debugdata` file (unlinked at once) and the inject guest session stay in
+  `/data/local/tmp`.
 - Patch 0002: on Android, `tools/include/linux/types.h` defines `__poll_t` (bionic's `<sys/epoll.h>` uses it) and
   `tools/include/uapi/linux/in.h` hands over to bionic's own `linux/in.h` (`#include_next`), whose types match
   bionic's `<netinet/in.h>`.
@@ -2773,7 +2783,8 @@ Why:
   `libdl.a` is a stub. libcap and lz4: this perf has no feature that uses them.
 - `/data/local/tmp` as a fixed path (patch 0001) instead of `$TMPDIR`: perf's templates are fixed-size buffers,
   and perf needs root (or a lowered `perf_event_paranoid`) for system-wide work; `/data/local/tmp` is writable for
-  root and the shell user.
+  root and the shell user. The files perf opens again by name go to the module's root-only directory when perf runs
+  as root (patch 0001), so the shell user cannot swap root's files in `/data/local/tmp`.
 - The build-id cache is `$HOME/.debug` (or `$PERF_BUILDID_DIR`); when it cannot be written (root's `HOME` is
   often `/`), `perf record` goes on without caching (`perf record --no-buildid-cache` skips it).
 

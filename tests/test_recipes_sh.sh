@@ -308,6 +308,61 @@ PY
 if [ -z "$d2" ]; then ok "REFERENCES.md build quotes of htop, wg-quick, libuv, lldb-server and vim carry the recipe options"
 else bad "REFERENCES.md build quotes miss: $(echo "$d2" | tr '\n' ' ')"; fi
 
+# perf patch 0001: the temporary files perf opens again by name after mkstemp() (vDSO copy, decompressed kernel
+# module, kcore extract) get their template from perf_tmp_template(), which uses the module's root-only directory
+# for root; that directory is ROOTTMP of ndk/scripts/stage.py (MODID from ndk/scripts/common.py), and every
+# template macro holds the longer root form so the buffers it sizes fit either directory
+perftmp=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+def read(*p):
+    return open(os.path.join(tree, *p)).read()
+m = re.search(r"^MODID = '([^']+)'$", read('ndk', 'scripts', 'common.py'), re.M)
+st = read('ndk', 'scripts', 'stage.py')
+d = re.search(r"^ROOTDIR = '([^']*)' \+ MODID$", st, re.M)
+t = re.search(r"^ROOTTMP = ROOTDIR \+ '([^']*)'$", st, re.M)
+if not (m and d and t):
+    sys.exit(print('MODID/ROOTDIR/ROOTTMP not found in common.py/stage.py'))
+rootdir = d.group(1) + m.group(1)
+roottmp = rootdir + t.group(1)
+patch = read('ndk', 'patches', 'perf', '0001-temporary-files-in-data-local-tmp.patch')
+new, removed = {}, {}
+for sec in re.split(r'^\+\+\+ b/tools/perf/', patch, flags=re.M)[1:]:
+    name, body = sec.split('\n', 1)
+    lines = [l for l in body.split('\n') if not l.startswith(('@@', '--- '))]
+    new[name] = '\n'.join(l[1:] for l in lines if l[:1] in ('+', ' '))
+    removed[name] = '\n'.join(l[1:] for l in lines if l[:1] == '-')
+added = '\n'.join(l[1:] for l in patch.split('\n') if l.startswith('+') and not l.startswith('+++'))
+for lit in re.findall(r'"(/data/local/[^"]*)"', added):
+    if not (lit.startswith('/data/local/tmp') or lit in (rootdir, roottmp) or lit.startswith(roottmp + '/')):
+        print('literal %s is not under ROOTTMP %s' % (lit, roottmp))
+if '"%s"' % roottmp not in added:
+    print('no helper directory constant "%s"' % roottmp)
+for f, macro, base in (('util/dso.h', 'KMOD_DECOMP_NAME', 'perf-kmod'), ('util/symbol.h', 'PERF_KCORE_EXTRACT', 'perf-kcore'),
+                       ('util/vdso.c', 'VDSO__TEMP_FILE_NAME', 'perf-vdso.so')):
+    want = '#define %s\\s+"%s/%s-XXXXXX"' % (macro, re.escape(roottmp), re.escape(base))
+    if not re.search(want, new.get(f, '')):
+        print('%s: %s is not the root template %s/%s-XXXXXX' % (f, macro, roottmp, base))
+call = r'perf_tmp_template\(%s[^;]*"%s"\);\s*\n'
+dso = new.get('util/dso.c', '')
+if not re.search(r'^void perf_tmp_template\(char \*buf, size_t len, const char \*base\)$', dso, re.M) \
+        or 'geteuid() == 0' not in dso or 'void perf_tmp_template(' not in new.get('util/dso.h', ''):
+    print('util/dso.c/dso.h: perf_tmp_template() with the euid 0 choice not defined and declared')
+if not re.search(call % (r'tmpbuf', 'perf-kmod') + r'\s*fd = mkstemp\(tmpbuf\);', dso):
+    print('util/dso.c: filename__decompress() mkstemp(tmpbuf) not filled by perf_tmp_template()')
+se = new.get('util/symbol-elf.c', '')
+if not re.search(call % (r'kce->extract_filename', 'perf-kcore'), se) or 'strcpy(kce->extract_filename' in se \
+        or 'strcpy(kce->extract_filename, PERF_KCORE_EXTRACT);' not in removed.get('util/symbol-elf.c', ''):
+    print('util/symbol-elf.c: kcore_extract__create() not filled by perf_tmp_template()')
+n = len(re.findall(call % ('', 'perf-vdso.so') + r'\s*fd = mkstemp\(', new.get('util/vdso.c', '')))
+if n != 2:
+    print('util/vdso.c: %d of the 2 mkstemp() sites filled by perf_tmp_template()' % n)
+PY
+)
+if [ -z "$perftmp" ]; then
+  ok "perf 0001: vDSO (2 sites), kmod and kcore templates from perf_tmp_template(), root directory = stage.py ROOTTMP"
+else bad "perf 0001 temporary files: $(echo "$perftmp" | tr '\n' ' ')"; fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

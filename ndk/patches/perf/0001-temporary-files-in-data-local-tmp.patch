@@ -1,20 +1,31 @@
-perf: temporary files in /data/local/tmp instead of /tmp
+perf: temporary files in /data/local/tmp instead of /tmp, root's in the module's root-only directory
 
 Android has no /tmp. perf makes six kinds of mkstemp() files there: the decompressed
 .gnu_debugdata (MiniDebugInfo) of an ELF file while reading its symbols (util/symbol-elf.c), the copy of the vDSO
 for perf record (util/vdso.c), the tracing data of perf record to a pipe (util/trace-event-info.c), the guest
 session of perf inject --guest-data (builtin-inject.c), decompressed kernel modules (util/dso.h,
-KMOD_DECOMP_NAME) and the kcore extract for annotation (util/symbol.h, PERF_KCORE_EXTRACT). Each template keeps
-its fixed-size buffer (sized by the template), now with /data/local/tmp/. The /tmp/perf-<pid>.map files that JIT
-runtimes write are not temporary files of perf and keep their name; perf test's own files are unchanged.
+KMOD_DECOMP_NAME) and the kcore extract for annotation (util/symbol.h, PERF_KCORE_EXTRACT). The /tmp/perf-<pid>.map
+files that JIT runtimes write are not temporary files of perf and keep their name; perf test's own files are
+unchanged.
 
-util/trace-event-info.c dropped the descriptor mkstemp() returned and opened the file again by name for
-writing; /tmp is sticky, but /data/local/tmp belongs to the shell user, who could replace the name between the
-two calls. The tracing data is now written through the mkstemp() descriptor (failure is mkstemp() < 0; the old
-test, !mkstemp(), took -1 for success).
+/tmp is sticky; /data/local/tmp (shell shell 0771) is not, so the shell user can rename or replace any name in it.
+A file that perf opens again by name after mkstemp() could then be swapped between the two calls:
+- util/trace-event-info.c dropped the descriptor mkstemp() returned and opened the file again by name for
+  writing. The tracing data is now written through the mkstemp() descriptor (failure is mkstemp() < 0; the old
+  test, !mkstemp(), took -1 for success).
+- The vDSO copy (both mkstemp() sites of util/vdso.c), the decompressed kernel module (filename__decompress()
+  returns its name, which dso.c and disasm.c open again) and the kcore extract (kcore_extract__create(), whose
+  name is handed to objdump) are used by name after mkstemp() by design. Their templates are filled at run time
+  by perf_tmp_template() (util/dso.c): when perf runs as root (euid 0) it uses the module's root-only directory
+  /data/local/android-linux-tools/tmp if that directory and its parent exist or are made with mode 0700, are real
+  directories (not symlinks) owned by root, and the last is writable (the checks of the wrappers' rootdir_ok() in
+  ndk/scripts/stage.py); otherwise, and for every other uid, /data/local/tmp as before. The three macros keep
+  sizing their fixed buffers and hold the longer root form, so every buffer fits either directory.
+The .gnu_debugdata file (unlinked right after mkstemp(), read through its descriptor) and the inject guest
+session stay in /data/local/tmp.
 
 Source: written for android-linux-tools (/data/local/tmp: the temporary directory of the shell user and root on
-Android, also the wrappers' default TMPDIR)
+Android, also the wrappers' default TMPDIR; /data/local/android-linux-tools/tmp: the module's root-only directory)
 
 --- a/tools/perf/builtin-inject.c
 +++ b/tools/perf/builtin-inject.c
@@ -27,14 +38,68 @@ Android, also the wrappers' default TMPDIR)
  	struct perf_session *session;
  	int ret;
  
+--- a/tools/perf/util/dso.c
++++ b/tools/perf/util/dso.c
+@@ -317,6 +317,31 @@
+ 	return m.kmod;
+ }
+ 
++static bool perf_tmp_dir_ok(const char *dir)
++{
++	struct stat st;
++
++	if (mkdir(dir, 0700) < 0 && errno != EEXIST)
++		return false;
++	return !lstat(dir, &st) && S_ISDIR(st.st_mode) && st.st_uid == geteuid();
++}
++
++/*
++ * Fill buf with the mkstemp() template "<dir>/<base>-XXXXXX". dir is the
++ * module's root-only directory for root when it and its parent are (or are
++ * made, mode 0700) real directories owned by root and it is writable; else
++ * /data/local/tmp, which the shell user owns and can rename entries in.
++ */
++void perf_tmp_template(char *buf, size_t len, const char *base)
++{
++	const char *dir = PERF_SHELL_TMPDIR;
++
++	if (geteuid() == 0 && perf_tmp_dir_ok(PERF_ROOT_TMPDIR_PARENT) &&
++	    perf_tmp_dir_ok(PERF_ROOT_TMPDIR) && !access(PERF_ROOT_TMPDIR, W_OK))
++		dir = PERF_ROOT_TMPDIR;
++	snprintf(buf, len, "%s/%s-XXXXXX", dir, base);
++}
++
+ bool dso__needs_decompress(struct dso *dso)
+ {
+ 	return dso__symtab_type(dso) == DSO_BINARY_TYPE__SYSTEM_PATH_KMODULE_COMP ||
+@@ -351,6 +376,7 @@
+ 		return fd;
+ 	}
+ 
++	perf_tmp_template(tmpbuf, sizeof(tmpbuf), "perf-kmod");
+ 	fd = mkstemp(tmpbuf);
+ 	if (fd < 0) {
+ 		*err = errno;
 --- a/tools/perf/util/dso.h
 +++ b/tools/perf/util/dso.h
-@@ -810,7 +810,7 @@
+@@ -810,7 +810,19 @@
  int filename__decompress(const char *name, char *pathname,
  			 size_t len, int comp, int *err);
  
 -#define KMOD_DECOMP_NAME  "/tmp/perf-kmod-XXXXXX"
-+#define KMOD_DECOMP_NAME  "/data/local/tmp/perf-kmod-XXXXXX"
++/*
++ * Temporary files that are opened again by name after mkstemp(): for root, the
++ * module's root-only directory when it is usable, else /data/local/tmp (see
++ * perf_tmp_template()). The templates below are the longer root form, so the
++ * buffers sized by them hold either.
++ */
++#define PERF_ROOT_TMPDIR_PARENT "/data/local/android-linux-tools"
++#define PERF_ROOT_TMPDIR        "/data/local/android-linux-tools/tmp"
++#define PERF_SHELL_TMPDIR       "/data/local/tmp"
++
++void perf_tmp_template(char *buf, size_t len, const char *base);
++
++#define KMOD_DECOMP_NAME  "/data/local/android-linux-tools/tmp/perf-kmod-XXXXXX"
  #define KMOD_DECOMP_LEN   sizeof(KMOD_DECOMP_NAME)
  
  struct kmod_path {
@@ -49,6 +114,16 @@ Android, also the wrappers' default TMPDIR)
  	int ret, temp_fd;
  
  	if (gelf_getehdr(elf, &ehdr) == NULL) {
+@@ -2633,7 +2633,8 @@
+ 	if (kcore__open(&kcore, kce->kcore_filename))
+ 		return -1;
+ 
+-	strcpy(kce->extract_filename, PERF_KCORE_EXTRACT);
++	perf_tmp_template(kce->extract_filename, sizeof(kce->extract_filename),
++			  "perf-kcore");
+ 	if (kcore__init(&extract, kce->extract_filename, kcore.elfclass, true))
+ 		goto out_kcore_close;
+ 
 --- a/tools/perf/util/symbol.h
 +++ b/tools/perf/util/symbol.h
 @@ -194,7 +194,7 @@
@@ -56,7 +131,7 @@ Android, also the wrappers' default TMPDIR)
  		    bool *is_64_bit);
  
 -#define PERF_KCORE_EXTRACT "/tmp/perf-kcore-XXXXXX"
-+#define PERF_KCORE_EXTRACT "/data/local/tmp/perf-kcore-XXXXXX"
++#define PERF_KCORE_EXTRACT "/data/local/android-linux-tools/tmp/perf-kcore-XXXXXX"
  
  struct kcore_extract {
  	char *kcore_filename;
@@ -89,7 +164,25 @@ Android, also the wrappers' default TMPDIR)
  #include "find-map.c"
  
 -#define VDSO__TEMP_FILE_NAME "/tmp/perf-vdso.so-XXXXXX"
-+#define VDSO__TEMP_FILE_NAME "/data/local/tmp/perf-vdso.so-XXXXXX"
++#define VDSO__TEMP_FILE_NAME "/data/local/android-linux-tools/tmp/perf-vdso.so-XXXXXX"
  
  struct vdso_file {
  	bool found;
+@@ -88,6 +88,8 @@
+ 	if (!buf)
+ 		return NULL;
+ 
++	perf_tmp_template(vdso_file->temp_file_name,
++			  sizeof(vdso_file->temp_file_name), "perf-vdso.so");
+ 	fd = mkstemp(vdso_file->temp_file_name);
+ 	if (fd < 0)
+ 		goto out;
+@@ -209,6 +211,8 @@
+ {
+ 	int fd, err;
+ 
++	/* temp_name is the temp_file_name of a struct vdso_file */
++	perf_tmp_template(temp_name, sizeof(VDSO__TEMP_FILE_NAME), "perf-vdso.so");
+ 	fd = mkstemp(temp_name);
+ 	if (fd < 0)
+ 		return -errno;
