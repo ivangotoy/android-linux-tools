@@ -9,7 +9,7 @@ DEPS="libpcap openssl"
 LINKAGE=dynamic
 build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
-  alt_source_notices LICENSE.source-notices libdnet-stripped/src/memcmp.c
+  alt_source_notices LICENSE.source-notices libdnet-stripped/src/memcmp.c nbase/nbase_misc.c
   # licence texts of linked code that are not top-level files of the source (ndk/build.sh collects only those): the bundled PCRE2, libdnet, LIBLINEAR and Lua, and nmap's index of them
   cp libpcre/LICENCE.md LICENSE.libpcre-LICENCE.md
   cp libdnet-stripped/LICENSE LICENSE.libdnet-LICENSE

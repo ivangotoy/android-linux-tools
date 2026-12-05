@@ -159,7 +159,7 @@ if [ -z "$rows" ]; then
   ok "REFERENCES.md header-notice table: one row per alt_source_notices recipe, with its file count"
 else bad "REFERENCES.md header-notice table differs from the recipes: $(echo "$rows" | tr '\n' ' ')"; fi
 # the header-notice lists hold the files whose notices the linked code carries (liburcu's Boehm-GC uatomic headers,
-# tcpdump's print-rx.c) and not files that no shipped program links: rizin's sdb diff.c and zstd threading.h,
+# tcpdump's print-rx.c, ldns' rbtree and its NLnet Labs headers, nmap's nbase_misc.c) and not files that no shipped program links: rizin's sdb diff.c and zstd threading.h,
 # util-linux's libuuid parse.c, dropbear's objects that compile empty, zsh's openssh_bsd_setres_id.c and e2fsprogs'
 # com_right.c; liburcu also ships the Boehm-GC text
 lists=$(python3 -I - "$ALT_TREE" <<'PY'
@@ -167,6 +167,7 @@ import os, re, sys
 tree = sys.argv[1]
 want = {'ldns': ['ldns/duration.h', 'ldns/radix.h', 'ldns/rbtree.h', 'rbtree.c'],
         'liburcu': ['include/urcu/uatomic/aarch64.h', 'include/urcu/uatomic/generic.h'],
+        'nmap': ['nbase/nbase_misc.c'],
         'tcpdump': ['print-rx.c']}
 drop = {'rizin': ['librz/util/sdb/src/diff.c', 'subprojects/zstd-1.5.7/lib/common/threading.h'],
         'util-linux': ['libuuid/src/parse.c'],

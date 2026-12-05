@@ -212,8 +212,9 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
   - co-holder copyright lines without terms of their own are not copied (libtirpc `bindresvport.c`, tcpdump
     `print-ipoib.c`); the file's notice is;
   - cereal's Boost-licensed lines (BSL-1.0 exempts copies in object code);
-  - the CMU `ppp.h` terms (iftop, libpcap, tcpdump) and the Sun RPC legend (tcpdump) ship as notices, but have no
-    SPDX identifier and are not in the field;
+  - the CMU `ppp.h` terms (iftop, libpcap, tcpdump), the Sun RPC legend (tcpdump) and L. Peter Deutsch's RFC 1952
+    notice on the CRC-32 code of nmap's `nbase/nbase_misc.c` ship as notices, but have no SPDX identifier and are
+    not in the field;
   - nfs-utils `support/nfs/exports.c` and `xlog.c` have no copyright line: their terms ask to keep "the above
     copyright notice", and above is only a list of authors.
 
@@ -248,7 +249,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | llvm | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
 | ncdu | 3 | - | - |
 | nfs-utils | 3 | BSD-2-Clause, BSD-3-Clause | - |
-| nmap | 1 | BSD-4-Clause-UC | - |
+| nmap | 2 | BSD-4-Clause-UC | - |
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
 | ripgrep | 1 | BSD-3-Clause | - |
