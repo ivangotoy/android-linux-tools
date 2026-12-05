@@ -355,6 +355,28 @@ case_cleanup() {
   rm -rf "$h"
 }
 
+# reads retry every error (a connection reset too), changes are never retried
+case_retry_flags() {
+  local h rc badl; h=$(new_fixture) || exit 2
+  rc=$(run_release "$h" ok)
+  badl=$(grep '^curl ' "$h/state/argv" | python3 -I -c '
+import sys
+for l in sys.stdin:
+    a = l.split()
+    meth = a[a.index("-X") + 1] if "-X" in a else "GET"
+    if meth != "GET" and ("--retry" in a or "--retry-all-errors" in a):
+        print("retried %s: %s" % (meth, l.strip()[:120]))
+    elif "--retry" in a and "--retry-all-errors" not in a:
+        print("--retry without --retry-all-errors: %s" % l.strip()[:120])
+')
+  if [ "$rc" = 0 ] && [ -z "$badl" ] && grep -q -- '--retry-all-errors' "$h/state/argv"; then
+    ok "retry flags: every retried read has --retry-all-errors, no POST/PATCH/DELETE is retried"
+  else
+    bad "retry flags: rc=$rc $(echo "${badl:-no curl call with --retry-all-errors}" | head -3 | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 # F3: the token is in no git or curl command line and in no output; curl gets it from a 0600 file in a 0700
 # dir that is gone after the run, git push from the environment
 case_token() {
@@ -576,6 +598,7 @@ case_size_cells() {
   rm -rf "$h"
 }
 case_ok
+case_retry_flags
 case_size_cells
 case_order
 for m in upload_fail:deleted corrupt:deleted foreign_url:deleted main_moved:deleted post_fail:kept post_lost:kept post_noid:kept patch_lost:kept get_fail:kept; do

@@ -96,7 +96,7 @@ gh() {
     local m=$1 u=$2 retry=()
     shift 2
     case "$u" in https://api.github.com/*|https://uploads.github.com/*) ;; *) fail "refusing to send the token to $u" ;; esac
-    if [ "$m" = GET ]; then retry=(--retry 3); fi
+    if [ "$m" = GET ]; then retry=(--retry 3 --retry-all-errors); fi
     "${FCURL[@]}" --fail-with-body "${retry[@]}" -X "$m" -H "@$AUTH" "${GHH[@]}" "$@" "$u"
 }
 
@@ -109,7 +109,7 @@ ZIP_SHA=$(sha256sum "$GH_ASSET_DIR/$ZIP" | cut -d' ' -f1)
 if [ -n "${GH_BODY_FILE:-}" ]; then
     BODY=$(cat "$GH_BODY_FILE")
 else
-    FREL=$("${FCURL[@]}" --fail-with-body --retry 3 "$SERVER_URL/api/v1/repos/$REPOSITORY/releases/tags/$TAG") ||
+    FREL=$("${FCURL[@]}" --fail-with-body --retry 3 --retry-all-errors "$SERVER_URL/api/v1/repos/$REPOSITORY/releases/tags/$TAG") ||
         fail "cannot read the Forgejo release $TAG"
     [ "$(jget draft <<<"$FREL")" = False ] || fail "the Forgejo release $TAG is not published"
     BODY=$(jget body <<<"$FREL")
@@ -129,7 +129,7 @@ log "tag $TAG on GitHub is the forge's ($FOBJ)"
 
 # back: download ZIP from the public release URL (anonymous, redirects followed) and compare its sha256
 back() {
-    "${FCURL[@]}" -L --fail-with-body --retry 3 -o "$PRIV/back.zip" "https://github.com/$GH_REPO/releases/download/$TAG/$ZIP" &&
+    "${FCURL[@]}" -L --fail-with-body --retry 3 --retry-all-errors -o "$PRIV/back.zip" "https://github.com/$GH_REPO/releases/download/$TAG/$ZIP" &&
         [ "$(sha256sum "$PRIV/back.zip" | cut -d' ' -f1)" = "$ZIP_SHA" ]
 }
 

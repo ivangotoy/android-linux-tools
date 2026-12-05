@@ -41,14 +41,15 @@ FCURL=(curl -sS --connect-timeout 30 --speed-limit 1 --speed-time 120)
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=120
 # the token reaches curl in a header file in a private dir and git in the environment, never a command line.
 # Only reads are retried: a retried POST/PATCH/DELETE can repeat a change the forge already made (a second draft
-# release or asset) when only its reply was lost.
+# release or asset) when only its reply was lost. Reads retry every error (--retry-all-errors), a connection reset
+# included; a body captured from a failed attempt makes the JSON read after it fail, never pass.
 api() {
     local m="$1" p="$2" retry=()
     shift 2
-    if [ "$m" = GET ]; then retry=(--retry 3); fi
+    if [ "$m" = GET ]; then retry=(--retry 3 --retry-all-errors); fi
     "${FCURL[@]}" --fail-with-body "${retry[@]}" -X "$m" -H "@$PRIV/auth" "$@" "$API$p"
 }
-code() { "${FCURL[@]}" --retry 3 -o /dev/null -w '%{http_code}' -H "@$PRIV/auth" "$API$1"; }
+code() { "${FCURL[@]}" --retry 3 --retry-all-errors -o /dev/null -w '%{http_code}' -H "@$PRIV/auth" "$API$1"; }
 gitauth() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: token $RELEASE_TOKEN" git "$@"; }
 jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d[int(k)] if k.isdigit() else d[k]
@@ -235,7 +236,7 @@ for f in "$ZIP" "$ZIP.sha256"; do
     u=$(api GET "/releases/$RELEASE_ID/assets/$id" | jget browser_download_url)
     # the token header goes only to this forge (scheme and host of SERVER_URL), not to a host the reply names
     [[ "$u" == "$ORIGIN"/* ]] || die "download URL of $f is not on $ORIGIN: $u"
-    "${FCURL[@]}" -L --fail-with-body --retry 3 -H "@$PRIV/auth" -o ".work/back-$f" "$u"
+    "${FCURL[@]}" -L --fail-with-body --retry 3 --retry-all-errors -H "@$PRIV/auth" -o ".work/back-$f" "$u"
     cmp -s "dist/$f" ".work/back-$f" || die "uploaded $f differs from dist/$f"
     rm -f ".work/back-$f"
     log "uploaded and compared $f"
