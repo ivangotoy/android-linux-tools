@@ -9,7 +9,7 @@ h=$(alt_scratch) || exit 2
 mkdir -p "$h/bin"
 cp "$ALT_TREE/phone-test.sh" "$h/"
 # tmux wrapper: the environment lines stage.py writes into every wrapper and the tmux ones (EXTRA_ENV)
-python3 -I - "$ALT_TREE/ndk/scripts/stage.py" > "$h/bin/tmux" <<'PY' || { bad "cannot read wrapper lines from stage.py"; exit 1; }
+python3 -I - "$ALT_TREE/ndk/scripts/stage.py" > "$h/bin/tmux" <<'PY' || { bad "cannot read wrapper lines from stage.py"; rm -rf "$h"; exit 1; }
 import ast, sys
 # the wrapper-line definitions of stage.py (module-level assignments and helper functions before the staging code),
 # run on their own; TMPDIR_LINES (the TMPDIR lines of a wrapper) did not exist before the root-only TMPDIR guard
@@ -221,7 +221,7 @@ esac
 # banner built from argv[0] carries the wrapper's libexec path). Every check must PASS. tldr: in the non-root part.
 L=/system/etc/android-linux-tools/libexec
 mkdir -p "$h/ver/bin"
-python3 -I - "$h/ver/bin" "$L" <<'PY' || { bad "cannot write the banner stubs"; exit 1; }
+python3 -I - "$h/ver/bin" "$L" <<'PY' || { bad "cannot write the banner stubs"; rm -rf "$h"; exit 1; }
 import os, sys
 d, L = sys.argv[1:]
 table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | exit code

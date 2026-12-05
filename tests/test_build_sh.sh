@@ -34,9 +34,9 @@ case_module_input() {
     'mkdir -p "$OUT/data/rt/altmod/etc"; cp "$SRCROOT/ndk/module/altmod/conf" "$OUT/data/rt/altmod/etc/conf"'
   mkdir -p "$h/src/ndk/module/altmod"
   echo v1 > "$h/src/ndk/module/altmod/conf"
-  build "$h" altmod > "$h/run1.txt" 2>&1 || { bad "module input: first build failed"; return; }
+  build "$h" altmod > "$h/run1.txt" 2>&1 || { bad "module input: first build failed"; rm -rf "$h"; return; }
   echo v2 > "$h/src/ndk/module/altmod/conf"
-  build "$h" altmod > "$h/run2.txt" 2>&1 || { bad "module input: second build failed"; return; }
+  build "$h" altmod > "$h/run2.txt" 2>&1 || { bad "module input: second build failed"; rm -rf "$h"; return; }
   if [ "$(cat "$h/work/out/data/rt/altmod/etc/conf")" = v2 ]; then
     ok "module input: edited ndk/module/altmod/conf rebuilds the recipe"
   else
@@ -52,11 +52,11 @@ case_failed_rebuild() {
   sha=$(tarball "$h" altlib)
   recipe "$h" altlib file:///src/fx/altlib-1.tar.gz "$sha" 'mkdir -p "$PKGDIR/lib"; echo lib > "$PKGDIR/lib/libalt.a"'
   cp "$h/src/ndk/recipes/altlib.sh" "$h/altlib.sh.good"
-  build "$h" altlib > "$h/run1.txt" 2>&1 || { bad "failed rebuild: first build failed"; return; }
+  build "$h" altlib > "$h/run1.txt" 2>&1 || { bad "failed rebuild: first build failed"; rm -rf "$h"; return; }
   echo 'build() { false; }' >> "$h/src/ndk/recipes/altlib.sh"
-  if build "$h" altlib > "$h/run2.txt" 2>&1; then bad "failed rebuild: the broken recipe built"; return; fi
+  if build "$h" altlib > "$h/run2.txt" 2>&1; then bad "failed rebuild: the broken recipe built"; rm -rf "$h"; return; fi
   cp "$h/altlib.sh.good" "$h/src/ndk/recipes/altlib.sh"
-  build "$h" altlib > "$h/run3.txt" 2>&1 || { bad "failed rebuild: build after the revert failed"; return; }
+  build "$h" altlib > "$h/run3.txt" 2>&1 || { bad "failed rebuild: build after the revert failed"; rm -rf "$h"; return; }
   if [ -f "$h/work/build/pkg/altlib/lib/libalt.a" ]; then
     ok "failed rebuild: the reverted recipe is built again, its package is present"
   else
@@ -107,9 +107,9 @@ case_source_date_epoch() {
   sha=$(tarball "$h" altsde)
   recipe "$h" altsde file:///src/fx/altsde-1.tar.gz "$sha" \
     'mkdir -p "$OUT/data"; echo "$SOURCE_DATE_EPOCH" > "$OUT/data/altsde"'
-  build "$h" altsde > "$h/run1.txt" 2>&1 || { bad "SOURCE_DATE_EPOCH: first build failed"; return; }
+  build "$h" altsde > "$h/run1.txt" 2>&1 || { bad "SOURCE_DATE_EPOCH: first build failed"; rm -rf "$h"; return; }
   sed -i 's/^SOURCE_DATE_EPOCH=.*/SOURCE_DATE_EPOCH=1700000000/' "$h/src/ndk/build.conf"
-  build "$h" altsde > "$h/run2.txt" 2>&1 || { bad "SOURCE_DATE_EPOCH: second build failed"; return; }
+  build "$h" altsde > "$h/run2.txt" 2>&1 || { bad "SOURCE_DATE_EPOCH: second build failed"; rm -rf "$h"; return; }
   if [ "$(cat "$h/work/out/data/altsde")" = 1700000000 ]; then
     ok "SOURCE_DATE_EPOCH: a new value rebuilds the recipe"
   else
