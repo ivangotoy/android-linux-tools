@@ -793,6 +793,13 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `sdb/src/diff.c` and zstd `threading.h`, util-linux's `libuuid/src/parse.c`, dropbear's `progressmeter.c`,
   `fake-rfc2553.c`, `svr-authpam.c`, `gcm.c` and `cli-readconf.c`, zsh's `openssh_bsd_setres_id.c` and
   e2fsprogs' `lib/et/com_right.c`.
+- v2.9-r4: same programs as v2.9-r3; perf run as root makes the temporary files it opens again by name (the vDSO
+  copy, decompressed kernel modules, the kcore extract) in the module's root-only
+  `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp`, where the shell user could swap them; the
+  module ships musl's `COPYRIGHT` for the musl-derived code of mount.cifs and util-linux and the header notices of
+  nmap's `nbase/nbase_misc.c` and of ldns' `rbtree.c`, `rbtree.h`, `radix.h` and `duration.h`; the licence fields
+  add MIT (cifs-utils), BSD-2-Clause (ldns), Zlib (rsync, ncdu, rizin) and CC-PDDC (rizin); the note of iftop patch
+  0004 names the right thread (packet capture, not the resolver).
 
 ## Licences
 
