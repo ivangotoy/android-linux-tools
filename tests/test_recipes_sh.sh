@@ -256,6 +256,9 @@ mu=$(for r in cifs-utils util-linux; do
   grep -qF 'https://musl.libc.org/releases/musl-1.2.5.tar.gz a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4' "$f" &&
     grep -qF 'tar -xzOf "$DL/musl-1.2.5.tar.gz" musl-1.2.5/COPYRIGHT > LICENSE.musl-COPYRIGHT' "$f" || echo "$r"
 done)
+for r in util-linux; do
+  grep -q "^| $r | [0-9]* | .* | .*LICENSE.musl-COPYRIGHT" "$ALT_TREE/ndk/REFERENCES.md" || mu="$mu $r(table row)"
+done
 if [ -z "$mu" ]; then ok "musl COPYRIGHT shipped for the musl-derived code of cifs-utils and util-linux"
 else bad "musl COPYRIGHT not shipped by: $(echo "$mu" | tr '\n' ' ')"; fi
 
@@ -272,6 +275,14 @@ for r, ids in sorted(fields.items()):
     miss = [i for i in ids if i not in have]
     if miss:
         print('%s(%s)' % (r, ' '.join(miss)))
+    ref = open(os.path.join(tree, 'ndk', 'REFERENCES.md')).read()
+    row = re.search(r'^\| %s \| \d+ \| ([^|]*) \|' % re.escape(r), ref, re.M)
+    # only recipes with header notices have a table row
+    tmiss = [i for i in ids if row and i not in re.findall(r'[A-Za-z0-9.+-]+', row.group(1))]
+    if not row and 'alt_source_notices' in s:
+        tmiss = ['no table row']
+    if tmiss:
+        print('%s(table row: %s)' % (r, ' '.join(tmiss)))
 PY
 ) || fld="python step failed: $fld"
 if [ -z "$fld" ]; then ok "licence fields name the licences of the linked code the test lists"
