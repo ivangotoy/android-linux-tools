@@ -313,7 +313,7 @@ run_release() {
 draft() { python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["draft"])' "$1/state/forge.json"; }
 
 case_ok() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   if [ "$rc" = 0 ] && [ "$(draft "$h")" = False ] && grep -q "published $TAG" "$h/out.txt" && ! grep -q '^DELETE' "$h/state/calls"; then
     ok "release: published, nothing deleted"
@@ -326,7 +326,7 @@ case_ok() {
 # F1: the draft request fails (rejected, or applied with the reply lost): the error names the tag and says
 # the forge may hold a draft to check by hand
 case_draft_request() {
-  local h rc m; m=$1; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m; m=$1; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" "$m")
   if [ "$rc" = 1 ] && grep -q "ERROR: .*the forge may hold a draft release for tag $TAG, check https://forge.example.invalid/o/r/releases by hand" "$h/out.txt" &&
     ! grep -q -e '^DELETE' -e '^GET /releases/[0-9]' "$h/state/calls"; then
@@ -340,7 +340,7 @@ case_draft_request() {
 # F2: a failure after the draft exists deletes it only when the forge confirms it is still a draft; the exit
 # code is the failing step's
 case_cleanup() {
-  local h rc m=$1 want_rc=$2 want=$3; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 want_rc=$2 want=$3; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" "$m")
   if [ "$rc" = "$want_rc" ] && [ "$(draft "$h")" = "$want" ]; then
     case "$want" in
@@ -380,7 +380,7 @@ for l in sys.stdin:
 # F3: the token is in no git or curl command line and in no output; curl gets it from a 0600 file in a 0700
 # dir that is gone after the run, git push from the environment
 case_token() {
-  local h rc m calls bad_calls; m=$1; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m calls bad_calls; m=$1; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" "$m")
   calls=$(grep -c . "$h/state/calls")
   # the forge token only to the forge, the GitHub token only to api/uploads.github.com, public downloads anonymous
@@ -401,7 +401,7 @@ case_token() {
 
 # the build (./build-ndk.sh and everything it starts: docker, the compilers) does not get the token
 case_build_env() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   if [ ! -s "$h/state/build-env" ]; then
     bad "build env: the stub build did not run (rc=$rc): $(tail -n 2 "$h/out.txt")"
@@ -418,7 +418,7 @@ case_build_env() {
 # F3: the workflow's clone and checkout carry no token, not even in their environment; the release script still gets
 # it in its environment
 case_workflow() {
-  local h; h=$(new_fixture) || exit 2 || exit 2
+  local h; h=$(new_fixture) || exit 2
   mkdir -p "$h/wf" "$h/home"
   python3 -I - "$ALT_TREE/.forgejo/workflows/module-release.yml" > "$h/run.sh" <<'PY2'
 import sys, textwrap
@@ -462,7 +462,7 @@ PY2
 
 # an uploaded asset that differs when downloaded back: rc=1, the draft is deleted, no downloaded copy is left
 case_corrupt() {
-  local h rc left; h=$(new_fixture) || exit 2 || exit 2
+  local h rc left; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" corrupt)
   left=$(cd "$h/repo" && ls -d .work/back-* 2>/dev/null)
   if [ "$rc" = 1 ] && [ "$(draft "$h")" = deleted ] && [ -z "$left" ] && grep -q 'differs from dist/' "$h/out.txt"; then
@@ -475,7 +475,7 @@ case_corrupt() {
 
 # only reads are retried: a retried POST, PATCH or DELETE could repeat a change (a second draft or asset)
 case_retry() {
-  local h rc m=$1 writes; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 writes; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" "$m")
   writes=$(grep -v '^GET ' "$h/state/opts" | grep -v 'retry=False ')
   if [ -z "$writes" ] && grep -q '^GET .* retry=True ' "$h/state/opts" && ! grep -q '^GET .* retry=False ' "$h/state/opts"; then
@@ -488,7 +488,7 @@ case_retry() {
 
 # every forge call is bounded: connect timeout and a stall limit (no call may hang the job)
 case_bounded() {
-  local h rc m=$1 unb; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 unb; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" "$m")
   unb=$(grep -v 'bounded=True$' "$h/state/opts"; grep -E '^(ls-remote|push) ' "$h/state/gitenv" | grep -v 'lowspeed=1/120$')
   if [ -z "$unb" ] && [ -s "$h/state/opts" ] && grep -q '^push ' "$h/state/gitenv"; then
@@ -501,7 +501,7 @@ case_bounded() {
 
 # order (after the early check that the tag is new): tag pushed first, then draft, uploads, the forge's tag checked, publish, and main pushed last
 case_order() {
-  local h rc seq; h=$(new_fixture) || exit 2 || exit 2
+  local h rc seq; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   seq=$(sed -n -e 's|^\(push [^ ]*\) .*|\1|p' -e 's|^\(POST /releases\) .*|\1|p' -e 's|^\(POST /releases/7/assets\)?.*|\1|p' \
         -e 's|^\(GET /tags/[^ ]*\) .*|\1|p' -e 's|^\(PATCH /releases/7\) .*|\1|p' "$h/state/calls" | uniq | tr '\n' ',')
@@ -517,7 +517,7 @@ case_order() {
 # a failure before publish never moves main; the pushed tag is deleted when no release can be on it (no draft
 # request sent, or the draft deleted), else kept and named to check by hand
 case_no_main() {
-  local h rc m=$1 tag_want=$2 base tags; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 tag_want=$2 base tags; h=$(new_fixture) || exit 2
   base=$(cat "$h/state/remote-main")
   rc=$(run_release "$h" "$m")
   tags=$(awk '{print $1}' "$h/state/remote-tags" 2>/dev/null)
@@ -535,7 +535,7 @@ case_no_main() {
 
 # after a failure before publish the same version runs again from a fresh clone (nothing on the forge blocks it)
 case_rerun() {
-  local h rc1 rc2 first; h=$(new_fixture) || exit 2 || exit 2
+  local h rc1 rc2 first; h=$(new_fixture) || exit 2
   first=$(cat "$h/state/remote-main")
   rc1=$(run_release "$h" upload_fail)
   (cd "$h/repo" && "$REAL_GIT" tag -d "$TAG" >/dev/null 2>&1; "$REAL_GIT" reset -q --hard "$first" && rm -rf dist)
@@ -550,7 +550,7 @@ case_rerun() {
 
 # published, but the push of main is rejected: the release stays, the error says main still names the old version
 case_push_main_fail() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" push_main_fail)
   if [ "$rc" = 1 ] && [ "$(draft "$h")" = False ] && ! grep -q '^DELETE' "$h/state/calls" &&
     grep -q "release $TAG is published, but the push of main did not finish: .*push [0-9a-f]* to main by hand (fast-forward), then copy the release to the GitHub mirror from this clone" "$h/out.txt" &&
@@ -567,7 +567,7 @@ case_push_main_fail() {
 # (floor(bytes/1024)), keeps the (=name) note, and leaves the alt-list row; a MANIFEST command without a README row
 # stops the run before anything is pushed
 case_size_cells() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   if [ "$rc" = 0 ] && (cd "$h/repo" && "$REAL_GIT" show "$TAG:README.md") > "$h/readme" &&
      grep -qxF '| `alttool` | altrecipe | 1.0 | static | 2 | MIT |' "$h/readme" &&
@@ -578,7 +578,7 @@ case_size_cells() {
     bad "release commit size cells: rc=$rc: $(grep '^| `alt' "$h/readme" 2>/dev/null | tr '\n' ' ')"
   fi
   rm -rf "$h"
-  h=$(new_fixture) || exit 2 || exit 2
+  h=$(new_fixture) || exit 2
   rc=$(ALT_EXTRA_TOOL=1 run_release "$h" ok)
   if [ "$rc" = 1 ] && grep -q 'README: no size row for altnew' "$h/out.txt" && ! grep -q '^push ' "$h/state/calls" 2>/dev/null &&
      ! grep -qE '^(POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; then
@@ -587,7 +587,7 @@ case_size_cells() {
     bad "release without a size row: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
   fi
   rm -rf "$h"
-  h=$(new_fixture) || exit 2 || exit 2
+  h=$(new_fixture) || exit 2
   rc=$(ALT_DROP_TOOL=1 run_release "$h" ok)
   if [ "$rc" = 1 ] && grep -q 'README: row of altip-ng: no program of that command' "$h/out.txt" && ! grep -q '^push ' "$h/state/calls" 2>/dev/null &&
      ! grep -qE '^(POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; then
@@ -617,7 +617,7 @@ case_cleanup get_fail 56 False
 for m in ok post_fail post_lost post_noid upload_fail patch_lost get_fail corrupt; do case_token "$m"; done
 # a download URL on another host: stop before sending the token there; the draft is deleted
 case_foreign_url() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" foreign_url)
   if [ "$rc" = 1 ] && [ "$(draft "$h")" = deleted ] && ! grep -q 'elsewhere\.example' "$h/state/calls" &&
     grep -q 'download URL of .* is not on https://forge.example.invalid' "$h/out.txt"; then
@@ -635,7 +635,7 @@ case_foreign_url() {
 # named. tag_delete_fail: the tag cannot be deleted: named for a hand delete. build_fail: nothing is sent to the
 # forge. Every case keeps the failing step's exit code and leaves no private dir.
 case_tag_cleanup() {
-  local h rc m=$1 want_rc=$2 want_tags=$3 want_line=$4 tags; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 want_rc=$2 want_tags=$3 want_line=$4 tags; h=$(new_fixture) || exit 2
   [ "$m" = build_fail ] && printf '%s\n' '#!/usr/bin/env bash' 'exit 3' > "$h/repo/build-ndk.sh"
   rc=$(run_release "$h" "$m")
   tags=$(awk '{print $1}' "$h/state/remote-tags" 2>/dev/null)
@@ -668,7 +668,7 @@ retry_line="retry by hand from the release clone, with GH_RELEASE_TOKEN set in t
 # a full copy: published on GitHub with both assets equal to dist/, every GitHub call after the Forgejo publish
 # and the push of main, the release text equal to the Forgejo one
 case_gh_ok() {
-  local h rc first pub main; h=$(new_fixture) || exit 2 || exit 2
+  local h rc first pub main; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   first=$(grep -n -m1 -E 'github\.com' "$h/state/calls" | cut -d: -f1)
   pub=$(grep -n -m1 '^PATCH /releases/7 ' "$h/state/calls" | cut -d: -f1)
@@ -686,7 +686,7 @@ case_gh_ok() {
 # the GitHub token: in no command line or output, not in the build's environment, from a 0600 file only to
 # api/uploads.github.com; the public download carries no token (checked in case_token's call filter as well)
 case_gh_token() {
-  local h rc n; h=$(new_fixture) || exit 2 || exit 2
+  local h rc n; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   n=$(grep -cE '^[A-Z]+ https://(api|uploads)\.github\.com/[^ ]* auth=ghfile fmode=600 dmode=700$' "$h/state/calls")
   if grep -qF "$ghtok" "$h/state/argv" "$h/out.txt" || grep -v '^ALT_TEST_GH_TOKEN=' "$h/state/build-env" | grep -qF "$ghtok" ||
@@ -701,7 +701,7 @@ case_gh_token() {
 }
 # GH_MODE complete: the release is already a full copy: success without any write to GitHub
 case_gh_complete() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   rc=$(GH_MODE=complete run_release "$h" ok)
   if [ "$rc" = 0 ] && grep -q "already holds $GZ" "$h/out.txt" && ! grep -qE '^(POST|PATCH|DELETE) https://(api|uploads)\.github\.com' "$h/state/calls"; then
     ok "github copy: a complete release on GitHub is left as it is (rc=0, no write)"
@@ -715,7 +715,7 @@ case_gh_complete() {
 # deleted, "tag_never": nothing created, "download_mismatch": published release not deleted)
 # EXTRA: a further line the output must have (the draft named for a check by hand)
 case_gh_fail() {
-  local h rc m=$1 want=$2 line=$3 extra=${4:-}; h=$(new_fixture) || exit 2 || exit 2
+  local h rc m=$1 want=$2 line=$3 extra=${4:-}; h=$(new_fixture) || exit 2
   rc=$(GH_MODE=$m GH_TAG_WAIT=2 run_release "$h" ok)
   if [ "$rc" = 1 ] && fpub "$h" && [ "$(gh_state "$h")" = "$want" ] && grep -qF "GitHub copy of release $TAG failed: $line" "$h/out.txt" &&
      grep -qF "$retry_line" "$h/out.txt" && grep -q "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed" "$h/out.txt" &&
@@ -730,7 +730,7 @@ case_gh_fail() {
 # a hand retry after a run whose copy timed out: ci/github-copy.sh with GH_RELEASE_TOKEN and the release clone; no
 # child (mktemp, git, python3, curl) gets the token in its environment
 case_gh_retry() {
-  local h rc rc2; h=$(new_fixture) || exit 2 || exit 2
+  local h rc rc2; h=$(new_fixture) || exit 2
   rc=$(GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$h" ok)
   echo "$TAG $(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG")" >> "$h/state/gh-tags"
   (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
@@ -749,7 +749,7 @@ case_gh_retry() {
 # a hand run that fails before the Forgejo release is known to be published (no built assets; no release on the
 # forge): rc=1, the retry command, and no claim that the Forgejo release is published or main pushed
 case_gh_hand_unknown() {
-  local h c rc; h=$(new_fixture) || exit 2 || exit 2
+  local h c rc; h=$(new_fixture) || exit 2
   for c in noassets norelease; do
     [ "$c" = norelease ] && (cd "$h/repo" && ALT_TEST_TOKEN=$tok ALT_TEST_GH_TOKEN=$ghtok STATE="$h/state" bash build-ndk.sh)
     (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
@@ -769,7 +769,7 @@ case_gh_hand_unknown() {
 # a copy stopped by a signal (TERM) while a GitHub request hangs: the failure line with the retry command, and the
 # draft deleted (upload_slow: its id is known) or named for a check by hand (create_slow: no id came back)
 case_gh_signal() {
-  local h m=$1 rc i; h=$(new_fixture) || exit 2 || exit 2
+  local h m=$1 rc i; h=$(new_fixture) || exit 2
   GH_MODE=tag_never GH_TAG_WAIT=1 run_release "$h" ok >/dev/null
   echo "$TAG $(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG")" >> "$h/state/gh-tags"
   (cd "$h/repo" && printf -v GH_RELEASE_TOKEN %s "$ghtok" && export GH_RELEASE_TOKEN &&
@@ -805,7 +805,7 @@ run_release_bg() {
 # the push of main and the GitHub copy as hand steps; while the GitHub copy's upload hangs (upload_slow), it names
 # the copy, and the copy (its own copy of the header file) still deletes its draft once its request fails
 case_release_signal() {
-  local h m=$1 gm=$2 rc i st; h=$(new_fixture) || exit 2 || exit 2
+  local h m=$1 gm=$2 rc i st; h=$(new_fixture) || exit 2
   GH_MODE=$gm run_release_bg "$h" "$m"
   for i in $(seq 100); do [ -s "$h/state/slow" ] && break; sleep 0.2; done
   kill -TERM "$BG_PID"
@@ -865,7 +865,7 @@ release_pg_start() {
 }
 # the copy stopped by INT or TERM to its process group while a GitHub request hangs: as case_gh_signal
 case_gh_signal_pg() {
-  local h sig=$1 m=$2 rc; h=$(new_fixture) || exit 2 || exit 2
+  local h sig=$1 m=$2 rc; h=$(new_fixture) || exit 2
   gh_pg_start "$h" "$m"
   marker "$h" slow; kill "-$sig" -- "-$PG_PID"
   pg_wait "$PG_PID" 30; rc=$?
@@ -883,7 +883,7 @@ case_gh_signal_pg() {
 }
 # the release script stopped by INT, TERM or HUP to its process group after publish: as case_release_signal
 case_release_signal_pg() {
-  local h sig=$1 m=$2 gm=$3 rc st; h=$(new_fixture) || exit 2 || exit 2
+  local h sig=$1 m=$2 gm=$3 rc st; h=$(new_fixture) || exit 2
   release_pg_start "$h" "$m" "$gm"
   marker "$h" slow; kill "-$sig" -- "-$PG_PID"
   pg_wait "$PG_PID" 30; rc=$?
@@ -905,7 +905,7 @@ case_release_signal_pg() {
 # cleanup finishes: the copy deletes its draft and prints the failure line, the release script (before publish)
 # deletes its draft and tag, and neither leaves anything in TMPDIR (the token header files).
 case_hup_pg() {
-  local h what=$1 when=$2 rc ok_state m; h=$(new_fixture) || exit 2 || exit 2
+  local h what=$1 when=$2 rc ok_state m; h=$(new_fixture) || exit 2
   if [ "$when" = twice ]; then m=upload_slow; else m=upload_fail; fi
   case "$what" in
     copy) ALT_HOLD_CLEANUP=1 gh_pg_start "$h" "$m" ;;
@@ -970,7 +970,7 @@ done
 # published): the private token directories stay in TMPDIR; the next run removes them and stops at "tag exists" before
 # any forge write
 case_kill_pg() {
-  local h m=$1 gm=$2 rc w0 w1 left; h=$(new_fixture) || exit 2 || exit 2
+  local h m=$1 gm=$2 rc w0 w1 left; h=$(new_fixture) || exit 2
   release_pg_start "$h" "$m" "$gm"
   marker "$h" slow; kill -KILL -- "-$PG_PID"
   pg_wait "$PG_PID" 30
@@ -989,7 +989,7 @@ case_kill_pg() {
 # the version's tag on the forge without a release (a run killed between the tag push and the draft request): the run
 # stops at "tag exists" before any forge write
 case_tag_only() {
-  local h rc; h=$(new_fixture) || exit 2 || exit 2
+  local h rc; h=$(new_fixture) || exit 2
   echo "$TAG $(cat "$h/state/remote-main") 0123456789abcdef0123456789abcdef01234567" >> "$h/state/remote-tags"
   rc=$(run_release "$h" ok)
   if [ "$rc" != 0 ] && grep -qF "tag $TAG exists" "$h/out.txt" && ! grep -qE '^(POST|PATCH|DELETE|push) ' "$h/state/calls" 2>/dev/null; then
