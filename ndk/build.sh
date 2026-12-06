@@ -141,7 +141,8 @@ build_one() {
       log "NO LICENCE FILE $n: none of COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* in its source"
       exit 1
     fi
-    [ -d "/src/ndk/patches/$n" ] && cp /src/ndk/patches/"$n"/*.patch "$lic/" 2>/dev/null || true
+    # the patches ship next to the licence: a failed copy stops the build
+    if [ -d "/src/ndk/patches/$n" ]; then cp /src/ndk/patches/"$n"/*.patch "$lic/"; fi
     patches=$(ls "/src/ndk/patches/$n"/*.patch 2>/dev/null | xargs -r -n1 basename | sort | paste -sd, -) || true
     bins=$(cat "$B/meta/$n.bins" 2>/dev/null | sort -u | paste -sd, - || true)
     # recipe values go to python as arguments, never into its source (quotes or backslashes in them stay as they are)

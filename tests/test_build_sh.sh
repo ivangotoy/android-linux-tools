@@ -381,8 +381,37 @@ case_patches() {
   rm -rf "$h"
 }
 
+# the patches ship next to the licence: when copying them there fails, the recipe fails without a stamp
+case_patch_copy() {
+  local h sha; h=$(new_tree) || exit 2
+  sha=$(tarball "$h" altpcp)
+  recipe "$h" altpcp file:///src/fx/altpcp-1.tar.gz "$sha" 'cat hello.txt'
+  mkdir -p "$h/src/ndk/patches/altpcp" "$h/root/alt-path"
+  printf '%s\n' 'Subject: example' '' '--- a/hello.txt' '+++ b/hello.txt' '@@ -1 +1 @@' '-altpcp' '+patched' \
+    > "$h/src/ndk/patches/altpcp/0001-hello.patch"
+  # cp that fails for a copy of a patch into licenses/ and is the host's cp otherwise
+  cat > "$h/root/alt-path/cp" <<'SH'
+#!/bin/sh
+for a in "$@"; do last=$a; done
+for a in "$@"; do
+  case "$a:$last" in *.patch:*/licenses/*) echo "cp: cannot copy $a (test)" >&2; exit 1 ;; esac
+done
+exec /usr/bin/cp "$@"
+SH
+  chmod 755 "$h/root/alt-path/cp"
+  if ALT_TOOLS=${ALT_TOOLS/ cp / } build "$h" altpcp > "$h/run.txt" 2>&1; then
+    bad "patch copy: the recipe built although its patch was not copied next to the licence"
+  elif grep -q 'cp: cannot copy .*0001-hello.patch (test)' "$h/run.txt" && [ -z "$(find "$h/work/build/stamps" -name 'altpcp.*')" ]; then
+    ok "patch copy: a failed copy of a patch next to the licence stops the recipe, no stamp"
+  else
+    bad "patch copy: $(tail -n 3 "$h/run.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_module_input
 case_patches
+case_patch_copy
 case_licence_required
 case_failed_rebuild
 case_source_date_epoch
