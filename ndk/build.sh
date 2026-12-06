@@ -127,7 +127,8 @@ build_one() {
     extract
     rm -f "$B/meta/$n.bins"
     mk_sysroot "$n"
-    rm -rf "$B/pkg/$n"
+    # stage.py packs every file under out/data/rt/<recipe>: a file the new build no longer writes must not stay
+    rm -rf "$B/pkg/$n" "$OUT/data/rt/$n"
     DEPROOT="$B/sysroot/$n" PKGDIR="$B/pkg/$n" \
     bash -eo pipefail -c '. /src/ndk/lib/env.sh; NAME=$1; . "/src/ndk/recipes/$1.sh"; set_linkage; cd "$2"; set -x; build' \
       build "$n" "$B/src/$SRCDIR" > "$B/logs/$n.log" 2>&1 || { log "FAILED $n (see .work/ndk/build/logs/$n.log)"; tail -n 40 "$B/logs/$n.log"; exit 1; }

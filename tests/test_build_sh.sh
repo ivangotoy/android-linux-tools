@@ -409,9 +409,29 @@ SH
   rm -rf "$h"
 }
 
+# a rebuild starts without the recipe's old runtime data (stage.py packs all of out/data/rt/<recipe>): a file the
+# new build no longer writes is gone
+case_rt_data() {
+  local h sha; h=$(new_tree) || exit 2
+  sha=$(tarball "$h" altrt)
+  recipe "$h" altrt file:///src/fx/altrt-1.tar.gz "$sha" \
+    'mkdir -p "$OUT/data/rt/altrt/share"; echo a > "$OUT/data/rt/altrt/share/a"; echo b > "$OUT/data/rt/altrt/share/b"'
+  build "$h" altrt > "$h/run1.txt" 2>&1 || { bad "rt data: first build failed"; rm -rf "$h"; return; }
+  recipe "$h" altrt file:///src/fx/altrt-1.tar.gz "$sha" 'mkdir -p "$OUT/data/rt/altrt/share"; echo a2 > "$OUT/data/rt/altrt/share/a"'
+  build "$h" altrt > "$h/run2.txt" 2>&1 || { bad "rt data: second build failed"; rm -rf "$h"; return; }
+  if [ "$(cd "$h/work/out/data/rt/altrt" && find . -type f | sort | tr '\n' ' ')" = "./share/a " ] &&
+     [ "$(cat "$h/work/out/data/rt/altrt/share/a")" = a2 ]; then
+    ok "rt data: a rebuilt recipe's runtime data has only the files the new build writes"
+  else
+    bad "rt data: after the rebuild: $(cd "$h/work/out/data/rt/altrt" && find . -type f | sort | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_module_input
 case_patches
 case_patch_copy
+case_rt_data
 case_licence_required
 case_failed_rebuild
 case_source_date_epoch
