@@ -800,6 +800,11 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   nmap's `nbase/nbase_misc.c` and of ldns' `rbtree.c`, `rbtree.h`, `radix.h` and `duration.h`; the licence fields
   add MIT (cifs-utils), BSD-2-Clause (ldns), Zlib (rsync, ncdu, rizin) and CC-PDDC (rizin); the note of iftop patch
   0004 names the right thread (packet capture, not the resolver).
+- v2.9-r5: same programs as v2.9-r4, all rebuilt; the builder (`ndk/build.sh`) retries a download whose
+  connection the server resets, stops a recipe when its patches cannot be copied next to its licence, clears a
+  recipe's runtime data before it is built again, and builds a failed dependency once, listing the recipes that
+  need it as failed without building them; the builder image's downloads (`ndk/Dockerfile`) and the release
+  workflow's reads retry a reset connection as well.
 
 ## Licences
 
