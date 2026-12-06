@@ -428,10 +428,47 @@ case_rt_data() {
   rm -rf "$h"
 }
 
+# the full build (no arguments, every recipe of recipes.list): a failed recipe is built once, the recipes that
+# depend on it (altdx directly, altdy through altdx) are listed as failed without a build, nothing is packaged;
+# once it builds, everything is packaged
+case_full_build() {
+  local h r sha f; h=$(new_tree) || exit 2
+  for r in altdf altdx altdy altdok; do
+    sha=$(tarball "$h" "$r")
+    recipe "$h" "$r" "file:///src/fx/$r-1.tar.gz" "$sha" 'cat hello.txt'
+  done
+  echo 'build() { false; }' >> "$h/src/ndk/recipes/altdf.sh"
+  echo 'DEPS=altdf' >> "$h/src/ndk/recipes/altdx.sh"
+  echo 'DEPS=altdx' >> "$h/src/ndk/recipes/altdy.sh"
+  printf '%s\n' '# test list' 'altdx altdy' altdf altdok > "$h/src/ndk/recipes.list"
+  printf '%s\n' 'touch /work/out/packaged' > "$h/src/ndk/package.sh"
+  if build "$h" > "$h/run1.txt" 2>&1; then
+    bad "full build: a failed recipe still gave exit 0"
+  else
+    f=$(sort "$h/work/out/failed.txt" 2>/dev/null | tr '\n' ' ')
+    if [ "$(grep -c ' build altdf ' "$h/run1.txt")" = 1 ] && [ "$f" = "altdf altdx altdy " ] &&
+       grep -q 'SKIPPED altdx: dependency altdf failed' "$h/run1.txt" && grep -q 'SKIPPED altdy: dependency altdx failed' "$h/run1.txt" &&
+       [ ! -e "$h/work/out/packaged" ] && ls "$h/work/build/stamps/altdok."* >/dev/null 2>&1; then
+      ok "full build: a failed dependency is built once, its direct and indirect dependants are listed as failed, nothing is packaged"
+    else
+      bad "full build: $(grep -c ' build altdf ' "$h/run1.txt") builds of altdf, failed.txt: $f"
+    fi
+  fi
+  sed -i '$d' "$h/src/ndk/recipes/altdf.sh"
+  if build "$h" > "$h/run2.txt" 2>&1 && [ -z "$(tr -d '\n' < "$h/work/out/failed.txt")" ] && [ -e "$h/work/out/packaged" ] &&
+     [ "$(find "$h/work/build/stamps" -type f -printf '%f\n' | cut -d. -f1 | sort | tr '\n' ' ')" = "altdf altdok altdx altdy " ]; then
+    ok "full build: once the dependency builds, every recipe is built and the module is packaged"
+  else
+    bad "full build after the fix: $(tail -n 3 "$h/run2.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 case_module_input
 case_patches
 case_patch_copy
 case_rt_data
+case_full_build
 case_licence_required
 case_failed_rebuild
 case_source_date_epoch

@@ -186,8 +186,20 @@ fi
 
 mapfile -t ALL_RECIPES < <(grep -v '^#' /src/ndk/recipes.list | tr ' ' '\n' | grep .)
 check_dl_names "${ALL_RECIPES[@]}"
+# every recipe once, its dependencies first (the order build_one builds them in): a recipe whose dependency failed
+# is listed as failed without a build, which would only build that dependency again
+mapfile -t ORDER < <(for t in "${ALL_RECIPES[@]}"; do all_deps "$t"; echo "$t"; done | awk '!seen[$0]++')
 FAILED=()
-for t in $(grep -v '^#' /src/ndk/recipes.list); do
+for t in "${ORDER[@]}"; do
+  dep=
+  for d in $(deps_of "$t"); do
+    case " ${FAILED[*]} " in *" $d "*) dep=$d ;; esac
+  done
+  if [ -n "$dep" ]; then
+    log "SKIPPED $t: dependency $dep failed"
+    FAILED+=("$t")
+    continue
+  fi
   # outside any conditional, so set -e stays in force inside build_one (see there)
   set +e
   ( set -e; build_one "$t" )
