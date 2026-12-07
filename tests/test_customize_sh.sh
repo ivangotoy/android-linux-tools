@@ -47,6 +47,28 @@ for mode in manager fallback; do
     bad "customize.sh ($mode abort): the abort message lacks mv's error: $(printf '%s\n' "$out" | grep 'cannot rename')"
   fi
 done
+# the rename map (alt-list reads it) cannot be replaced after the renames (here: the map file is a mount point, so
+# the final mv fails): the install must stop, not finish with the build-time map that names no rename
+mod_tree "$h/map"
+m=system/etc/android-linux-tools/etc/alt-tools.map
+mkdir -p "$h/map/${m%/*}" && echo "ip ip -" > "$h/map/$m"
+out=$(alt_drun map --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/map:/mod" \
+  -v "$h/map/$m:/mod/$m:ro" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+case "$out" in
+  *END*) bad "customize.sh went on after the rename map could not be written: $(echo "$out" | tr '\n' ' ')" ;;
+  *"cannot write /mod/$m: "*"ABORTED"*"rc=1") ok "customize.sh stops the install when the rename map cannot be written" ;;
+  *) bad "customize.sh unwritable rename map: $(echo "$out" | tr '\n' ' ')" ;;
+esac
+# a line of the new map cannot be written (here: alt-tools.map.new is /dev/full, so every append fails with ENOSPC)
+mod_tree "$h/full"
+mkdir -p "$h/full/${m%/*}" && ln -s /dev/full "$h/full/$m.new"
+out=$(alt_drun full --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/full:/mod" \
+  alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+case "$out" in
+  *END*) bad "customize.sh went on after a line of the rename map could not be written: $(echo "$out" | tr '\n' ' ')" ;;
+  *"cannot write /mod/$m.new; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install when a line of the rename map cannot be written" ;;
+  *) bad "customize.sh rename map line not written: $(echo "$out" | tr '\n' ' ')" ;;
+esac
 
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory
 # holding this module's module.prop (also when given with a trailing slash): "", "/", "//", a symlink (also with a

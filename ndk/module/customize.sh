@@ -79,9 +79,10 @@ for alt_w in $(ls "$ALT_BIN" | sort); do
     ui_print "  renamed $alt_w -> $alt_new (device has $alt_dev)"
     alt_renamed=$((alt_renamed + 1))
   fi
-  echo "$alt_w $alt_new ${alt_dev:--}" >> "$ALT_MAP.new"
+  # alt-list reads the map: an install whose map does not name its renames must stop, like a failed rename
+  echo "$alt_w $alt_new ${alt_dev:--}" >> "$ALT_MAP.new" || abort "! cannot write $ALT_MAP.new; not installing"
 done
-mv -f "$ALT_MAP.new" "$ALT_MAP"
+alt_err=$(mv -f "$ALT_MAP.new" "$ALT_MAP" 2>&1) || abort "! cannot write $ALT_MAP: $alt_err; not installing"
 ui_print "- $alt_renamed wrapper(s) renamed to avoid shadowing device binaries; run alt-list to see all"
 
 # root:root, system_file label; dirs, programs and scripts 0755, data 0644
