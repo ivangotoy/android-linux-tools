@@ -381,6 +381,27 @@ case_patches() {
   rm -rf "$h"
 }
 
+# a renamed patch (same content) rebuilds the recipe: the licence directory and the meta record (MANIFEST.json and
+# NOTICE rows) name the patch file that is applied now, not the old name
+case_patch_rename() {
+  local h sha d; h=$(new_tree) || exit 2
+  sha=$(tarball "$h" altpren)
+  recipe "$h" altpren file:///src/fx/altpren-1.tar.gz "$sha" 'cat hello.txt'
+  d="$h/src/ndk/patches/altpren"
+  mkdir -p "$d"
+  printf '%s\n' 'Subject: example' '' '--- a/hello.txt' '+++ b/hello.txt' '@@ -1 +1 @@' '-altpren' '+patched' > "$d/0001-hello.patch"
+  build "$h" altpren > "$h/run1.txt" 2>&1 || { bad "patch rename: first build failed"; rm -rf "$h"; return; }
+  mv "$d/0001-hello.patch" "$d/0001-hello-renamed.patch"
+  build "$h" altpren > "$h/run2.txt" 2>&1 || { bad "patch rename: build after the rename failed"; rm -rf "$h"; return; }
+  if [ "$(ls "$h/work/out/licenses/altpren" | tr '\n' ' ')" = "0001-hello-renamed.patch LICENSE " ] &&
+     python3 -I -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["patches"] != ["0001-hello-renamed.patch"])' "$h/work/out/meta/altpren.json"; then
+    ok "patch rename: a renamed patch rebuilds the recipe, the licence directory and the meta record name the new file"
+  else
+    bad "patch rename: after the rename: licences $(ls "$h/work/out/licenses/altpren" | tr '\n' ' '), meta $(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["patches"])' "$h/work/out/meta/altpren.json")"
+  fi
+  rm -rf "$h"
+}
+
 # the patches ship next to the licence: when copying them there fails, the recipe fails without a stamp
 case_patch_copy() {
   local h sha; h=$(new_tree) || exit 2
@@ -466,6 +487,7 @@ case_full_build() {
 
 case_module_input
 case_patches
+case_patch_rename
 case_patch_copy
 case_rt_data
 case_full_build
