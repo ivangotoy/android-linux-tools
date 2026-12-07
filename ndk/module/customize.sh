@@ -72,8 +72,10 @@ for alt_w in $(ls "$ALT_BIN" | sort); do
     while alt_device_path "$alt_new" >/dev/null || [ -e "$ALT_BIN/$alt_new" ]; do
       alt_new="$alt_new-ng"
     done
-    # a wrapper that keeps the device's name would shadow the device binary: stop the install instead
-    mv "$ALT_BIN/$alt_w" "$ALT_BIN/$alt_new" || abort "! cannot rename $alt_w to $alt_new (device has $alt_dev); not installing"
+    # a wrapper that keeps the device's name would shadow the device binary: stop the install instead, with mv's
+    # own error in the message (the installer's stderr may not be shown)
+    alt_err=$(mv "$ALT_BIN/$alt_w" "$ALT_BIN/$alt_new" 2>&1) ||
+      abort "! cannot rename $alt_w to $alt_new (device has $alt_dev): $alt_err; not installing"
     ui_print "  renamed $alt_w -> $alt_new (device has $alt_dev)"
     alt_renamed=$((alt_renamed + 1))
   fi

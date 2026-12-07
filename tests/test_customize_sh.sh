@@ -40,6 +40,12 @@ for mode in manager fallback; do
     *"cannot rename ip to ip-ng (device has /system/bin/ip)"*"rc=1") ok "customize.sh ($mode abort) stops the install when the rename of ip fails" ;;
     *) bad "customize.sh ($mode abort) failed rename: $(echo "$out" | tr '\n' ' ')" ;;
   esac
+  # the abort message itself carries mv's error: a root manager may show only what abort prints, not stderr
+  if printf '%s\n' "$out" | grep 'cannot rename ip to ip-ng' | grep -q 'Read-only file system'; then
+    ok "customize.sh ($mode abort): the abort message names mv's error"
+  else
+    bad "customize.sh ($mode abort): the abort message lacks mv's error: $(printf '%s\n' "$out" | grep 'cannot rename')"
+  fi
 done
 
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory
