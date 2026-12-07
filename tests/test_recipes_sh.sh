@@ -404,6 +404,20 @@ else
   bad "README Contents rows that differ from the recipe: $(printf '%s\n' "$drift" | head -n 5 | tr '\n' ';') ($(printf '%s\n' "$drift" | wc -l) rows)"
 fi
 
+# README "Build and runtime details": the "Dynamic:" list names exactly the commands whose recipe has LINKAGE=dynamic
+lst=$(python3 -I -c '
+import re, sys
+m = re.search(r"Dynamic: (.*?)\. Everything else is static\.", open(sys.argv[1] + "/README.md").read(), re.S)
+print("\n".join(sorted(set(re.split(r"[\s,/]+", m.group(1))) - {""})))' "$ALT_TREE") || lst="python check failed"
+dyn=$(printf '%s\n' "$fields" | awk -F'|' '$3 == "dynamic" {print $1}' | LC_ALL=C sort)
+want=$(awk '!/^#/ && NF && $1 != "-" {print $2, $1}' "$ALT_TREE/ndk/tools.tsv" | LC_ALL=C sort |
+       LC_ALL=C join - <(printf '%s\n' "$dyn") | awk '{print $2}' | LC_ALL=C sort)
+if [ "$lst" = "$want" ]; then
+  ok "README Dynamic: list names exactly the $(printf '%s\n' "$want" | wc -l) commands of LINKAGE=dynamic recipes"
+else
+  bad "README Dynamic: list differs from the LINKAGE=dynamic commands: $(diff <(printf '%s\n' "$want") <(printf '%s\n' "$lst") | grep '^[<>]' | tr '\n' ' ')"
+fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.
