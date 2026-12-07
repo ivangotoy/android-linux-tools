@@ -61,8 +61,9 @@ ALT_BIN="$MODPATH/system/bin"
 # the root manager at /system/etc/android-linux-tools so every uid can use them (/data/adb is 0700 root)
 ALT_RT="$MODPATH/system/etc/android-linux-tools"
 ALT_MAP="$ALT_RT/etc/alt-tools.map"
-mkdir -p "$ALT_RT/etc"
-: > "$ALT_MAP.new"
+# printf, not ":": a failed redirection of a special builtin ends the shell without abort (no message, no cleanup)
+alt_err=$( { mkdir -p "$ALT_RT/etc" && printf '' > "$ALT_MAP.new"; } 2>&1) ||
+  abort "! cannot write $ALT_MAP.new: $alt_err; not installing"
 alt_renamed=0
 for alt_w in $(ls "$ALT_BIN" | sort); do
   alt_new=$alt_w

@@ -70,6 +70,18 @@ case "$out" in
   *) bad "customize.sh rename map line not written: $(echo "$out" | tr '\n' ' ')" ;;
 esac
 
+# the new rename map cannot be created at all (the module's etc directory is read-only): abort with the reason, before
+# any rename, not a shell that exits without abort's message and cleanup
+mod_tree "$h/roetc"
+mkdir -p "$h/roetc/${m%/*}"
+out=$(alt_drun roetc --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/roetc:/mod" \
+  -v "$h/roetc/${m%/*}:/mod/${m%/*}:ro" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+case "$out" in
+  *END*|*renamed*) bad "customize.sh went on after the rename map could not be created: $(echo "$out" | tr '\n' ' ')" ;;
+  *"cannot write /mod/$m.new: "*"Read-only file system"*"; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install with abort when the rename map cannot be created" ;;
+  *) bad "customize.sh rename map not created: $(echo "$out" | tr '\n' ' ')" ;;
+esac
+
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory
 # holding this module's module.prop (also when given with a trailing slash): "", "/", "//", a symlink (also with a
 # trailing slash), a dir without module.prop and a dir with another module's id are left alone. The fallback is taken from customize.sh (everything before the
