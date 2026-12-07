@@ -373,6 +373,37 @@ if [ -z "$perftmp" ]; then
   ok "perf 0001: vDSO (2 sites), kmod and kcore templates from perf_tmp_template(), root directory = stage.py ROOTTMP"
 else bad "perf 0001 temporary files: $(echo "$perftmp" | tr '\n' ' ')"; fi
 
+# README "Contents": the Recipe, Version, Linkage and Licence (SPDX) cells of every command's row are those of its
+# recipe in ndk/tools.tsv (VERSION, LINKAGE with static as default, LICENSE); the release only rewrites the size cell
+fields=$(for r in "$ALT_TREE"/ndk/recipes/*.sh; do
+           ( VERSION='' LINKAGE='' LICENSE=''; . "$r"; printf '%s|%s|%s|%s\n' "$(basename "$r" .sh)" "$VERSION" "${LINKAGE:-static}" "$LICENSE" )
+         done)
+drift=$(printf '%s\n' "$fields" | python3 -I -c '
+import re, sys
+tree = sys.argv[1]
+rec = {}
+for l in sys.stdin.read().splitlines():
+    n, v, k, lic = l.split("|")
+    rec[n] = (n, v, k, lic)
+tool = {}
+for l in open(tree + "/ndk/tools.tsv"):
+    if l.strip() and not l.lstrip().startswith("#") and l.split()[0] != "-":
+        tool[l.split()[0]] = l.split()[1]
+rows = {}
+for m in re.finditer(r"^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| [0-9]+(?: \(=[^)|]*\))? \| ([^|]*) \|$",
+                     open(tree + "/README.md").read(), re.M):
+    rows[m.group(1)] = tuple(x.strip() for x in m.groups()[1:])
+for c in sorted(set(tool) | set(rows)):
+    want = rec.get(tool.get(c))
+    if rows.get(c) != want:
+        print("%s: README %s, recipe %s" % (c, rows.get(c), want))
+' "$ALT_TREE") || drift="python check failed"
+if [ -z "$drift" ]; then
+  ok "README Contents: the recipe, version, linkage and licence cells of every command's row match its recipe"
+else
+  bad "README Contents rows that differ from the recipe: $(printf '%s\n' "$drift" | head -n 5 | tr '\n' ';') ($(printf '%s\n' "$drift" | wc -l) rows)"
+fi
+
 # zip, unzip: Debian's patch series is applied in a loop over debian/patches/series; a missing or empty series
 # must stop the build, not give Info-ZIP without the patches. build() runs with its commands stubbed (tar, patch,
 # make, the configure script, install_bin) in a source dir that has the series and the files build() reads.

@@ -139,7 +139,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `bpftrace` | bpftrace | 0.27.1 | static | 83929 | Apache-2.0 AND (LGPL-2.1-only OR BSD-2-Clause) AND MIT |
 | `getfacl` | acl | 2.4.0 | static | 294 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `setfacl` | acl | 2.4.0 | static | 345 | LGPL-2.1-or-later AND GPL-2.0-or-later |
-| `mount.cifs` | cifs-utils | 7.9 | dynamic | 60 | GPL-3.0-or-later |
+| `mount.cifs` | cifs-utils | 7.9 | dynamic | 60 | GPL-3.0-or-later AND MIT |
 | `iperf3` | iperf3 | 3.22 | dynamic | 127 | BSD-3-Clause-LBNL AND BSD-2-Clause |
 | `tcpdump` | tcpdump | 4.99.7 | dynamic | 1239 | BSD-3-Clause AND BSD-2-Clause AND BSD-4-Clause AND BSD-4-Clause-UC AND BSD-4-Clause-Shortened AND ISC AND BSD-4.3RENO |
 | `strace` | strace | 7.3 | static | 1601 | LGPL-2.1-or-later AND BSD-2-Clause AND ISC |
@@ -160,7 +160,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `pidstat` | sysstat | 12.8.0 | static | 405 | GPL-2.0-or-later |
 | `mpstat` | sysstat | 12.8.0 | static | 345 | GPL-2.0-or-later |
 | `sqlite3` | sqlite | 3.54.1 | static | 2062 | blessing |
-| `rsync` | rsync | 3.5.2 | dynamic | 563 | GPL-3.0-or-later AND MIT AND PostgreSQL |
+| `rsync` | rsync | 3.5.2 | dynamic | 563 | GPL-3.0-or-later AND MIT AND PostgreSQL AND Zlib |
 | `zstd` | zstd | 1.5.7 | static | 879 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `unzstd` | zstd | 1.5.7 | static | 879 (=zstd `-d`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `zstdcat` | zstd | 1.5.7 | static | 879 (=zstd `-dcf`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
@@ -191,7 +191,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `wg-quick` | wireguard-tools | 1.0.20260223 | dynamic | 29 | GPL-2.0-only AND MIT |
 | `awg` | amneziawg-tools | 3.1.20260812 | dynamic | 96 | GPL-2.0-only AND MIT |
 | `awg-quick` | amneziawg-tools | 3.1.20260812 | dynamic | 29 | GPL-2.0-only AND MIT |
-| `drill` | ldns | 1.9.2 | static | 515 | BSD-3-Clause AND ISC |
+| `drill` | ldns | 1.9.2 | static | 515 | BSD-3-Clause AND ISC AND BSD-2-Clause |
 | `ethtool-ng` | ethtool | 7.2 | static | 544 (=ethtool) | GPL-2.0-only |
 | `nmap` | nmap | 7.993 | dynamic | 9377 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
 | `nping` | nmap | 7.993 | dynamic | 4990 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
@@ -345,7 +345,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `rg` | ripgrep | 15.2.0 | dynamic | 4304 | (Unlicense OR MIT) AND BSD-3-Clause |
 | `fd` | fd | 10.5.2 | dynamic | 2940 | MIT OR Apache-2.0 |
 | `fzf` | fzf | 0.75.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
-| `ncdu` | ncdu | 1.22 | static | 866 | MIT |
+| `ncdu` | ncdu | 1.22 | static | 866 | MIT AND Zlib |
 | `picocom` | picocom | 2024-07 | static | 333 | GPL-2.0-or-later AND BSD-2-Clause |
 | `mount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
 | `mount.nfs4` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
@@ -355,17 +355,17 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `git-upload-pack` | git | 2.56.1 | dynamic | 3744 (=git `upload-pack`) | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
 | `git-receive-pack` | git | 2.56.1 | dynamic | 3744 (=git `receive-pack`) | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
 | `git-upload-archive` | git | 2.56.1 | dynamic | 3744 (=git `upload-archive`) | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
-| `rizin` | rizin | 0.9.1 | static | 53170 | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-bin` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-bin`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-asm` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-asm`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-hash` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-hash`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-diff` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-diff`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-find` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-find`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-gg` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-gg`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-ax` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-ax`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-run` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-run`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-sign` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-sign`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
-| `rz-ar` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-ar`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC |
+| `rizin` | rizin | 0.9.1 | static | 53170 | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-bin` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-bin`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-asm` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-asm`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-hash` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-hash`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-diff` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-diff`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-find` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-find`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-gg` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-gg`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-ax` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-ax`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-run` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-run`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-sign` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-sign`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
+| `rz-ar` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-ar`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
 | `adb` | android-tools | 37.0.0p1 | dynamic | 5146 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
 | `fastboot` | android-tools | 37.0.0p1 | dynamic | 1230 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
 | `simg2img` | android-tools | 37.0.0p1 | dynamic | 67 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
