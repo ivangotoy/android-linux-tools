@@ -15,8 +15,8 @@ ARP scanning (arp-scan), packet grep (ngrep), bandwidth per process (nethogs), b
 to rooted aarch64 Android phones. Every
 program is compiled from upstream source with the Android NDK for bionic (`aarch64-linux-android`, API 35).
 The module does not depend on any particular device. It runs nothing at boot (no `post-fs-data.sh`,
-`service.sh` or other boot script) and changes nothing on the device except the files the root manager
-mounts from its `system/` tree.
+`service.sh` or other boot script), and installing it changes nothing on the device except the files the root
+manager mounts from its `system/` tree.
 
 - Module id `android-linux-tools`, module directory `/data/adb/modules/android-linux-tools`.
 - Version `v2.M-rN`, versionCode `major*100000 + minor*1000 + N` (`v2.6-r1` = `206001`), set in `ndk/build.conf`.
@@ -31,6 +31,9 @@ mounts from its `system/` tree.
   module (also of v1/v2.0/v2.1) and never renames them as device binaries. No other module is touched.
 - Removing: remove the module in the root manager and reboot; its `uninstall.sh` then deletes
   `/data/local/android-linux-tools` (root's adb key pair, tldr cache and temporary files), which an upgrade keeps.
+  Kept, to be deleted by hand when no longer needed: `/data/local/dropbear` (dropbear's host keys and
+  `authorized_keys`, and dbclient's `known_hosts` and identity when `HOME` is unset, `/` or not writable; see
+  dropbear below) and sysstat's daily files in `/data/local/var/log/sa`.
 - The ZIP has the standard Magisk `META-INF/com/google/android/update-binary`; KernelSU and APatch use their own
   installer and run the same `customize.sh`. It uses only `ui_print`, `abort`, `set_perm` and `set_perm_recursive`
   (with fallbacks if they are missing) and no manager-specific command (`ndk/scripts/check.py` enforces that).
