@@ -584,7 +584,8 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   (history files: `NSTAT_HISTORY`/`IFSTAT_HISTORY`, set by the wrappers when unset, see `ndk/REFERENCES.md`), `lnstat`,
   `genl`, `devlink`, `rtmon`; binutils `objcopy`, `strip`, `size`, `ar`, `c++filt`, `elfedit`; elfutils `eu-strip`,
   `eu-elflint`, `eu-elfcmp`, `eu-size`, `eu-elfclassify`; sqlite `sqldiff` and `sqlite3_rsync`; sysstat `sar` (its
-  collector `sadc` is in `$ALTDIR/libexec`; daily files default to `/data/local/var/log/sa`); squashfs-tools
+  collector `sadc` is in `$ALTDIR/libexec`; daily files default to `/data/local/var/log/sa`, which sadc does not create: make it once with
+  `mkdir -p /data/local/var/log/sa`); squashfs-tools
   `sqfstar`, `sqfscat`; socat `procan`, `filan`. Names that a device already has (`dmesg`, `losetup`, `hexdump`,
   `taskset`, `strip`, ...) are renamed to `<name>-ng` by the installer; `nsenter-ng` and `unshare-ng` always carry
   the suffix.
