@@ -154,7 +154,7 @@ for r in sorted(set(calls) | set(table)):
     if calls.get(r) != table.get(r):
         print('%s(list %s, table %s)' % (r, calls.get(r, 'none'), table.get(r, 'none')))
 PY
-)
+) || rows="python step failed: $rows"
 if [ -z "$rows" ]; then
   ok "REFERENCES.md header-notice table: one row per alt_source_notices recipe, with its file count"
 else bad "REFERENCES.md header-notice table differs from the recipes: $(echo "$rows" | tr '\n' ' ')"; fi
@@ -189,7 +189,7 @@ for r in sorted(set(want) | set(drop)):
     if r == 'liburcu' and not re.search(r'^\s*cp LICENSES/LicenseRef-Boehm-GC\.txt LICENSE\.LicenseRef-Boehm-GC\.txt$', s, re.M):
         print('liburcu(no LicenseRef-Boehm-GC text)')
 PY
-)
+) || lists="python step failed: $lists"
 if [ -z "$lists" ]; then
   ok "header-notice lists: linked notices listed (liburcu uatomic, tcpdump print-rx.c), unlinked files not"
 else bad "header-notice lists: $(echo "$lists" | tr '\n' ' ')"; fi
@@ -368,7 +368,7 @@ n = len(re.findall(call % ('', 'perf-vdso.so') + r'\s*fd = mkstemp\(', new.get('
 if n != 2:
     print('util/vdso.c: %d of the 2 mkstemp() sites filled by perf_tmp_template()' % n)
 PY
-)
+) || perftmp="python step failed: $perftmp"
 if [ -z "$perftmp" ]; then
   ok "perf 0001: vDSO (2 sites), kmod and kcore templates from perf_tmp_template(), root directory = stage.py ROOTTMP"
 else bad "perf 0001 temporary files: $(echo "$perftmp" | tr '\n' ' ')"; fi
