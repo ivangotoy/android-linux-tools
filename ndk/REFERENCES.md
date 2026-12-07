@@ -534,7 +534,7 @@ Sources checked:
 Chosen approach:
 - `./configure --prefix=/usr --libbpf_force off --color auto`, then remove `HAVE_ELF`, `HAVE_SELINUX`, `HAVE_CAP`,
   `HAVE_BERKELEY_DB` and `HAVE_TIRPC` from config.mk.
-- `make SUBDIRS="lib ip tc misc bridge" SHARED_LIBS=n CCOPTS="$CFLAGS" LDFLAGS="$LDFLAGS"`.
+- `make SUBDIRS="lib ip tc misc bridge genl devlink" SHARED_LIBS=n CCOPTS="$CFLAGS" LDFLAGS="$LDFLAGS"`.
 - `LINKAGE=dynamic`: ip, ss and the others resolve names. libmnl is static.
 - `SHARED_LIBS=n` makes upstream generate `static-syms.h`, so link types, qdiscs, filters and actions are linked in
   instead of being looked up with `dlopen(NULL)`/`dlsym`.
@@ -790,11 +790,13 @@ Chosen approach:
 - `configure_std --disable-doh --without-libnghttp2 --without-jemalloc --without-libxml2 --without-json-c
   --without-lmdb --without-gssapi --without-libidn2 --without-readline --without-zlib --disable-geoip
   --without-cmocka --disable-dnstap --disable-tracing --disable-fips-mode --disable-chroot`;
-  `make -C lib`; `make -C bin/dig dig host`.
+  `make -C lib`; `make -C bin/dig dig host nslookup`; since v2.6 also `make bind.keys.h`, `make -C bin/delv delv` and
+  `make -C bin/nsupdate nsupdate` (see "More programs of recipes that already existed").
 - `LINKAGE=dynamic`: PIEs against the system libc/libm/libdl only; libisc/libdns/libisccfg and all deps static.
 - Patches: `0001-configure-allow-static-libraries.patch` removes configure's refusal of `--enable-static`
   outside `--enable-developer` (named loses dlopen() plugins; dig/host load none, and they stay PIE with RELRO);
-  `0002-dighost-android-dns-servers.patch` (`ALT_DNS_SERVERS`, see "DNS without resolv.conf").
+  `0002-dighost-android-dns-servers.patch` (`ALT_DNS_SERVERS`, see "DNS without resolv.conf");
+  `0003-resconf-android-dns-servers.patch` (since v2.6, for delv and nsupdate).
 - CHECKSUM_SOURCE: `.asc`, ISC code-signing key (Michal Nowak) `D99CCEAF879747014F038D63182E23579462EFAA`.
 
 Why:
@@ -874,7 +876,7 @@ Sources checked:
 | GitHub search "socat android ndk" | no results |
 
 Chosen approach: `ac_cv_header_resolv_h=no configure_std --disable-openssl --disable-readline --disable-libwrap
---disable-fips`, then `make socat`. `LINKAGE=dynamic` (`getaddrinfo`). No patches. CHECKSUM_SOURCE:
+--disable-fips`, then `make socat procan filan`. `LINKAGE=dynamic` (`getaddrinfo`). No patches. CHECKSUM_SOURCE:
 http://www.dest-unreach.org/socat/download.sha256sum, published by the author. The site is HTTP only, and Termux
 and buildroot pin the same values.
 
@@ -1017,7 +1019,7 @@ Sources checked:
 Chosen approach:
 - Plain make, no configure. Variables: `CC BUILD_CC=gcc AR RANLIB OBJCOPY SHARED=no LIBCSTATIC=yes PTHREADS=no
   GOLANG=no PAM_CAP=no USE_GPERF=no COPTS="$CFLAGS -DSHELL=\"/system/bin/sh\""`.
-- `make -C libcap libcap.a`, then `make -C progs capsh getpcaps`. `libcap.a` and `sys/capability.h` are copied
+- `make -C libcap libcap.a`, then `make -C progs capsh getpcaps getcap setcap`. `libcap.a` and `sys/capability.h` are copied
   into the prefix, where util-linux does not use them but bpftool does.
 - No patches. CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key
   `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
@@ -1043,13 +1045,15 @@ Sources checked:
 
 Chosen approach:
 - libcap-ng: GitHub tag archive v0.9.6, `./autogen.sh`, `configure_std --without-python --without-python3
-  --disable-cap-audit`, then `make -C src libcap-ng.la` and install. CHECKSUM_SOURCE: GitHub tag archive. Upstream
+  --disable-cap-audit`, then `make -C src libcap-ng.la` and install, and since v2.6
+  `make -C utils` (`pscap`, `netcap`, `filecap`). CHECKSUM_SOURCE: GitHub tag archive. Upstream
   publishes no checksum or signature for 0.9.x.
 - util-linux: `ac_cv_type_struct_fanotify_event_info_header=no configure_std --without-python --without-systemd
   --without-udev --without-ncursesw --without-ncurses --without-tinfo --without-readline --without-libmagic
   --without-selinux --without-audit --without-cryptsetup --without-btrfs --without-econf
   --disable-makeinstall-chown --disable-makeinstall-setuid --disable-liblastlog2 --disable-pam-lastlog2
-  --with-cap-ng`, then `make setpriv lsblk blkid findmnt lscpu LDFLAGS="$LT_LDFLAGS"`.
+  --with-cap-ng`, then `make setpriv lsblk blkid findmnt lscpu LDFLAGS="$LT_LDFLAGS"`; since v2.6 the
+  make targets also name the 15 programs, and patches 0003 and 0004, of "More programs of recipes that already existed".
 - blkid is installed as the wrapper `blkid-ng`.
 - Patch `util-linux/0001-libmount-versionsort-from-termux.patch`: Termux `versionsort.patch` at 433f5e9e (the
   strverscmp comes from musl, MIT). It is rebased to 2.42.4, and strverscmp is made static so it cannot clash with
@@ -1059,7 +1063,7 @@ Chosen approach:
 
 Why:
 - The survey recommended `--disable-all-programs` plus explicit `--enable-*`. findmnt has no `--enable` switch and
-  would stay disabled, so all programs stay enabled in configure. Only the five make targets, and the libraries
+  would stay disabled, so all programs stay enabled in configure. Only the listed make targets, and the libraries
   they need, are built.
 - bionic has no `<sys/fanotify.h>` (no `fanotify_init`/`fanotify_mark` wrappers), so libmount's fanotify monitor is
   disabled through the cache variable, as Termux does it.
@@ -1528,15 +1532,16 @@ Sources checked:
 
 Chosen approach:
 - `configure_std --disable-sensors --disable-pcp --disable-documentation --disable-stripping --disable-file-attr
-  sa_lib_dir=/data/local/lib/sa sa_dir=/data/local/var/log/sa conf_dir=/data/local/etc/sysconfig`, then `make
-  iostat pidstat mpstat`. Static. No patches.
+  sa_lib_dir=/system/etc/android-linux-tools/libexec sa_dir=/data/local/var/log/sa conf_dir=/data/local/etc/sysconfig`,
+  then `make iostat pidstat mpstat sar sadc` (sar and sadc since v2.6). Static. No patches.
 - The source is the `.tar.gz` (the survey listed the `.tar.xz`). CHECKSUM_SOURCE: the SHA1
   `bf343509a2a5a8019e72191ed6858659b868af6e` published on sysstat.github.io/versions.html. It matches the
   `.tar.gz`, and was verified at pin time.
 
 Why:
 - A grep for bionic-missing functions found none.
-- The compiled-in paths are configure variables, so they point to `/data/local/...` without a patch.
+- The compiled-in paths are configure variables, so they point to `/data/local/...` and to the module's `libexec`
+  (`sa_lib_dir`, where sar finds `sadc`) without a patch.
 - iostat, mpstat and pidstat need no daemon. sar and sadc need collected data and were not built before v2.6 (see
   "More programs of recipes that already existed").
 - The `.tar.gz` is the file the only published checksum verifies.
@@ -1583,7 +1588,7 @@ Sources checked:
 Chosen approach:
 - The pinned cgit snapshot of tag 1.17.0 (commit 83fd39a184df96db5def895ddc55bf68e720ef76), then `./autogen.sh`
   and `configure_std --without-selinux --without-blkid --without-lzo2 --without-lz4`.
-- Then `make -C lib` and `make -C fsck LDFLAGS="$LT_LDFLAGS"`. Static.
+- Then `make -C lib` and `make -C fsck LDFLAGS="$LT_LDFLAGS"` (since v2.6 also `make -C mkfs` and `make -C tools`). Static.
 - `fsck.f2fs` is also installed as `dump.f2fs`; it is the same binary, and the mode is chosen by argv[0].
 - No patches. CHECKSUM_SOURCE: upstream publishes no release tarballs or checksums, so the snapshot's sha256 was
   pinned at download.
@@ -1644,7 +1649,8 @@ v2.5 (the programs; the approach above is replaced, the shipped `libelf.a` keeps
   tables use `%n`, which bionic's format checking rejects.
 - elfutils builds its shared libraries unless gprof/gcov is enabled (`BUILD_STATIC`). The recipe builds the static
   archives only (`libelf.a libebl.a libebl_backends.a libcpu.a libdwelf.a libdwfl.a libdwfl_stacktrace.a libdw.a`;
-  `libdw.a` contains the others' objects) and links `src/{stack,readelf,nm,unstrip,addr2line}` with
+  `libdw.a` contains the others' objects) and links `src/{stack,readelf,nm,unstrip,addr2line}` (since v2.6 also
+  `elflint`, `elfcmp`, `size`, `elfclassify` and `strip`) with
   `libdw='../libdw/libdw.a -lz ../libelf/libelf.a' libelf='../libelf/libelf.a -lz'` and empty
   `<prog>_DEPENDENCIES` (the generated Makefile names the .so files). Installed as `eu-<prog>`. No patches.
 
@@ -1982,10 +1988,10 @@ flags plus `--target=aarch64-linux-android --disable-gdb --disable-gdbserver --d
 --disable-gprof --disable-gprofng --disable-sim --disable-libctf --disable-werror --disable-plugins --with-system-zlib
 --without-zstd --without-debuginfod --without-msgpack --disable-libdecnumber --disable-readline --disable-pgo-build`;
 `make configure-binutils all-libiberty all-bfd all-opcodes all-libsframe`, then
-`make -C binutils objdump nm-new addr2line readelf strings LDFLAGS="$LT_LDFLAGS"` (libtool `-all-static`). `nm-new`
+`make -C binutils objdump nm-new addr2line readelf strings objcopy strip-new size ar cxxfilt elfedit LDFLAGS="$LT_LDFLAGS"` (libtool `-all-static`). `nm-new`
 is installed as `nm`. No patches. CHECKSUM_SOURCE: `.sig`, Nick Clifton key `3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F`.
 
-Why: only the five programs are wanted, and the aarch64 ELF target is the default target of an
+Why: only these programs are wanted, and the aarch64 ELF target is the default target of an
 `aarch64-linux-android` build (bfd's `elf64-littleaarch64` and the aarch64 disassembler in opcodes).
 `LT_LDFLAGS` is passed to the program link only: in the top-level make it reaches the sub-configures, whose link
 tests then fail (`-all-static` is a libtool flag). The wrappers keep the plain names; the installer renames
