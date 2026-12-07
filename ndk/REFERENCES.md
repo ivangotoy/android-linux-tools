@@ -2551,7 +2551,9 @@ upstream's `make installruntime` (DESTDIR), copied to `$ALTDIR/share/vim` (no sy
   "crashes Vim on strcpy(buf, "000") when buf is declared as char x[1] but actually longer"); every compile line
   of the build log has `=1`.
 - Licences: `LICENSE` (Vim licence) and `runtime/doc/uganda.txt` as `LICENSE.uganda.txt`; the bundled code linked in
-  the huge feature set: `src/xdiff/COPYING` (LGPL-2.1) and `src/libvterm/LICENSE` (MIT).
+  the huge feature set: `src/xdiff/COPYING` (LGPL-2.1) and `src/libvterm/LICENSE` (MIT); the header blocks of
+  `src/fuzzy.c`, `src/regexp_bt.c` and `src/xdiff/xhistogram.c` (BSD-3-Clause, Spencer-86) in
+  `LICENSE.source-notices`.
 
 Why:
 - Dynamic: `channel_open()` (`src/channel.c`, behind `ch_open()`) resolves host names with `getaddrinfo()`, which
@@ -2770,10 +2772,11 @@ libsubcmd and libsymbol are built and linked in by perf's makefiles.
   `name_to_handle_at()` are not declared by bionic's headers at API 35), `pthread-attr-setaffinity-np` (not in
   bionic), `libaio` (no `<aio.h>`), `sdt` (no `<sys/sdt.h>`).
 - Licences: the kernel's `COPYING` and the `LICENSES/` texts the compiled sources name (GPL-2.0, LGPL-2.1,
-  BSD-2-Clause, Linux-syscall-note). The SPDX tags of the compiled files: GPL-2.0-only for perf and most of
+  BSD-2-Clause, Linux-syscall-note, and `LICENSES/preferred/MIT` as `LICENSE.MIT`). The SPDX tags of the compiled files: GPL-2.0-only for perf and most of
   `tools/`, GPL-2.0-or-later for the x86 instruction decoder of the Intel PT decoder, LGPL-2.1-only, (LGPL-2.1 OR
   BSD-2-Clause) for libbpf, libperf, libapi and the generated skeletons, (GPL-2.0-only OR BSD-2-Clause) for the
-  BPF programs, the uapi headers with the Linux-syscall-note.
+  BPF programs, the uapi headers with the Linux-syscall-note, (Apache-2.0 OR MIT) for
+  `util/demangle-rust-v0.{c,h}` (their header blocks in `LICENSE.source-notices`).
 
 Why:
 - Static: perf resolves no host names. The kernel's libraries and libdw are linked in, so the program needs no
@@ -2916,7 +2919,8 @@ Chosen approach: the release asset `arp-scan-1.10.0.tar.gz` (it has `configure`,
 `configure_std --datadir=$ALTDIR/share --sysconfdir=$ALTDIR/share --with-libcap=yes`, `make arp-scan`. Both data
 files of the tarball are installed as runtime data into `$ALTDIR/share/arp-scan`, the compiled-in path of both, so
 arp-scan needs no option and nothing is downloaded. `get-oui` and `arp-fingerprint` are not shipped.
-- Licence: `COPYING` (GPL-3.0); the sources are GPL-3.0-or-later.
+- Licence: `COPYING` (GPL-3.0); the sources are GPL-3.0-or-later, except `mt19937ar.c` and `mt19937ar.h`
+  (BSD-3-Clause; their header blocks in `LICENSE.source-notices`).
 
 Why:
 - Dynamic: `get_host_address()` resolves target names with `getaddrinfo()` (unless `--numeric`), and
