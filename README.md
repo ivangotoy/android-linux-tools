@@ -811,6 +811,11 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   recipe's runtime data before it is built again, and builds a failed dependency once, listing the recipes that
   need it as failed without building them; the builder image's downloads (`ndk/Dockerfile`) and the release
   workflow's reads retry a reset connection as well.
+- v2.9-r6: same programs as v2.9-r5, all rebuilt (a recipe's build is now also keyed by the names of its patches,
+  so a renamed patch rebuilds it); the installer (`customize.sh`) puts mv's own error into its message when the
+  rename of a wrapper to `<name>-ng` fails, and stops the install when it cannot write the rename map that
+  `alt-list` reads; README and `ndk/REFERENCES.md` corrections (Contents licence cells, the Dynamic list, what
+  removal keeps, sar's data directory, make targets and licence notes).
 
 ## Licences
 
