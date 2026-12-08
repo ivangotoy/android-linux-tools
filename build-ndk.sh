@@ -48,7 +48,9 @@ if [ "$CLEAN" -ge 2 ]; then
 fi
 mkdir -p "$WORK/build" "$WORK/out" "$WORK/dl" "$WORK/stage" "$ROOT/dist"
 
-run=(docker run --rm --init --network host
+# docker's default bridge network, not the host's: the upstream build code that runs in the builder must not reach
+# services that listen only on the build host's loopback interface
+run=(docker run --rm --init
      --memory "$MEM" --memory-swap "$MEM"
      --user "$(id -u):$(id -g)" --security-opt no-new-privileges --cap-drop ALL
      -e JOBS="$JOBS" -e HOME=/work/build/home -e TMPDIR=/work/build/tmp -e ALT_HOST_HOME="$HOME"
