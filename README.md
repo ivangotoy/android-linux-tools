@@ -826,6 +826,11 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   rename of a wrapper to `<name>-ng` fails, and stops the install when it cannot write the rename map that
   `alt-list` reads; README and `ndk/REFERENCES.md` corrections (Contents licence cells, the Dynamic list, what
   removal keeps, sar's data directory, make targets and licence notes).
+- v2.9-r7: same programs as v2.9-r6; the installer (`customize.sh`) stops on a device whose root manager reports
+  an architecture other than arm64 or an API level below 35; `alt-list NAME...` looks a tool up by its name or its
+  installed name, `alt-list -v` lists versions and linkage, `alt-list -h` prints the help; the release text carries
+  the ZIP's SHA-256; the builder container uses docker's bridge network instead of the host's; tests of `check.py`,
+  `layout_test.py`, `alt-list` and `dns-servers`.
 
 ## Licences
 
