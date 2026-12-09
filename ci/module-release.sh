@@ -201,9 +201,14 @@ BASE_MAIN=$(git rev-parse HEAD^)
 log "release commit $REL_SHA, tag $TAG (local)"
 
 # release text and request, before anything is pushed
-BODY=$(python3 -I - README.md "$TAG" "$ZIP" dist/MANIFEST-v2.json <<'PY'
+# the ZIP's sha256 (from the .sha256 asset, checked against the ZIP above) is in the text, a second copy to check a
+# download against
+BODY=$(python3 -I - README.md "$TAG" "$ZIP" dist/MANIFEST-v2.json "dist/$ZIP.sha256" <<'PY'
 import json, re, sys
-path, tag, zipn, man = sys.argv[1:]
+path, tag, zipn, man, shaf = sys.argv[1:]
+sha = open(shaf).read().split()[0]
+if not re.fullmatch(r"[0-9a-f]{64}", sha):
+    sys.exit(f"{shaf}: no sha256")
 s = open(path).read()
 cmds = re.search(r"^(\d+) commands plus `alt-list`", s, re.M).group(1)
 b = re.search(r"^- " + re.escape(tag) + r": (.*?)(?=^- |^## |\Z)", s, re.M | re.S).group(1)
@@ -214,7 +219,8 @@ print(f"Android Linux tools {tag}: one module ZIP with {cmds} Linux command-line
       "(aarch64), built with the Android NDK. Install it from the root manager app (Magisk, KernelSU with or "
       "without a metamodule, APatch) and reboot.\n\n"
       f"Changes:\n- {change}\n\n"
-      f"Assets: `{zipn}` ({size} bytes) and its `.sha256`.")
+      f"Assets: `{zipn}` ({size} bytes) and its `.sha256`.\n"
+      f"SHA-256 of `{zipn}`: `{sha}`")
 PY
 )
 REQ=$(python3 -I -c 'import json,sys;print(json.dumps({"tag_name":sys.argv[1],"name":sys.argv[1],"body":sys.argv[2],"draft":True}))' "$TAG" "$BODY")

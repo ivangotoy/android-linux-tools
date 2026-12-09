@@ -313,12 +313,22 @@ run_release() {
 draft() { python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["draft"])' "$1/state/forge.json"; }
 
 case_ok() {
-  local h rc; h=$(new_fixture) || exit 2
+  local h rc sha; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" ok)
   if [ "$rc" = 0 ] && [ "$(draft "$h")" = False ] && grep -q "published $TAG" "$h/out.txt" && ! grep -q '^DELETE' "$h/state/calls"; then
     ok "release: published, nothing deleted"
   else
     bad "release: rc=$rc draft=$(draft "$h"): $(tail -3 "$h/out.txt")"
+  fi
+  # the release text (Forgejo, and the GitHub copy) ends with the sha256 of the ZIP, here measured on the ZIP itself
+  sha=$(sha256sum "$h/repo/dist/android-linux-tools-$TAG.zip" | cut -d' ' -f1)
+  if python3 -I -c 'import json,sys
+want = "\nSHA-256 of `android-linux-tools-%s.zip`: `%s`" % (sys.argv[3], sys.argv[4])
+f, g = json.load(open(sys.argv[1]))["body"], json.load(open(sys.argv[2]))["rel"]["body"]
+sys.exit(0 if f.endswith(want) and g == f else 1)' "$h/state/forge.json" "$h/state/gh.json" "$TAG" "$sha"; then
+    ok "release text: ends with the ZIP's sha256 (Forgejo and GitHub)"
+  else
+    bad "release text without the ZIP's sha256 $sha: $(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("body","")[-160:])' "$h/state/forge.json" | tr '\n' '|')"
   fi
   rm -rf "$h"
 }

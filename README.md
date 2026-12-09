@@ -702,6 +702,9 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   the read-only GitHub mirror carries a copy of each release from v2.3-r2 on (same tag, text and assets;
   <https://github.com/ivangotoy/android-linux-tools/releases>). The tag of a
   published release is never moved; a fix gets a new `-rN`.
+- Verifying a download: the release text ends with the ZIP's SHA-256 (`SHA-256 of <zip>: <hash>`, from v2.9-r7 on).
+  With the ZIP and its `.sha256` in one directory, `sha256sum -c android-linux-tools-<version>.zip.sha256` must print
+  `OK`; `sha256sum android-linux-tools-<version>.zip` must also print the hash shown in the release text.
 - Release pipeline: bump `V2_VERSION`/`MODULE_RELEASE` in `ndk/build.conf`, add the `- vX.Y-rN: ...` bullet under
   History, push, then run Actions -> module-release. `ci/module-release.sh` (runner `release-host`) builds with
   `./build-ndk.sh` on a persistent build cache, checks the ZIP, writes the release commit (Contents/size lines,
