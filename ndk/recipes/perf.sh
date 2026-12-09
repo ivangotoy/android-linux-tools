@@ -4,9 +4,9 @@
 # perf lock contention -b, perf record --off-cpu, ...). The arm64 PMU event tables (jevents) are compiled in.
 # Without python and perl scripting, the slang TUI, GTK, libunwind, libnuma, libpfm4, babeltrace2, capstone, LLVM
 # (disassembly and source lines through libLLVM), libbfd, debuginfod and Java (jvmti).
-VERSION=6.18.65
+VERSION=6.18.67
 URL=https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$VERSION.tar.xz
-SHA256=c92606f956f09dc50b5a0e2af9e86763fce27ada1647de97f8d1ac8cfc95801d
+SHA256=5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c
 SRCDIR=linux-$VERSION
 # bootstrap bpftool for the BPF skeletons: the release source the bpftool recipe pins (SKIP_CRYPTO; the kernel
 # tree's tools/bpf/bpftool always links libcrypto, which the builder has no host library for)

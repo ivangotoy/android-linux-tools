@@ -2705,7 +2705,11 @@ Why:
   call): libtraceevent is also linked into trace-cmd, which is dynamic, and the API 35 `libc.so` has no
   `qsort_r()`.
 
-### perf 6.18.65 (static)
+### perf 6.18.67 (static)
+Pinned at 6.18.67 (2026-12-06), the newest longterm release: 6.18.66 and 6.18.67 fix perf userland bugs, among them
+a heap overflow in `perf record` with a user-given CPU mask (`record__mmap_cpu_mask_init` accepted index `nbits`,
+upstream 82b4a28e) and an out-of-bounds read in `perf machine` (d227b45f). The six patches apply unchanged (offsets
+only) and the files the recipe copies are identical; the sources below were surveyed at 6.18.65.
 | Source | Observed |
 |---|---|
 | AOSP external/linux-tools-perf | a stub whose README says "See system/extras/simpleperf/ instead"; AOSP's profiler is simpleperf (`system/extras/simpleperf`) |

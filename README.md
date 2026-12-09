@@ -411,7 +411,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
 | `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only AND Spencer-86 |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
-| `perf` | perf | 6.18.65 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT) |
+| `perf` | perf | 6.18.67 | static | 5786 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT) |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1099 | GPL-2.0-only AND LGPL-2.1-only |
 | `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
 | `arp-scan` | arp-scan | 1.10.0 | dynamic | 313 | GPL-3.0-or-later AND BSD-3-Clause |
@@ -547,7 +547,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `HOME` is often `/`), the wrapper sets `XDG_CACHE_HOME` to `/data/local/android-linux-tools/cache` for root
   (created 0700; left unset if that fails) and to `$TMPDIR/.cache` for other users. No pages are downloaded
   unless `--update` is given or auto-update is turned on in tealdeer's config file.
-- perf 6.18.65 (`perf`, from the longterm kernel's `tools/perf`, static): libelf and libdw (elfutils; DWARF line and
+- perf 6.18.67 (`perf`, from the longterm kernel's `tools/perf`, static): libelf and libdw (elfutils; DWARF line and
   variable info, `perf probe`, `--call-graph dwarf`), libtraceevent 1.9.1 (`perf trace`, `perf sched`, `perf kmem`,
   `perf lock`), the kernel tree's libbpf with the BPF skeletons (`perf stat --bpf-counters`, `perf record --off-cpu`,
   `perf lock contention -b`, ...), the arm64 PMU event tables, zstd (`perf record -z`), xz and C++ demangling. No

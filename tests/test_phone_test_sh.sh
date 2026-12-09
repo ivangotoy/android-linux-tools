@@ -260,7 +260,7 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
     ('fsck.fat', '--help', '>Usage: %s/fsck.fat [OPTIONS] DEVICE' % L, 0),
     ('fatlabel', '-V', 'fatlabel 4.2 (2021-01-31)', 0),
     ('tldr', '--help', 'tealdeer 1.9.1: A fast TLDR client', 0),
-    ('perf', '--version', 'perf version 6.18.65', 0),
+    ('perf', '--version', 'perf version 6.18.67', 0),
     ('stress-ng', '--version', 'stress-ng, version 0.22.02 (clang 21.0.0, aarch64 Linux) \U0001F4BB\U0001F525', 0),
     ('trace-cmd', '-h', '\ntrace-cmd version 3.4.0 (not-a-git-repo)\n\nusage:\n  trace-cmd [COMMAND] ...', 255),
 ]
