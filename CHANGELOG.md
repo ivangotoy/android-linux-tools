@@ -2,6 +2,12 @@
 
 Newest release first. Releases before v2.9-r1: README.md, section History.
 
+- v2.9-r9: OpenSSL 3.5.10 (13 Low-severity CVEs, among them CVE-2026-107493: a use-after-free in
+  PEM_X509_INFO_read_bio_ex), so BIND, nmap and mosh are rebuilt; zstd 1.6.0 (CVE-2026-124851: streaming
+  decompression of crafted data could expose an internal buffer), so perf, erofs-utils, squashfs-tools,
+  android-tools and trace-cmd are rebuilt; perf 6.18.67 (`perf record` wrote past a bitmap for a CPU mask naming
+  CPU `nbits`); sgdisk's popt carries the upstream fix of the `--help` printing overflows (CVE-2026-18839); the
+  update notice's changelog link opens the new `CHANGELOG.md` (newest release first).
 - v2.9-r8: curl 8.24.0 (CVE-2026-111954: use after free when a transfer follows a failed redirect) with mbedTLS
   3.6.8 (CVE-2026-115490: a TLS 1.3 handshake could complete without secret keys), so curl and git's https
   transport are rebuilt; the curl build no longer passes `--without-librtmp`, an option curl removed in 8.20.0;
