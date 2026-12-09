@@ -10,7 +10,7 @@ build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
   alt_source_notices LICENSE.source-notices lib/curlx/inet_ntop.c lib/curlx/inet_pton.c
   configure_std --with-mbedtls="$DEPROOT" --with-zlib --without-libpsl --without-libidn2 --without-nghttp2 \
-    --without-brotli --without-zstd --without-libssh2 --without-librtmp --disable-ldap --disable-ldaps \
+    --without-brotli --without-zstd --without-libssh2 --disable-ldap --disable-ldaps \
     --enable-threaded-resolver --disable-ares --disable-manual --disable-docs \
     --with-ca-bundle=/system/etc/android-linux-tools/etc/ssl/cert.pem \
     --without-ca-path --without-ca-fallback
