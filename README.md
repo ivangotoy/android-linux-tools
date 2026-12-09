@@ -161,7 +161,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `blkid-ng` | util-linux | 2.42.4 | static | 849 (=blkid) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `findmnt` | util-linux | 2.42.4 | static | 1081 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `lscpu` | util-linux | 2.42.4 | static | 781 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
-| `curl` | curl | 8.23.0 | dynamic | 1392 | curl AND ISC |
+| `curl` | curl | 8.24.0 | dynamic | 1392 | curl AND ISC |
 | `dig` | bind | 9.20.30 | dynamic | 8161 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `host` | bind | 9.20.30 | dynamic | 8128 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `mtr` | mtr | 0.96 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |

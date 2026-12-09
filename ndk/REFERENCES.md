@@ -653,7 +653,10 @@ Why: the Mozilla bundle does not depend on the device. The Android store reflect
 but user-disabled CAs are not honoured by a plain capath read [I]. Shipping both gives a working default on every
 Android version.
 
-### curl 8.23.0
+### curl 8.24.0
+Pinned at 8.24.0, which fixes CVE-2026-111954 (use after free when a transfer follows a failed redirect on the same
+handle) and the other CVEs that affect 8.23.0; the configure options the recipe passes and the licence identifiers
+are unchanged from 8.23.0, at which the sources below were surveyed.
 Sources checked:
 | Source | Observed |
 |---|---|
