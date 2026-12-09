@@ -10,7 +10,7 @@ TAG=v9.9-r1
 
 # new_fixture: scratch dir with repo/ (fixture git repo with the script under test), bin/ (stubs), state/; prints it
 new_fixture() {
-  local h; h=$(alt_scratch) || exit 2
+  local h cl="- $TAG: test change."; h=$(alt_scratch) || exit 2
   mkdir -p "$h/repo/ndk" "$h/repo/ci" "$h/bin" "$h/state" "$h/tmp" "$h/cache"
   cp "$ALT_TREE/ci/module-release.sh" "$h/repo/ci/"
   [ ! -f "$ALT_TREE/ci/github-copy.sh" ] || cp "$ALT_TREE/ci/github-copy.sh" "$h/repo/ci/"
@@ -29,6 +29,8 @@ From `dist/MANIFEST-v2.json` of the v1.0-r1 build.
 ## History
 - v9.9-r1: test change.
 EOF
+  # FIX_CL: the bullets of CHANGELOG.md (default: this release's bullet)
+  printf '# Changelog\n\nNewest release first.\n\n%s\n' "${FIX_CL-$cl}" > "$h/repo/CHANGELOG.md"
   cat > "$h/repo/build-ndk.sh" <<'EOF'
 #!/usr/bin/env bash
 set -eu
@@ -616,7 +618,22 @@ case_size_cells() {
   fi
   rm -rf "$h"
 }
+# CHANGELOG.md (update.json's changelog link) must start with this release's bullet: checked before the build,
+# nothing is built or sent to the forge
+case_changelog() {
+  local h rc; h=$(FIX_CL="$1" new_fixture) || exit 2
+  rc=$(run_release "$h" ok)
+  if [ "$rc" = 1 ] && grep -q "CHANGELOG.md does not start with the bullet '- $TAG: ...'" "$h/out.txt" &&
+    [ ! -e "$h/repo/dist" ] && ! grep -q '^POST' "$h/state/calls" 2>/dev/null; then
+    ok "changelog ($2): rc=1 before the build, nothing posted"
+  else
+    bad "changelog ($2): rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
 case_ok
+case_changelog $'- v9.9-r0: older release.\n- v9.9-r1: test change.' "older bullet first"
+case_changelog '' "no bullet"
 case_retry_flags
 case_size_cells
 case_order

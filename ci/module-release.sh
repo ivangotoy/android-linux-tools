@@ -139,6 +139,9 @@ git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1 && die 
 [ "$(code "/tags/$TAG")" = 404 ] || die "tag $TAG exists (or the check failed)"
 [ "$(code "/releases/tags/$TAG")" = 404 ] || die "release $TAG exists (or the check failed)"
 grep -q "^- $TAG: " README.md || die "README.md has no changelog bullet '- $TAG: ...'"
+# update.json links CHANGELOG.md as the changelog: its newest (first) bullet must be this release's
+CL_FIRST=$(grep -m1 '^- v' CHANGELOG.md 2>/dev/null) || true
+[[ "$CL_FIRST" == "- $TAG: "* ]] || die "CHANGELOG.md does not start with the bullet '- $TAG: ...'"
 log "release $TAG (versionCode $VCODE)"
 
 # build with the persistent cache (downloads, per-recipe builds, outputs)
