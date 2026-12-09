@@ -207,11 +207,20 @@ if url.startswith(("https://api.github.com/", "https://uploads.github.com/", "ht
     r = g["rel"]
     def greply(obj): print(json.dumps(obj)); gsave(); sys.exit(0)
     def gfail(rc): gsave(); print('{"message":"stub"}'); sys.exit(rc)
-    if meth == "GET" and url == gapi + "/releases?per_page=100":
-        greply([] if r is None or r.get("deleted") else
-               [{"id": r["id"], "tag_name": tag, "draft": r["draft"], "assets": [{"name": n} for n in r["assets"]]}])
+    # the release list, newest first and in pages (per_page, page; GitHub's default 30 per page): GH_OTHER_RELEASES
+    # (default 0) releases of other tags, then TAG's release
+    if meth == "GET" and url.startswith(gapi + "/releases?"):
+        q = dict(kv.split("=", 1) for kv in url.split("?", 1)[1].split("&"))
+        per, page = int(q.get("per_page", 30)), int(q.get("page", 1))
+        rels = [{"id": 1000 + k, "tag_name": "v0.0-r%d" % k, "draft": False, "assets": []}
+                for k in range(int(os.environ.get("GH_OTHER_RELEASES", "0")))]
+        if r is not None and not r.get("deleted"):
+            rels.append({"id": r["id"], "tag_name": tag, "draft": r["draft"], "assets": [{"name": n} for n in r["assets"]]})
+        greply(rels[(page - 1) * per:page * per])
     if meth == "POST" and url == gapi + "/releases":
         if ghmode == "create_fail": gfail(22)
+        # GitHub refuses a second release for a tag (422 already_exists)
+        if r is not None and not r.get("deleted"): gfail(22)
         g["rel"] = {"id": 11, "draft": True, "assets": {}, "body": json.loads(args[args.index("-d") + 1])["body"]}
         # create_slow / upload_slow: the request is applied, then the reply hangs (the test signals the script)
         if ghmode == "create_slow": gsave(); open(st + "/slow", "w").write(str(os.getpid())); __import__("time").sleep(15)
@@ -720,6 +729,27 @@ case_gh_complete() {
   fi
   rm -rf "$h"
 }
+# more than one page of GitHub releases (100 per page): TAG's complete release on page 2 is found and left as it is (no
+# write); without a release for TAG the copy reads every page and then creates it
+case_gh_pages() {
+  local h rc; h=$(new_fixture) || exit 2
+  rc=$(GH_OTHER_RELEASES=100 GH_MODE=complete run_release "$h" ok)
+  if [ "$rc" = 0 ] && grep -q "already holds $GZ" "$h/out.txt" && ! grep -qE '^(POST|PATCH|DELETE) https://(api|uploads)\.github\.com' "$h/state/calls"; then
+    ok "github copy: a complete release on the second page of the list is left as it is (rc=0, no write)"
+  else
+    bad "github copy, release on page 2: rc=$rc, writes: $(grep -cE '^(POST|PATCH|DELETE) https://(api|uploads)\.github\.com' "$h/state/calls"): $(grep ERROR "$h/out.txt" | head -n 1 | cut -c1-200)"
+  fi
+  rm -rf "$h"
+  h=$(new_fixture) || exit 2
+  rc=$(GH_OTHER_RELEASES=100 run_release "$h" ok)
+  if [ "$rc" = 0 ] && [ "$(gh_state "$h")" = "published $GZ,$GZ.sha256" ] &&
+     [ "$(grep -c '^GET https://api\.github\.com/repos/gh/r/releases?per_page=100&page=[12] ' "$h/state/calls")" = 2 ]; then
+    ok "github copy: with 100 other releases both list pages are read, then the release is created"
+  else
+    bad "github copy, 100 other releases: rc=$rc, GitHub '$(gh_state "$h")', list reads: $(grep -c 'releases?per_page' "$h/state/calls"): $(grep ERROR "$h/out.txt" | head -n 1 | cut -c1-200)"
+  fi
+  rm -rf "$h"
+}
 # a failed copy: rc=1, the message names the tag and the hand retry, the Forgejo release stays published and main
 # pushed, and on GitHub: WANT state ("partial": the existing release untouched, "upload_fail": this run's draft
 # deleted, "tag_never": nothing created, "download_mismatch": published release not deleted)
@@ -945,6 +975,7 @@ case_hup_pg() {
 case_gh_ok
 case_gh_token
 case_gh_complete
+case_gh_pages
 case_gh_fail partial "published $GZ" "GitHub already has a release 3 for $TAG (published, assets: $GZ) that is not a complete copy; nothing was deleted"
 case_gh_fail upload_fail "deleted $GZ" "upload of $GZ.sha256 failed"
 case_gh_fail tag_never none "GitHub does not have the forge's tag $TAG"

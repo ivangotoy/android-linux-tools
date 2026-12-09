@@ -133,14 +133,23 @@ back() {
         [ "$(sha256sum "$PRIV/back.zip" | cut -d' ' -f1)" = "$ZIP_SHA" ]
 }
 
-# an existing release for TAG (drafts included: only the list shows them)
-LIST=$(gh GET "$GHAPI/releases?per_page=100") || fail "cannot list the GitHub releases"
-EXIST=$(python3 -I -c 'import json,sys
+# an existing release for TAG (drafts included: only the list shows them): every page of the list (100 releases per
+# page) until TAG's release or a page that is not full; a page that cannot be read stops the copy
+EXIST='' page=1
+while :; do
+    LIST=$(gh GET "$GHAPI/releases?per_page=100&page=$page") || fail "cannot list the GitHub releases (page $page)"
+    EXIST=$(python3 -I -c 'import json,sys
 t=sys.argv[1]
-r=[x for x in json.load(sys.stdin) if x.get("tag_name")==t]
+l=json.load(sys.stdin)
+r=[x for x in l if x.get("tag_name")==t]
 if r:
     x=r[0]; n=sorted(a["name"] for a in x.get("assets",[]))
-    print("%s %s %s" % (x["id"], "draft" if x.get("draft") else "published", ",".join(n)))' "$TAG" <<<"$LIST")
+    print("%s %s %s" % (x["id"], "draft" if x.get("draft") else "published", ",".join(n)))
+elif len(l) >= 100:
+    print("next")' "$TAG" <<<"$LIST") || fail "cannot read the GitHub release list (page $page)"
+    [ "$EXIST" = next ] || break
+    page=$((page + 1))
+done
 if [ -n "$EXIST" ]; then
     read -r eid estate enames <<<"$EXIST"
     if [ "$estate" = published ] && [ "$enames" = "$ZIP,$ZIP.sha256" ] && back; then
