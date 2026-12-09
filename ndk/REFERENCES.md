@@ -605,7 +605,9 @@ that name output works. The survey also listed `--disable-smb`, which the recipe
 
 ## TLS and HTTP
 
-### mbedtls 3.6.7
+### mbedtls 3.6.8
+Pinned at 3.6.8, the 3.6 LTS security release (CVE-2026-115490: a TLS client could complete a TLS 1.3 handshake
+without secret keying material); build options unchanged from 3.6.7, at which the sources below were surveyed.
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -621,7 +623,7 @@ Chosen approach:
   -DUSE_STATIC_MBEDTLS_LIBRARY=ON -DMBEDTLS_FATAL_WARNINGS=OFF`.
 - Installed into the prefix with the `.pc` prefix rewritten.
 - Default `mbedtls_config.h`: `MBEDTLS_FS_IO` is on, which `--capath` needs. No patches.
-- CHECKSUM_SOURCE: sha256 published in the GitHub release (`mbedtls-3.6.7-sha256sum.txt`).
+- CHECKSUM_SOURCE: sha256 published in the GitHub release (`mbedtls-3.6.8-sha256sum.txt`).
 
 Why:
 - 3.6 is the LTS branch. With 4.x, crypto moves to TF-PSA-Crypto, and the survey did not verify that curl 8.23's
