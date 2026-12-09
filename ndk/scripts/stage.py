@@ -301,7 +301,11 @@ wrappers.append('alt-list')
 if need_dnsservers:
     copyfile(os.path.join(MOD, 'dns-servers'), os.path.join(SHARE, 'dns-servers'), 0o755)
 copyfile(os.path.join(SRC, 'phone-test.sh'), os.path.join(SHARE, 'phone-test.sh'), 0o755)
-copyfile(os.path.join(MOD, 'customize.sh'), os.path.join(ST, 'customize.sh'), 0o644)
+# customize.sh refuses devices below the API level the programs are built for: stage.py writes it in
+cz = open(os.path.join(MOD, 'customize.sh')).read()
+if cz.count('@API@') != 1:
+    sys.exit('stage.py: ndk/module/customize.sh must have exactly one @API@')
+write(os.path.join(ST, 'customize.sh'), cz.replace('@API@', str(API)), 0o644)
 # run by the root manager on module removal only: removes the root-only /data/local/android-linux-tools
 copyfile(os.path.join(MOD, 'uninstall.sh'), os.path.join(ST, 'uninstall.sh'), 0o644)
 for f in ('update-binary', 'updater-script'):

@@ -5,10 +5,12 @@
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
 docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
 h=$(alt_scratch) || exit 2
-# mod_tree: module tree with customize.sh, module.prop and the wrappers ip and jq
+# the API level of the build (ndk/lib/env.sh), which ndk/scripts/stage.py writes into the staged customize.sh
+api=$(sed -n 's/^API=//p' "$ALT_TREE/ndk/lib/env.sh")
+# mod_tree: module tree with customize.sh (API level written in like stage.py does), module.prop and the wrappers ip and jq
 mod_tree() {
   mkdir -p "$1/system/bin" "$1/system/etc/android-linux-tools/libexec"
-  cp "$ALT_TREE/ndk/module/customize.sh" "$1/"
+  sed "s/@API@/$api/" "$ALT_TREE/ndk/module/customize.sh" > "$1/customize.sh"
   echo version=v0.0-r1 > "$1/module.prop"
   for w in ip jq; do printf '#!/system/bin/sh\nALTDIR=/system/etc/android-linux-tools\nexec "$ALTDIR/libexec/%s" "$@"\n' "$w" > "$1/system/bin/$w"; done
 }
@@ -80,6 +82,37 @@ case "$out" in
   *END*|*renamed*) bad "customize.sh went on after the rename map could not be created: $(echo "$out" | tr '\n' ' ')" ;;
   *"cannot write /mod/$m.new: "*"Read-only file system"*"; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install with abort when the rename map cannot be created" ;;
   *) bad "customize.sh rename map not created: $(echo "$out" | tr '\n' ' ')" ;;
+esac
+
+# ARCH and API from the root manager: a device that is not arm64, or below the API level of the build, stops the
+# install with abort naming the device's value and the requirement; arm64 at the build's API level installs
+guard() {
+  mod_tree "$h/$1"
+  alt_drun "$1" --network none -e ALT_OWNER="$(id -u):$(id -g)" -e ARCH="$2" -e API="$3" -v "$h/run.sh:/run.sh:ro" \
+    -v "$h/$1:/mod" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?"
+}
+out=$(guard arch-x64 x64 "$api")
+case "$out" in
+  *END*) bad "customize.sh installed on ARCH=x64: $(echo "$out" | tr '\n' ' ')" ;;
+  *"! device architecture x64: this module needs arm64 (aarch64); not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install on ARCH=x64" ;;
+  *) bad "customize.sh ARCH=x64: $(echo "$out" | tr '\n' ' ')" ;;
+esac
+out=$(guard api-low arm64 $((api - 1)))
+case "$out" in
+  *END*) bad "customize.sh installed on API $((api - 1)): $(echo "$out" | tr '\n' ' ')" ;;
+  *"! Android API level $((api - 1)): this module needs API level $api or newer; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install below API $api" ;;
+  *) bad "customize.sh API $((api - 1)): $(echo "$out" | tr '\n' ' ')" ;;
+esac
+# each check on its own: no ARCH (skipped) with a low API still stops the install
+out=$(guard api-only "" $((api - 1)))
+case "$out" in
+  *"! Android API level $((api - 1)): "*"ABORTED"*"rc=1") ok "customize.sh checks API when ARCH is not set" ;;
+  *) bad "customize.sh API $((api - 1)) without ARCH: $(echo "$out" | tr '\n' ' ')" ;;
+esac
+out=$(guard api-ok arm64 "$api")
+case "$out" in
+  *"END bin:ip-ng jq "*"rc=0") ok "customize.sh installs on ARCH=arm64 API $api" ;;
+  *) bad "customize.sh ARCH=arm64 API $api: $(echo "$out" | tr '\n' ' ')" ;;
 esac
 
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory

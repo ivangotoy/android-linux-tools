@@ -37,6 +37,9 @@ manager mounts from its `system/` tree.
 - The ZIP has the standard Magisk `META-INF/com/google/android/update-binary`; KernelSU and APatch use their own
   installer and run the same `customize.sh`. It uses only `ui_print`, `abort`, `set_perm` and `set_perm_recursive`
   (with fallbacks if they are missing) and no manager-specific command (`ndk/scripts/check.py` enforces that).
+- The installer stops (abort, nothing installed) when the root manager reports a device architecture (`ARCH`) other
+  than `arm64` or an Android API level (`API`) that is not a number or is below 35, the level every program is built for (`ndk/lib/env.sh`;
+  `ndk/scripts/stage.py` writes it into `customize.sh`). A check is skipped when the manager does not set its variable.
 
 Root managers: KernelSU (with a metamodule such as NoMount or meta-overlayfs), Magisk and APatch; how each
 mounts the module's files is in `ndk/REFERENCES.md`, "Runtime layout".

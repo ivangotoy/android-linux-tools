@@ -35,6 +35,17 @@ fi
 alt_version=$(sed -n 's/^version=//p' "$MODPATH/module.prop" 2>/dev/null)
 ui_print "- Android Linux tools $alt_version"
 
+# the root managers set ARCH and API for customize.sh; a check is skipped when its variable is not set. Every program
+# is an aarch64 build for API level alt_min_api (ndk/lib/env.sh API, written here by ndk/scripts/stage.py).
+alt_min_api=@API@
+if [ -n "$ARCH" ] && [ "$ARCH" != arm64 ]; then
+  abort "! device architecture $ARCH: this module needs arm64 (aarch64); not installing"
+fi
+if [ -n "$API" ]; then
+  case $API in *[!0-9]*) false ;; *) [ "$API" -ge "$alt_min_api" ] ;; esac ||
+    abort "! Android API level $API: this module needs API level $alt_min_api or newer; not installing"
+fi
+
 ALT_DIRS="/system/bin /system/xbin /system_ext/bin /product/bin /vendor/bin /vendor/xbin /odm/bin"
 for alt_d in /apex/*/bin; do
   [ -d "$alt_d" ] && ALT_DIRS="$ALT_DIRS $alt_d"

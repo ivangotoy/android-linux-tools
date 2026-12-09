@@ -64,6 +64,13 @@ else
   bad "uninstall.sh not staged in the module root with mode 0644"
 fi
 
+# customize.sh is staged with the build's API level (API 35 above) written in for its install-time API check
+if grep -qx 'alt_min_api=35' "$st/customize.sh" && ! grep -q '@API@' "$st/customize.sh"; then
+  ok "customize.sh staged with alt_min_api=35 from API"
+else
+  bad "customize.sh staged without alt_min_api=35: $(grep -n 'alt_min_api=' "$st/customize.sh")"
+fi
+
 # every staged wrapper: sh -n and bash --posix -n, ALTDIR on line 2 (within the first 400 bytes, the marker
 # customize.sh and phone-test.sh look for), no $MODDIR and no /data/adb
 wbad=

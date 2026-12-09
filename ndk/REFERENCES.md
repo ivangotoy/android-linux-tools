@@ -58,6 +58,9 @@ Builder facts (`ndk/Dockerfile`, `ndk/lib/env.sh`):
 ### API level 35
 - API 35 is Android 15, the oldest Android version the module targets. A lower floor only hides newer
   bionic functions and forces fallbacks (API 29 needed a curl workaround for `memset_explicit`, API 34).
+- `customize.sh` aborts the install when the root manager's `API` is below this level, and when its `ARCH` is not
+  `arm64`; `ndk/scripts/stage.py` writes `API` of `ndk/lib/env.sh` into the staged `customize.sh` (`@API@`), so the
+  check has no second copy of the number. A check is skipped when the manager does not set its variable.
 - From API 33 bionic has `backtrace()`; in a static link `backtrace_symbols()` needs `dladdr()`
   from libdl, so the htop recipe hides `execinfo.h` (crash-handler backtraces are not needed).
 - Static binaries carry the NDK's newest Android note (37) because r30 ships `crtbegin_static.o`
