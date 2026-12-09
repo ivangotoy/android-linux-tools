@@ -104,10 +104,14 @@ also run without root (`adb shell`, Termux, apps), with the permissions of the c
    (older versions) line in their first 400 bytes, so an upgrade never renames a wrapper because
    of the previous version's copy (`check.py` requires that marker in every wrapper).
 3. `alt-list` prints the installed command names and marks the renamed ones; `alt-list -r` prints only the
-   renames; `alt-list -m` prints the map (`tool installed-name device-path-or--`).
+   renames; `alt-list -m` prints the map (`tool installed-name device-path-or--`); `alt-list -v` prints
+   `installed-name version linkage` per command (`-` where not known, as for `alt-list` itself, from `origins.txt`);
+   `alt-list NAME...` looks up each tool by its name or its installed name (installed name, rename, version,
+   linkage; exit 1 when one is not installed by this module); `alt-list -h` prints the help.
 
 The set of command names can therefore differ between phones (for example `curl` becomes `curl-ng` on a
-phone that ships a `curl`). Use `alt-list` to see what a phone has.
+phone that ships a `curl`). Use `alt-list` to see what a phone has, and `alt-list curl` to find what `curl` is
+installed as.
 
 ## One ZIP
 
@@ -424,7 +428,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
 URL and sha256, how the checksum was verified, licence, patches, dependencies, linkage and DNS method;
-`$ALTSHARE/origins.txt` has one line per tool (origin, version, linkage).
+`$ALTSHARE/origins.txt` has one line per tool (origin, version, linkage); `alt-list -v` and `alt-list NAME` read it.
 
 ## Build and runtime details
 

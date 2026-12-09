@@ -1,22 +1,75 @@
 #!/system/bin/sh
 ALTDIR=/system/etc/android-linux-tools
 # alt-list: list the tools installed by android-linux-tools.
-#   alt-list      installed command names, renamed ones annotated
-#   alt-list -m   machine map: "<tool> <installed-name> <device-path-or->" per line
-#   alt-list -r   renamed tools only
+#   alt-list          installed command names, renamed ones annotated
+#   alt-list -m       machine map: "<tool> <installed-name> <device-path-or->" per line
+#   alt-list -r       renamed tools only
+#   alt-list -v       "<installed-name> <version> <linkage>" per line (- where not known)
+#   alt-list NAME...  each tool (by its name or its installed name): installed name, rename, version, linkage
+#   alt-list -h       this help
 # v2.2+: the map is in the mounted /system tree, readable by every uid (the module directory is root-only)
 MAP="$ALTDIR/etc/alt-tools.map"
+ORIGINS="$ALTDIR/share/android-linux-tools/origins.txt"
+usage() {
+  echo "usage: alt-list [-m|-r|-v|-h] | alt-list NAME..."
+  echo "  (none)    installed command names, renamed ones annotated"
+  echo "  -m        machine map: \"<tool> <installed-name> <device-path-or->\" per line"
+  echo "  -r        renamed tools only"
+  echo "  -v        \"<installed-name> <version> <linkage>\" per line (- where not known)"
+  echo "  NAME...   each tool (by its name or its installed name): installed name, rename, version, linkage;"
+  echo "            exit 1 if one of them is not installed by android-linux-tools"
+  echo "  -h        this help"
+}
+case "$1" in
+  -h|--help) usage; exit 0 ;;
+  -m|-r|-v|'') ;;
+  -*) usage >&2; exit 2 ;;
+esac
 if [ ! -r "$MAP" ]; then
   echo "alt-list: $MAP missing (module not installed by a root manager?)" >&2
   exit 1
 fi
+NL='
+'
+# origins.txt: "<tool> <origin> <version> <linkage>" per line, tool names before the -ng renames
+alt_origins=$NL$(cat "$ORIGINS" 2>/dev/null)$NL
+# ver TOOL: "<version> <linkage>" of TOOL, "- -" when origins.txt has no line for it (alt-list itself)
+ver() {
+  case "$alt_origins" in
+    *"$NL$1 "*)
+      alt_v=${alt_origins#*"$NL$1 "}
+      # shellcheck disable=SC2086
+      set -- ${alt_v%%"$NL"*}
+      echo "${2:--} ${3:--}" ;;
+    *) echo "- -" ;;
+  esac
+}
 case "$1" in
   -m) cat "$MAP" ;;
   -r) while read -r t n d; do
         if [ "$t" != "$n" ]; then echo "$t -> $n (device has $d)"; fi
       done < "$MAP" ;;
+  -v) while read -r t n d; do
+        echo "$n $(ver "$t")"
+      done < "$MAP" ;;
   '') while read -r t n d; do
         if [ "$t" = "$n" ]; then echo "$n"; else echo "$n (renamed from $t: device has $d)"; fi
       done < "$MAP" ;;
-  *) echo "usage: alt-list [-m|-r]" >&2; exit 2 ;;
+  *) rc=0
+     for q in "$@"; do
+       found=
+       while read -r t n d; do
+         if [ "$q" = "$t" ] || [ "$q" = "$n" ]; then
+           found=1
+           vl=$(ver "$t")
+           if [ "$t" = "$n" ]; then r=; else r=" (renamed from $t: device has $d)"; fi
+           echo "$n$r: version ${vl% *}, ${vl#* }"
+         fi
+       done < "$MAP"
+       if [ -z "$found" ]; then
+         echo "alt-list: $q: not installed by android-linux-tools" >&2
+         rc=1
+       fi
+     done
+     exit "$rc" ;;
 esac
