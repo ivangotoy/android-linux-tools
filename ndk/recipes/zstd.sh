@@ -1,6 +1,6 @@
-VERSION=1.5.7
+VERSION=1.6.0
 URL=https://github.com/facebook/zstd/releases/download/v$VERSION/zstd-$VERSION.tar.gz
-SHA256=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+SHA256=2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8
 CHECKSUM_SOURCE="$URL.sha256 and detached signature $URL.sig (key 4EF4AC63455FC9F4545D9B7DEF8FE99528B52FFD)"
 LICENSE="(BSD-3-Clause OR GPL-2.0-only) AND MIT"
 build() {

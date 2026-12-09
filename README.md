@@ -172,9 +172,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `mpstat` | sysstat | 12.8.0 | static | 345 | GPL-2.0-or-later |
 | `sqlite3` | sqlite | 3.54.1 | static | 2062 | blessing |
 | `rsync` | rsync | 3.5.2 | dynamic | 563 | GPL-3.0-or-later AND MIT AND PostgreSQL AND Zlib |
-| `zstd` | zstd | 1.5.7 | static | 879 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
-| `unzstd` | zstd | 1.5.7 | static | 879 (=zstd `-d`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
-| `zstdcat` | zstd | 1.5.7 | static | 879 (=zstd `-dcf`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
+| `zstd` | zstd | 1.6.0 | static | 879 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
+| `unzstd` | zstd | 1.6.0 | static | 879 (=zstd `-d`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
+| `zstdcat` | zstd | 1.6.0 | static | 879 (=zstd `-dcf`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `xz` | xz | 5.8.4 | static | 803 | 0BSD AND GPL-2.0-or-later |
 | `unxz` | xz | 5.8.4 | static | 803 (=xz `-d`) | 0BSD AND GPL-2.0-or-later |
 | `xzcat` | xz | 5.8.4 | static | 803 (=xz `-dc`) | 0BSD AND GPL-2.0-or-later |

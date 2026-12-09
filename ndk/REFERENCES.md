@@ -1244,7 +1244,12 @@ Why:
   survey it ignores truncation beyond 2 GiB (it matters for VACUUM/truncate of databases > 2 GiB).
 - Temp files use `$TMPDIR`, which the wrapper sets to `/data/local/tmp` when it is unset.
 
-### zstd 1.5.7
+### zstd 1.6.0
+Pinned at 1.6.0 (2026-11-23; CVE-2026-124851: streaming decompression of crafted data could expose an internal
+buffer of up to 64 KiB, affecting 1.5.1 through 1.5.7); the make variables, install targets, the `__ANDROID__`
+qsort_r guards and the notice-file headers the recipe relies on are unchanged from 1.5.7, at which the sources below
+were surveyed. The dependants (perf, erofs-utils, squashfs-tools, android-tools, trace-cmd) use no API that 1.6.0
+removed (`ZSTD_copyCCtx`, `ZSTD_copyDCtx`). rizin keeps its own bundled 1.5.7 (one-shot `ZSTD_decompress` only).
 Sources checked:
 | Source | Observed |
 |---|---|
