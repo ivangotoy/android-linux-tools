@@ -685,8 +685,8 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   ltrace's, bpftrace's tool scripts, git's templates and scripts, rizin's data files, vim's runtime files, zsh's function
   library, tealdeer's tldr pages, perf's report tips and syscall groups, libtirpc's netconfig for mount.nfs, arp-scan's OUI list and vendor file) goes to `/work/out/data/rt/<recipe>/<path under $ALTDIR>` and is merged into the runtime tree. Each recipe builds against a private sysroot
   with only its declared dependencies and is cached by a hash of recipe, patches, the files it copies from
-  `ndk/module/<recipe>/` (git's `gitconfig`, vim's `vimrc`), environment, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`)
-  and dependency hashes.
+  `ndk/module/<recipe>/` (git's `gitconfig`, vim's `vimrc`), environment (`ndk/lib/env.sh`, `ndk/lib/api-site.py`), the
+  driver `ndk/build.sh`, `SOURCE_DATE_EPOCH`, builder image (`ndk/Dockerfile`) and dependency hashes.
   A failed recipe stops the build before packaging. All recipes share `.work/ndk/dl/`: the build stops before any
   download if two recipes name different files (different SHA256) the same.
 - Patches are applied in order; each starts with a header saying why and citing its source (upstream commits,
