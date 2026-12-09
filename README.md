@@ -706,7 +706,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   With the ZIP and its `.sha256` in one directory, `sha256sum -c android-linux-tools-<version>.zip.sha256` must print
   `OK`; `sha256sum android-linux-tools-<version>.zip` must also print the hash shown in the release text.
 - Release pipeline: bump `V2_VERSION`/`MODULE_RELEASE` in `ndk/build.conf`, add the `- vX.Y-rN: ...` bullet under
-  History, push, then run Actions -> module-release. `ci/module-release.sh` (runner `release-host`) builds with
+  History and on top of `CHANGELOG.md`, push, then run Actions -> module-release. `ci/module-release.sh` (runner `release-host`) builds with
   `./build-ndk.sh` on a persistent build cache, checks the ZIP, writes the release commit (Contents/size lines,
   every command's libexec size from the built ZIP, `update.json`) and the annotated tag, pushes the tag, creates a draft release with the ZIP and `.sha256` (both
   downloaded back and compared), publishes it and pushes main last, so `update.json` on main names a version only
@@ -718,7 +718,8 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   the command for a retry by hand and leaves the Forgejo release and main as they are.
 - Module updates: module.prop carries `updateJson=https://git.digtvbg.com/ivangotoy/android-linux-tools/raw/branch/main/update.json`.
   `ndk/package.sh` writes `dist/update.json` for the built ZIP; the release commit copies it to `update.json`
-  at the repo root, so the root file always names the newest published release.
+  at the repo root, so the root file always names the newest published release. Its `changelog` link is
+  `CHANGELOG.md` (newest release first) at the release tag.
 - Git refs reach GitHub through the Forgejo push mirror (branches and tags); the GitHub releases are copies of the
   Forgejo ones. Module updates come from Forgejo only (`updateJson`).
 

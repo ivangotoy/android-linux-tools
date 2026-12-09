@@ -1,0 +1,50 @@
+# Changelog
+
+Newest release first. Releases before v2.9-r1: README.md, section History.
+
+- v2.9-r8: curl 8.24.0 (CVE-2026-111954: use after free when a transfer follows a failed redirect) with mbedTLS
+  3.6.8 (CVE-2026-115490: a TLS 1.3 handshake could complete without secret keys), so curl and git's https
+  transport are rebuilt; the curl build no longer passes `--without-librtmp`, an option curl removed in 8.20.0;
+  the copy of a release to the GitHub mirror reads every page of GitHub's release list.
+- v2.9-r7: same programs as v2.9-r6; the installer (`customize.sh`) stops on a device whose root manager reports
+  an architecture other than arm64 or an API level below 35; `alt-list NAME...` looks a tool up by its name or its
+  installed name, `alt-list -v` lists versions and linkage, `alt-list -h` prints the help; the release text carries
+  the ZIP's SHA-256; the builder container uses docker's bridge network instead of the host's; tests of `check.py`,
+  `layout_test.py`, `alt-list` and `dns-servers`.
+- v2.9-r6: same programs as v2.9-r5, all rebuilt (a recipe's build is now also keyed by the names of its patches,
+  so a renamed patch rebuilds it); the installer (`customize.sh`) puts mv's own error into its message when the
+  rename of a wrapper to `<name>-ng` fails, and stops the install when it cannot write the rename map that
+  `alt-list` reads; README and `ndk/REFERENCES.md` corrections (Contents licence cells, the Dynamic list, what
+  removal keeps, sar's data directory, make targets and licence notes).
+- v2.9-r5: same programs as v2.9-r4, all rebuilt; the builder (`ndk/build.sh`) retries a download whose
+  connection the server resets, stops a recipe when its patches cannot be copied next to its licence, clears a
+  recipe's runtime data before it is built again, and builds a failed dependency once, listing the recipes that
+  need it as failed without building them; the builder image's downloads (`ndk/Dockerfile`) and the release
+  workflow's reads retry a reset connection as well.
+- v2.9-r4: same programs as v2.9-r3; perf run as root makes the temporary files it opens again by name (the vDSO
+  copy, decompressed kernel modules, the kcore extract) in the module's root-only
+  `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp`, where the shell user could swap them; the
+  module ships musl's `COPYRIGHT` for the musl-derived code of mount.cifs and util-linux and the header notices of
+  nmap's `nbase/nbase_misc.c` and of ldns' `rbtree.c`, `rbtree.h`, `radix.h` and `duration.h`; the licence fields
+  add MIT (cifs-utils), BSD-2-Clause (ldns), Zlib (rsync, ncdu, rizin) and CC-PDDC (rizin); the note of iftop patch
+  0004 names the right thread (packet capture, not the resolver).
+- v2.9-r3: same programs as v2.9-r2; liburcu's licence data adds LicenseRef-Boehm-GC and the module ships its
+  text and the header notices of the linked `uatomic` headers, and tcpdump's `LICENSE.source-notices` adds the
+  notice of `print-rx.c`; the header notices of files that no shipped program links are dropped: rizin's
+  `sdb/src/diff.c` and zstd `threading.h`, util-linux's `libuuid/src/parse.c`, dropbear's `progressmeter.c`,
+  `fake-rfc2553.c`, `svr-authpam.c`, `gcm.c` and `cli-readconf.c`, zsh's `openssh_bsd_setres_id.c` and
+  e2fsprogs' `lib/et/com_right.c`.
+- v2.9-r2: same tools as v2.9-r1; the module ships the licence texts of linked code that were missing: the bundled
+  PCRE2, libdnet, LIBLINEAR and Lua of nmap, git's reftable, vim's xdiff and libvterm, picocom's linenoise, rsync's
+  popt, lz4, liburcu, strace, trace-cmd and iputils texts the top-level files point to, e2fsprogs' libuuid, the
+  kernel's GPL-2.0 and syscall note for ecapture, dropbear's LibTomCrypt and LibTomMath, libiberty's LGPL-2.1 for
+  binutils and gdbserver, mtr's BSD notice, rizin's lz4, the GPL-2.0 text for zsh's GPL completion functions, the
+  MIT text for amneziawg-tools, wireguard-tools, iproute2 and perf, and the notices that live only in the source
+  headers of linked files (`LICENSE.source-notices`) of 43 recipes: amneziawg-tools, arp-scan, bind, binutils,
+  bmon, bpftrace, cereal, curl, dropbear, e2fsprogs, erofs-utils, f2fs-tools, fio, gdbserver, git, iftop, iperf3,
+  iproute2, iw, ldns, libevent, libpcap, libtirpc, liburcu, libuv, lldb-server, llvm, ncdu, nfs-utils, nmap,
+  openssl, perf, ripgrep, rizin, rsync, strace, tcpdump, tmux, util-linux, vim, wireguard-tools, zstd and zsh;
+  the licence data of nmap, vim, picocom, rsync, gdbserver, mtr, libbpf-tools, dropbear, zsh and 27 more recipes
+  (`ndk/REFERENCES.md`, "Header notices of compiled files") names those licences; the note of the stress-ng socket
+  path patch is reworded.
+- v2.9-r1: adds arp-scan 1.10.0, ngrep 1.49.0, nethogs 0.9.0, bmon 5.0, gdisk/sgdisk/cgdisk/fixparts (gptfdisk 1.0.10) and age 1.3.2

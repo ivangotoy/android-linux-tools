@@ -3,7 +3,8 @@
 # .forgejo/workflows/module-release.yml from a clone of main at the dispatched commit).
 #
 # Before dispatching: bump V2_VERSION/MODULE_RELEASE in ndk/build.conf and add the
-# changelog bullet "- vX.Y-rN: ..." under "## History" in README.md.
+# changelog bullet "- vX.Y-rN: ..." under "## History" in README.md and on top of CHANGELOG.md
+# (update.json's changelog link).
 #
 # build (./build-ndk.sh, cache in ALT_BUILD_CACHE) -> check the ZIP -> release commit
 # (README Contents/size lines and every per-command size cell from the built ZIP, root update.json =

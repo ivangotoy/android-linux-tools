@@ -37,12 +37,17 @@ PY
   alt_bwrap "$h/root" "$h/src" "$h/work" --setenv ALT_CASE "$1" bash /src/ndk/package.sh > "$h/out.txt" 2>&1
   echo "rc=$?"
   grep -E 'host path|unexpected entries' "$h/out.txt"
+  echo "changelog:$(sed -n 's/^  "changelog": "\(.*\)"$/\1/p' "$h/work/dist/update.json" 2>/dev/null)"
   echo "dist:$(for f in "$h"/work/dist/*.zip; do [ -e "$f" ] && printf '%s ' "${f##*/}"; done)"
   rm -rf "$h"
 }
 
 r=$(run_case clean)
 case "$r" in rc=0$'\n'*) ok "clean module packages (rc=0)" ;; *) bad "clean module: $r" ;; esac
+# update.json's changelog link: CHANGELOG.md (newest release first) at the release tag
+case "$r" in *$'\n'"changelog:https://git.digtvbg.com/ivangotoy/android-linux-tools/raw/tag/v0.0-r1/CHANGELOG.md"*)
+  ok "update.json: changelog is CHANGELOG.md at the release tag" ;;
+  *) bad "update.json changelog: $(echo "$r" | grep changelog:)" ;; esac
 r=$(run_case hostpath)
 case "$r" in rc=0*) bad "build-host path in a deflated file not detected: $r" ;; *"host path"*) ok "host path detected" ;; *) bad "hostpath: $r" ;; esac
 r=$(run_case pycache)

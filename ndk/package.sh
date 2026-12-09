@@ -42,10 +42,11 @@ log "layout test (install simulation, non-root view of /system/etc/$MODID)"
 rm -rf "$B/tmp/layout"
 python3 -I /src/ndk/scripts/layout_test.py "$zipf" "$B/tmp/layout" | tee "$STAGE/layout_test.txt"
 rm -rf "$B/tmp/layout"
-# update.json for the module's updateJson (the repo's update.json is replaced by it in the release commit)
+# update.json for the module's updateJson (the repo's update.json is replaced by it in the release commit); its
+# changelog link is CHANGELOG.md at the release tag
 vcode=$(sed -n 's/^versionCode=//p' "$st/module.prop")
 url=https://git.digtvbg.com/ivangotoy/$MODID
-printf '{\n  "version": "%s",\n  "versionCode": %s,\n  "zipUrl": "%s/releases/download/%s/%s",\n  "changelog": "%s/raw/tag/%s/README.md"\n}\n' \
+printf '{\n  "version": "%s",\n  "versionCode": %s,\n  "zipUrl": "%s/releases/download/%s/%s",\n  "changelog": "%s/raw/tag/%s/CHANGELOG.md"\n}\n' \
   "$version" "$vcode" "$url" "$version" "${zipf##*/}" "$url" "$version" > "$DIST/update.json"
 cp /src/phone-test.sh "$DIST/phone-test.sh"
 chmod 0755 "$DIST/phone-test.sh"
