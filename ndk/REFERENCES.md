@@ -750,7 +750,10 @@ CHECKSUM_SOURCE: `.asc`, Mathieu Desnoyers key `2A0B4ED915F2D3FA45F5B16217280A97
 Why: `include/urcu/syscall-compat.h` already handles `__ANDROID__`. BIND's default flavour (`liburcu`, the
 membarrier one) is used; Termux's `--with-liburcu=qsbr` needs `--enable-developer` and a qsbr shutdown patch.
 
-### OpenSSL 3.5.9 (libcrypto/libssl for BIND and nmap, openssl CLI; dynamic)
+### OpenSSL 3.5.10 (libcrypto/libssl for BIND and nmap, openssl CLI; dynamic)
+Pinned at 3.5.10 (released 2026-12-01), the 3.5 LTS security release (13 Low-severity CVEs, among them
+CVE-2026-107493, a use-after-free in PEM_X509_INFO_read_bio_ex); Configure options, `util/mkbuildinf.pl` and the
+notice-file headers unchanged from 3.5.9, at which the sources below were surveyed.
 Sources checked:
 | Source | Observed |
 |---|---|

@@ -206,7 +206,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `ethtool-ng` | ethtool | 7.2 | static | 544 (=ethtool) | GPL-2.0-only |
 | `nmap` | nmap | 7.993 | dynamic | 9377 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
 | `nping` | nmap | 7.993 | dynamic | 4990 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
-| `openssl` | openssl | 3.5.9 | dynamic | 5414 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `openssl` | openssl | 3.5.10 | dynamic | 5414 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `dropbear` | dropbear | 2026.94 | dynamic | 287 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `dbclient` | dropbear | 2026.94 | dynamic | 270 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `ssh` | dropbear | 2026.94 | dynamic | 270 (=dbclient) | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |

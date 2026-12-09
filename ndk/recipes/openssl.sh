@@ -1,7 +1,7 @@
 # libcrypto/libssl (static) for BIND (dig, host) and nmap, and the openssl CLI; curl keeps mbedTLS
-VERSION=3.5.9
+VERSION=3.5.10
 URL=https://github.com/openssl/openssl/releases/download/openssl-$VERSION/openssl-$VERSION.tar.gz
-SHA256=603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
+SHA256=809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 CHECKSUM_SOURCE="detached signature $URL.asc, OpenSSL key C46ED3F2CBEFDA1FDAADA44264ED7B1DCCE71CB2; also $URL.sha256"
 LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause"
 # the openssl CLI resolves host names (s_client, s_time): link against the system libc for netd DNS

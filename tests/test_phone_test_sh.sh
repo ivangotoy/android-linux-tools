@@ -227,7 +227,7 @@ d, L = sys.argv[1:]
 table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | exit code
     ('nmap', '--version', 'Nmap version 7.993 ( https://nmap.org )', 0),
     ('nping', '--version', '\nNping version 0.7.993 ( https://nmap.org/nping )', 0),
-    ('openssl', 'version', 'OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)', 0),
+    ('openssl', 'version', 'OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)', 0),
     ('dropbear', '-r /dev/null -V', '>Dropbear v2026.94', 0),
     ('dbclient', '-V', '>Dropbear v2026.94', 0),
     ('ssh', '-V', '>Dropbear v2026.94', 0),
