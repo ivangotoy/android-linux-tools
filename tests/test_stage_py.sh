@@ -2,7 +2,7 @@
 # a host ELF, one meta record per recipe, a fake NDK sysroot. The module must ship the NDK sysroot NOTICE (bionic,
 # linked into every program) with a licence row in NOTICE.txt and MANIFEST.json, and the licence of a library that
 # a tool links only through another library (jq -> alt-test-a -> alt-test-b; build.sh links every transitive
-# dependency).
+# dependency). check.py and layout_test.py (real scripts) then run on the staged module (see below).
 . "$ALT_TESTS/lib.sh"
 ALT_TOOLS="$ALT_TOOLS readelf"
 h=$(alt_scratch) || exit 2
@@ -209,6 +209,55 @@ TMUX_TMPDIR=/data/local/tmp" ;;
 else
   bad "adb wrapper: docker or the alpine:3.22 image missing"
 fi
+
+# check.py and layout_test.py (real scripts, in bwrap) on the staged module. Its programs are host ELFs, so check.py
+# reports them (not aarch64, no Android note, version patterns, ...); none of its checks of the wrappers, scripts,
+# customize.sh (as stage.py staged it) and module.prop may fail, and each defect added below (a wrapper under a FORBID
+# name, a wrapper without its ALTDIR line) must add exactly its own errors. layout_test.py installs a ZIP of the
+# staged module with its customize.sh and must pass; without the ALTDIR line of a wrapper it must fail naming it.
+ALT_TOOLS="$ALT_TOOLS file"
+# check_errs: the sorted ERR lines of check.py on the staged module
+check_errs() {
+  alt_bwrap "$h/root" "$ALT_TREE" "$h/work" --setenv API 35 python3 -I /src/ndk/scripts/check.py 2>&1 | sed -n 's/^ERR //p' | sort
+}
+# layout ZIP: layout_test.py on a ZIP of the staged module; prints its output and rc
+layout() {
+  rm -rf "$h/work/layout" "$h/work/$1.zip"
+  (cd "$st" && zip -q -r -y "$h/work/$1.zip" .)
+  alt_bwrap "$h/root" "$ALT_TREE" "$h/work" python3 -I /src/ndk/scripts/layout_test.py "/work/$1.zip" /work/layout 2>&1
+  echo "rc=$?"
+}
+base_errs=$(check_errs)
+own=$(printf '%s\n' "$base_errs" | grep -E '^(wrapper|syntax|customize\.sh|module\.prop|module boot|runtime path|lib/|ELF files outside|dns-servers|phone-test|versionCode)')
+if [ -n "$base_errs" ] && [ -z "$own" ]; then
+  ok "check.py: no wrapper, script, customize.sh or module.prop error on the staged module ($(printf '%s\n' "$base_errs" | wc -l) host-ELF errors)"
+else
+  bad "check.py on the staged module: $(printf '%s\n' "${own:-no errors at all (host ELFs must be reported)}" | head -n 5 | tr '\n' '|')"
+fi
+cp "$st/system/bin/jq" "$st/system/bin/lsof"
+added=$(comm -13 <(printf '%s\n' "$base_errs") <(check_errs))
+rm "$st/system/bin/lsof"
+if [ "$added" = "wrapper bad: lsof" ]; then ok "check.py: a wrapper named lsof (FORBID) is an error"; else bad "check.py FORBID wrapper lsof: $(echo "$added" | tr '\n' '|')"; fi
+out=$(layout ok)
+case "$out" in
+  *'"errors": 0'*rc=0) ok "layout_test.py: the staged module (with its customize.sh) installs cleanly" ;;
+  *) bad "layout_test.py on the staged module: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
+esac
+cp "$st/system/bin/jq" "$h/jq.orig"
+sed -i '/^ALTDIR=/d' "$st/system/bin/jq"
+added=$(comm -13 <(printf '%s\n' "$base_errs") <(check_errs))
+out=$(layout noaltdir)
+cp "$h/jq.orig" "$st/system/bin/jq"
+if [ "$added" = "wrapper ALTDIR wrong: jq
+wrapper jq: ALTDIR marker not within the first 400 bytes" ]; then
+  ok "check.py: a wrapper without its ALTDIR line is an error"
+else
+  bad "check.py wrapper without ALTDIR: $(echo "$added" | tr '\n' '|')"
+fi
+case "$out" in
+  *"ERR wrapper jq: ALTDIR is not /system/etc/android-linux-tools"*rc=1) ok "layout_test.py: a wrapper without its ALTDIR line fails the install simulation" ;;
+  *) bad "layout_test.py wrapper without ALTDIR: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
+esac
 
 # a program the recipe's last build did not install (not in its meta bins) but still in /work/out/bin from an earlier
 # build: stage.py stops and names it instead of shipping the old binary
