@@ -831,6 +831,10 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   installed name, `alt-list -v` lists versions and linkage, `alt-list -h` prints the help; the release text carries
   the ZIP's SHA-256; the builder container uses docker's bridge network instead of the host's; tests of `check.py`,
   `layout_test.py`, `alt-list` and `dns-servers`.
+- v2.9-r8: curl 8.24.0 (CVE-2026-111954: use after free when a transfer follows a failed redirect) with mbedTLS
+  3.6.8 (CVE-2026-115490: a TLS 1.3 handshake could complete without secret keys), so curl and git's https
+  transport are rebuilt; the curl build no longer passes `--without-librtmp`, an option curl removed in 8.20.0;
+  the copy of a release to the GitHub mirror reads every page of GitHub's release list.
 
 ## Licences
 
