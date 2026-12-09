@@ -3029,6 +3029,8 @@ Why:
 Chosen approach:
 - popt: `popt-1.19.tar.gz` from the OSUOSL mirror of ftp.rpm.org (ftp.rpm.org's HTTPS certificate does not name the
   host), `configure_std`, `make -C src`, static library and header.
+- popt patch `0001-help-fix-buffer-overflows-CVE-2026-18839.patch`: the src/ hunks of upstream commits `4f5a070c`
+  (allocating printf helpers) and `af6f19e5` (help printing overflows, CVE-2026-18839), regenerated against 1.19.
 - GPT fdisk: upstream's Makefile, `make TARGET=linux gdisk sgdisk cgdisk fixparts` with the NDK clang++ and the
   flags of `ndk/lib/env.sh`; libuuid (util-linux recipe), popt and ncursesw static, the NDK libc++ static.
 - Licences: popt `COPYING` (MIT); GPT fdisk `COPYING` (GPL-2.0). The file headers say "GNU GPL version 2" (gdisk.cc,
@@ -3043,6 +3045,11 @@ Why:
   needed: `fix-wrong-include.patch` includes `<ncurses.h>` instead of `<ncursesw/ncurses.h>`, which the ncurses recipe
   provides, and `fix-musl.patch` replaces `stat64`/`off64_t`, which bionic declares.
 - `sgdisk` is a plain name: where the device already has one, the installer renames the wrapper to `sgdisk-ng`.
+- The popt patch: popt 1.19 (the latest release) computes the help column from the widest option without a bound;
+  sgdisk's `--attributes` argument description is 77 characters, so `sgdisk --help` on a 99-column terminal reads
+  past a buffer (AddressSanitizer: global-buffer-overflow in `POPT_next_char` from `singleOptionHelp`). The fix is
+  on upstream master only. Neither sgdisk nor popt's own config reading calls `poptStuffArgs` or
+  `poptConfigFileToString`, so CVE-2026-18739 and CVE-2026-18743 do not apply.
 
 ### age 1.3.2 (age, age-keygen; static)
 | Source | Observed |
