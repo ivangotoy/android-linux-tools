@@ -1,11 +1,11 @@
 # build-ndk.sh (real script): the builder container must not share the build host's network namespace, so the
 # upstream build code it runs (configure, make, build scripts) cannot reach services that listen only on the build
 # host's loopback interface. docker and systemd-run are stubs that pass the script's own container flags to a probe
-# container (alpine:3.22, through alt_drun) in place of the builder image; a listener on host 127.0.0.1 records any connection.
+# container (alpine:latest, through alt_drun) in place of the builder image; a listener on host 127.0.0.1 records any connection.
 # Positive control: the same probe with host networking reaches the listener.
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/tree" "$h/bin"
 cp "$ALT_TREE/build-ndk.sh" "$h/tree/"
@@ -40,7 +40,7 @@ for x in "\$@"; do
 done
 PATH=\${PATH#"$h/bin:"}
 . "$ALT_TESTS/lib.sh"
-ALT_DRUN_TIMEOUT=60 alt_drun build-ndk "\${a[@]}" alpine:3.22 sh -c '$probe'
+ALT_DRUN_TIMEOUT=60 alt_drun build-ndk "\${a[@]}" "$ALT_IMAGE" sh -c '$probe'
 EOF
 # systemd-run stub: drops its own options (up to the docker command), runs the command
 cat > "$h/bin/systemd-run" <<'EOF'
@@ -51,7 +51,7 @@ EOF
 chmod +x "$h/bin/docker" "$h/bin/systemd-run"
 
 # positive control: host networking reaches the listener
-ctl=$(ALT_DRUN_TIMEOUT=60 alt_drun control --network host alpine:3.22 sh -c "$probe" 2>&1)
+ctl=$(ALT_DRUN_TIMEOUT=60 alt_drun control --network host "$ALT_IMAGE" sh -c "$probe" 2>&1)
 sleep 1
 if [ "$ctl" = probe-connected ] && grep -q connected "$h/hits" 2>/dev/null; then
   ok "build-ndk.sh network: control probe with host networking reaches the host loopback listener"

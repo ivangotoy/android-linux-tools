@@ -1,10 +1,10 @@
-# phone-test.sh (real script) as root under busybox ash (alpine:3.22, no network), with simulated device
+# phone-test.sh (real script) as root under busybox ash (alpine:latest, no network), with simulated device
 # directories, a stub alt-list and a tmux wrapper made of stage.py's own wrapper lines in front of a stub tmux:
 # the self-check must remove the tmux socket directory it created, also when TMPDIR points elsewhere, and must not
 # write through links a shell user planted in /data/local/tmp.
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/bin"
 cp "$ALT_TREE/phone-test.sh" "$h/"
@@ -49,7 +49,7 @@ grep -E '^(PASS|FAIL) tmux-session' /phone-test.out
 for d in /data/local/tmp/apptmp/tmux-0 /data/local/tmp/tmux-0; do [ -e "$d" ] && echo "LEFT $d"; done
 echo end
 SH
-out=$(alt_drun inside --network none -v "$h:/w:ro" alpine:3.22 sh /w/inside.sh 2>&1)
+out=$(alt_drun inside --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/inside.sh 2>&1)
 case "$out" in
   *"PASS tmux-session"*) ok "phone-test tmux-session ran with the stub" ;;
   *) bad "phone-test tmux-session did not run: $out" ;;
@@ -80,7 +80,7 @@ echo "victim:$(ls -A /victim | tr '\n' ' ')"
 SH
 for mode in root --nonroot; do
   arg=; [ "$mode" = root ] || arg=$mode
-  out=$(alt_drun "plant${arg}" --network none -v "$h:/w:ro" alpine:3.22 sh /w/plant.sh $arg 2>&1)
+  out=$(alt_drun "plant${arg}" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/plant.sh $arg 2>&1)
   case "$out" in
     *" pass="*"left:"$'\n'"victim:") ok "phone-test ($mode) wrote nothing through links planted in /data/local/tmp" ;;
     *"victim:"?*) bad "phone-test ($mode) wrote through planted links: $(echo "$out" | grep victim)" ;;
@@ -126,7 +126,7 @@ echo "rc=$?"
 echo "left:$(find /data/local/tmp /data/local/android-linux-tools/tmp -mindepth 1 -maxdepth 1 2>/dev/null | tr '\n' ' ')"
 SH
 for c in term:143 term-closed:143 closed:141; do
-  out=$(alt_drun "sig-${c%:*}" --network none -v "$h:/w:ro" alpine:3.22 sh /w/sig/run.sh "${c%:*}" 2>&1)
+  out=$(alt_drun "sig-${c%:*}" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/sig/run.sh "${c%:*}" 2>&1)
   case "$out" in
     *"rc=${c#*:}"$'\n'"left:") ok "phone-test ${c%:*}: exit ${c#*:}, work directory and tmux socket removed" ;;
     *) bad "phone-test ${c%:*}: $(echo "$out" | tr '\n' ' ')" ;;
@@ -152,7 +152,7 @@ grep -q '^TOTAL ' /phone-test.out && echo "ran"
 [ -f "$f" ] && echo "kept $f" || echo "removed $f"
 SH
 for c in symlink foreign; do
-  out=$(alt_drun "tmuxdir-$c" --network none -v "$h:/w:ro" alpine:3.22 sh /w/tmuxdir.sh "$c" 2>&1)
+  out=$(alt_drun "tmuxdir-$c" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/tmuxdir.sh "$c" 2>&1)
   case "$out" in
     "ran"$'\n'"kept "*) ok "phone-test tmux cleanup leaves a $c tmux-0 alone" ;;
     *) bad "phone-test tmux cleanup ($c tmux-0): $(echo "$out" | tr '\n' ' ')" ;;
@@ -186,7 +186,7 @@ grep '^note: cannot use' /phone-test.out
 echo "left:$(find /data/local/tmp $R/ -mindepth 1 -maxdepth 1 -name 'alttoolstest*' 2>/dev/null | tr '\n' ' ')"
 SH
 for c in normal planted; do
-  out=$(alt_drun "where-$c" --network none -v "$h:/w:ro" alpine:3.22 sh /w/sig/where.sh "$c" 2>&1)
+  out=$(alt_drun "where-$c" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/sig/where.sh "$c" 2>&1)
   case "$c" in
     normal) want="work /data/local/android-linux-tools/tmp/alttoolstest
 modes 700 700
@@ -210,7 +210,7 @@ su -s /bin/sh nobody -c 'TMPDIR=/data/local/android-linux-tools/tmp sh /pt.sh --
 grep -E 'wrappers.*cannot write|^NONROOT ' /nr.out | sed 's/pass=.*//'
 grep -q '^NONROOT ' /nr.out || tail -n 5 /nr.out
 SH
-out=$(alt_drun nrinh --network none -v "$h:/w:ro" alpine:3.22 sh /w/nrinh.sh 2>&1)
+out=$(alt_drun nrinh --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/nrinh.sh 2>&1)
 case "$out" in
   "NONROOT ") ok "phone-test --nonroot with an inherited root-only TMPDIR works in /data/local/tmp" ;;
   *) bad "phone-test --nonroot inherited TMPDIR: $(echo "$out" | tr '\n' '|')" ;;
@@ -292,7 +292,7 @@ while read -r t; do
   else grep -qx "PASS $t" /root.out && echo "pass $t" || echo "miss $t: $(grep -E "^(FAIL|SKIP) $t( |$)" /root.out | head -n 1)"; fi
 done < /w/ver/bin/labels
 SH
-out=$(alt_drun ver --network none -v "$h:/w:ro" alpine:3.22 sh /w/ver/run.sh 2>&1)
+out=$(alt_drun ver --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/ver/run.sh 2>&1)
 n=$(echo "$out" | grep -c '^pass ')
 if [ "$n" -gt 0 ] && ! echo "$out" | grep -qv '^pass '; then
   ok "phone-test: $n version/usage checks of the v2.4, v2.5, v2.7 and v2.8 commands pass on their banners"

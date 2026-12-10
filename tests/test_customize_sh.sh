@@ -1,9 +1,9 @@
-# ndk/module/customize.sh (real script) as root under busybox ash (alpine:3.22, no network) with a simulated device
+# ndk/module/customize.sh (real script) as root under busybox ash (alpine:latest, no network) with a simulated device
 # binary /system/bin/ip: the wrapper "ip" must become "ip-ng"; when that rename fails (system/bin of the module is
 # read-only) the install must stop with abort naming the tool, never keep a wrapper that shadows the device binary.
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 # the API level of the build (ndk/lib/env.sh), which ndk/scripts/stage.py writes into the staged customize.sh
 api=$(sed -n 's/^API=//p' "$ALT_TREE/ndk/lib/env.sh")
@@ -28,7 +28,7 @@ MODPATH=/mod
 echo "END bin:$(ls /mod/system/bin | tr '\n' ' ')"
 SH
 mod_tree "$h/ok"
-out=$(alt_drun rename --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ok:/mod" alpine:3.22 sh /run.sh manager 2>&1)
+out=$(alt_drun rename --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ok:/mod" "$ALT_IMAGE" sh /run.sh manager 2>&1)
 case "$out" in
   *"END bin:ip-ng jq "*) ok "customize.sh renames ip to ip-ng when the device has ip" ;;
   *) bad "customize.sh rename: $(echo "$out" | tr '\n' ' ')" ;;
@@ -36,7 +36,7 @@ esac
 for mode in manager fallback; do
   mod_tree "$h/ro-$mode"
   out=$(alt_drun "ro-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/ro-$mode:/mod" \
-    -v "$h/ro-$mode/system/bin:/mod/system/bin:ro" alpine:3.22 sh /run.sh "$mode" 2>&1; echo "rc=$?")
+    -v "$h/ro-$mode/system/bin:/mod/system/bin:ro" "$ALT_IMAGE" sh /run.sh "$mode" 2>&1; echo "rc=$?")
   case "$out" in
     *END*) bad "customize.sh ($mode abort) went on after a failed rename: $(echo "$out" | tr '\n' ' ')" ;;
     *"cannot rename ip to ip-ng (device has /system/bin/ip)"*"rc=1") ok "customize.sh ($mode abort) stops the install when the rename of ip fails" ;;
@@ -55,7 +55,7 @@ mod_tree "$h/map"
 m=system/etc/android-linux-tools/etc/alt-tools.map
 mkdir -p "$h/map/${m%/*}" && echo "ip ip -" > "$h/map/$m"
 out=$(alt_drun map --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/map:/mod" \
-  -v "$h/map/$m:/mod/$m:ro" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+  -v "$h/map/$m:/mod/$m:ro" "$ALT_IMAGE" sh /run.sh manager 2>&1; echo "rc=$?")
 case "$out" in
   *END*) bad "customize.sh went on after the rename map could not be written: $(echo "$out" | tr '\n' ' ')" ;;
   *"cannot write /mod/$m: "*"ABORTED"*"rc=1") ok "customize.sh stops the install when the rename map cannot be written" ;;
@@ -65,7 +65,7 @@ esac
 mod_tree "$h/full"
 mkdir -p "$h/full/${m%/*}" && ln -s /dev/full "$h/full/$m.new"
 out=$(alt_drun full --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/full:/mod" \
-  alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+  "$ALT_IMAGE" sh /run.sh manager 2>&1; echo "rc=$?")
 case "$out" in
   *END*) bad "customize.sh went on after a line of the rename map could not be written: $(echo "$out" | tr '\n' ' ')" ;;
   *"cannot write /mod/$m.new; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install when a line of the rename map cannot be written" ;;
@@ -77,7 +77,7 @@ esac
 mod_tree "$h/roetc"
 mkdir -p "$h/roetc/${m%/*}"
 out=$(alt_drun roetc --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/roetc:/mod" \
-  -v "$h/roetc/${m%/*}:/mod/${m%/*}:ro" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?")
+  -v "$h/roetc/${m%/*}:/mod/${m%/*}:ro" "$ALT_IMAGE" sh /run.sh manager 2>&1; echo "rc=$?")
 case "$out" in
   *END*|*renamed*) bad "customize.sh went on after the rename map could not be created: $(echo "$out" | tr '\n' ' ')" ;;
   *"cannot write /mod/$m.new: "*"Read-only file system"*"; not installing"*"ABORTED"*"rc=1") ok "customize.sh stops the install with abort when the rename map cannot be created" ;;
@@ -89,7 +89,7 @@ esac
 guard() {
   mod_tree "$h/$1"
   alt_drun "$1" --network none -e ALT_OWNER="$(id -u):$(id -g)" -e ARCH="$2" -e API="$3" -v "$h/run.sh:/run.sh:ro" \
-    -v "$h/$1:/mod" alpine:3.22 sh /run.sh manager 2>&1; echo "rc=$?"
+    -v "$h/$1:/mod" "$ALT_IMAGE" sh /run.sh manager 2>&1; echo "rc=$?"
 }
 out=$(guard arch-x64 x64 "$api")
 case "$out" in
@@ -128,7 +128,7 @@ echo "$p" > /m4/module.prop && echo "$p" > /m5/module.prop && ln -s /m4 /l4
 for m in "" / // /m2 /m3 /l4 /l4/ /m5/ /m1; do ( MODPATH=$m; abort "! test" ) > /dev/null; echo "abort[$m] rc=$?"; done
 for d in /m1 /m2 /m3 /m4 /m5 /etc /l4; do [ -e "$d" ] && echo "kept $d" || echo "gone $d"; done
 SH
-out=$(alt_drun abort --network none -v "$h:/w:ro" alpine:3.22 sh /w/abort.sh 2>&1)
+out=$(alt_drun abort --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/abort.sh 2>&1)
 want='abort[] rc=1
 abort[/] rc=1
 abort[//] rc=1

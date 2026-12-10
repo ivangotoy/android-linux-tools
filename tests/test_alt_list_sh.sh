@@ -1,10 +1,10 @@
-# ndk/module/alt-list (real script) under busybox ash (alpine:3.22, no network) with a rename map and origins.txt as
+# ndk/module/alt-list (real script) under busybox ash (alpine:latest, no network) with a rename map and origins.txt as
 # customize.sh and stage.py write them: the listing modes (none, -m, -r) are unchanged; -v prints installed name,
 # version and linkage; NAME looks a tool up by its name or its installed name (exit 1 for one that is not
 # installed); -h prints the help (exit 0); an unknown option prints it to stderr (exit 2).
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/rt/etc" "$h/rt/share/android-linux-tools"
 printf 'alt-list alt-list -\nip ip-ng /system/bin/ip\njq jq -\n' > "$h/rt/etc/alt-tools.map"
@@ -22,7 +22,7 @@ rm /system/etc/android-linux-tools
 echo "== [missing map]"; sh /w/alt-list 2>&1; echo "rc=$?"
 SH
 out=$(alt_drun alt-list --network none -v "$h/rt:/rt:ro" -v "$h/alt-list:/w/alt-list:ro" -v "$h/run.sh:/run.sh:ro" \
-  alpine:3.22 sh /run.sh 2>&1)
+  "$ALT_IMAGE" sh /run.sh 2>&1)
 # sect ARGS: the output of one call (lines after "== [ARGS]" up to the next "== [")
 sect() { printf '%s\n' "$out" | awk -v k="== [$1]" '$0 == k {p = 1; next} /^== \[/ {p = 0} p'; }
 check() {

@@ -82,11 +82,11 @@ for w in "$st"/system/bin/*; do
 done
 if [ -z "$wbad" ]; then ok "wrappers: syntax, ALTDIR line 2, no \$MODDIR or /data/adb ($(ls "$st/system/bin" | wc -l) files)"; else bad "wrappers:$wbad"; fi
 
-# the adb wrapper stage.py wrote, under busybox ash (alpine:3.22) in front of a stub adb that prints its HOME:
+# the adb wrapper stage.py wrote, under busybox ash (alpine:latest) in front of a stub adb that prints its HOME:
 # with a HOME it cannot write, root gets the root-only /data/local/android-linux-tools (never /data/local/tmp,
 # which the shell user controls), other uids get /data/local/tmp, and root falls back to /data/local/tmp with a
 # warning when /data/local is read-only
-if command -v docker >/dev/null && docker image inspect alpine:3.22 >/dev/null 2>&1; then
+if command -v docker >/dev/null && docker image inspect "$ALT_IMAGE" >/dev/null 2>&1; then
   mkdir -p "$h/adb/local"
   cp "$st/system/bin/adb" "$h/adb/adb"
   if grep -q -e MODDIR -e /data/adb "$h/adb/adb"; then bad "adb wrapper references \$MODDIR or /data/adb"; fi
@@ -99,12 +99,12 @@ HOME=/nonexistent /system/bin/adb 2>&1
 HOME=/nonexistent su -s /bin/sh nobody -c /system/bin/adb 2>&1
 echo "mode $(stat -c %a /data/local/android-linux-tools 2>/dev/null)"
 SH
-  out=$(alt_drun adb --network none -v "$h/adb:/w:ro" alpine:3.22 sh /w/run.sh 2>&1)
+  out=$(alt_drun adb --network none -v "$h/adb:/w:ro" "$ALT_IMAGE" sh /w/run.sh 2>&1)
   case "$out" in
     "HOME=/data/local/android-linux-tools"$'\n'"HOME=/data/local/tmp"$'\n'"mode 700") ok "adb wrapper: root HOME /data/local/android-linux-tools (0700), other uids /data/local/tmp" ;;
     *) bad "adb wrapper HOME: $(echo "$out" | tr '\n' ' ')" ;;
   esac
-  out=$(alt_drun adb-ro --network none -v "$h/adb:/w:ro" -v "$h/adb/local:/data/local:ro" alpine:3.22 \
+  out=$(alt_drun adb-ro --network none -v "$h/adb:/w:ro" -v "$h/adb/local:/data/local:ro" "$ALT_IMAGE" \
     sh -c 'mkdir -p /system/bin /system/etc/android-linux-tools/libexec && ln -s /bin/sh /system/bin/sh
 printf "#!/bin/sh\necho HOME=\$HOME\n" > /system/etc/android-linux-tools/libexec/adb
 chmod 755 /system/etc/android-linux-tools/libexec/adb
@@ -166,7 +166,7 @@ NSTAT_HISTORY=/data/local/tmp/mine /system/bin/nstat
 su -s /bin/sh nobody -c "unset TMPDIR; /system/bin/nstat; /system/bin/ifstat"
 SH
   for c in normal planted; do
-    out=$(alt_drun "hist-$c" --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/hist.sh "$c" 2>&1)
+    out=$(alt_drun "hist-$c" --network none -v "$h/tw:/w:ro" "$ALT_IMAGE" sh /w/hist.sh "$c" 2>&1)
     R=/data/local/android-linux-tools/tmp
     case "$c" in
       normal) want="nstat NSTAT=$R/.nstat.u0 IFSTAT=
@@ -185,7 +185,7 @@ ifstat NSTAT= IFSTAT=" ;;
     if [ "$out" = "$want" ]; then ok "nstat/ifstat history: $c"; else bad "nstat/ifstat history $c: $(echo "$out" | tr '\n' '|')"; fi
   done
   for c in adb-first listed-first cases planted; do
-    out=$(alt_drun "tmpdir-$c" --network none -v "$h/tw:/w:ro" alpine:3.22 sh /w/run.sh "$c" 2>&1)
+    out=$(alt_drun "tmpdir-$c" --network none -v "$h/tw:/w:ro" "$ALT_IMAGE" sh /w/run.sh "$c" 2>&1)
     case "$c" in
       adb-first) want="TMPDIR=/data/local/tmp HOME=/data/local/android-linux-tools
 modes 700 none
@@ -207,7 +207,7 @@ TMUX_TMPDIR=/data/local/tmp" ;;
     if [ "$out" = "$want" ]; then ok "wrapper TMPDIR: $c"; else bad "wrapper TMPDIR $c: $(echo "$out" | tr '\n' '|') want $(echo "$want" | tr '\n' '|')"; fi
   done
 else
-  bad "adb wrapper: docker or the alpine:3.22 image missing"
+  bad "adb wrapper: docker or the $ALT_IMAGE image missing"
 fi
 
 # check.py and layout_test.py (real scripts, in bwrap) on the staged module. Its programs are host ELFs, so check.py

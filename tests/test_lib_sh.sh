@@ -26,9 +26,9 @@ fi
 # 137) and is removed. Every docker
 # run of the tests goes through alt_drun.
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 start=$SECONDS
-ALT_DRUN_TIMEOUT=2 alt_drun ignore-term --network none alpine:3.22 sh -c 'trap "" TERM; while :; do sleep 1; done' >/dev/null 2>&1
+ALT_DRUN_TIMEOUT=2 alt_drun ignore-term --network none "$ALT_IMAGE" sh -c 'trap "" TERM; while :; do sleep 1; done' >/dev/null 2>&1
 rc=$? took=$((SECONDS - start))
 left=$(docker ps -aq --filter "name=^alt-test-$$-ignore-term$")
 if [ "$rc" -eq 137 ] && [ "$took" -ge 2 ] && [ "$took" -lt 60 ] && [ -z "$left" ]; then

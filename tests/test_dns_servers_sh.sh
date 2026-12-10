@@ -1,11 +1,11 @@
-# ndk/module/dns-servers (real script) under busybox ash (alpine:3.22, no network) with stub dumpsys and getprop
+# ndk/module/dns-servers (real script) under busybox ash (alpine:latest, no network) with stub dumpsys and getprop
 # (made-up dumps in the shape of "dumpsys connectivity", documentation addresses only): it prints the DNS servers of
 # the active default network only (not those of another network, also not of network 1000 when 100 is active),
 # without the leading "/" (or "host/") and without duplicates, skips entries that are not addresses, and falls back to
 # getprop net.dns1/net.dns2 when there is no active network, no DnsAddresses line for it, or no dumpsys at all.
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/stub" "$h/dumps"
 cp "$ALT_TREE/ndk/module/dns-servers" "$h/dns-servers"
@@ -44,7 +44,7 @@ for c in normal junk none nodns nodumpsys empty; do
 done
 SH
 out=$(alt_drun dns-servers --network none -e ALT_netdns1=198.51.100.1 -e ALT_netdns2=198.51.100.2 \
-  -v "$h/stub:/stub" -v "$h/dumps:/d:ro" -v "$h/dns-servers:/w/dns-servers:ro" -v "$h/run.sh:/run.sh:ro" alpine:3.22 sh /run.sh 2>&1)
+  -v "$h/stub:/stub" -v "$h/dumps:/d:ro" -v "$h/dns-servers:/w/dns-servers:ro" -v "$h/run.sh:/run.sh:ro" "$ALT_IMAGE" sh /run.sh 2>&1)
 sect() { printf '%s\n' "$out" | awk -v k="== [$1]" '$0 == k {p = 1; next} /^== \[/ {p = 0} p'; }
 check() {
   if [ "$(sect "$1")" = "$2" ]; then ok "dns-servers $3"; else bad "dns-servers $3: $(sect "$1" | tr '\n' '|')"; fi

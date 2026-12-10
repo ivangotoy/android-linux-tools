@@ -3,12 +3,12 @@
 # module's $VIM/vimrc) appends $ALT_VIM_SWAPDIR, which the vim wrappers (stage.py EXTRA_ENV) set.
 #  1. the vimrc, with the host's vim in bwrap: read-only / and HOME, empty read-only /tmp and /var/tmp, cwd /;
 #     sourced first and followed by defaults.vim as on a device without a user vimrc
-#  2. the vim wrapper's lines under busybox ash (alpine:3.22): root gets the root-only tmp of the module (0700),
+#  2. the vim wrapper's lines under busybox ash (alpine:latest): root gets the root-only tmp of the module (0700),
 #     never with a planted symlink; other uids get their TMPDIR, also when they inherit root's value
 . "$ALT_TESTS/lib.sh"
 command -v vim >/dev/null || { echo "tests: missing host tool vim" >&2; exit 2; }
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }
-docker image inspect alpine:3.22 >/dev/null 2>&1 || { echo "tests: docker image alpine:3.22 missing" >&2; exit 2; }
+alt_need_image
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/empty" "$h/out" "$h/swap"
 vimrc="$ALT_TREE/ndk/module/vim/vimrc"
@@ -68,7 +68,7 @@ esac
 SH
 for c in "root:swapdir=/data/local/android-linux-tools/tmp
 modes 700 700" "planted:swapdir=unset" "user:swapdir=/data/local/tmp/app" "inherited:swapdir=/data/local/tmp"; do
-  out=$(alt_drun "${c%%:*}" --network none -v "$h:/w:ro" alpine:3.22 sh /w/run.sh "${c%%:*}" 2>&1)
+  out=$(alt_drun "${c%%:*}" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/run.sh "${c%%:*}" 2>&1)
   if [ "$out" = "${c#*:}" ]; then ok "vim wrapper (${c%%:*}): $(echo "$out" | head -n 1)"; else bad "vim wrapper (${c%%:*}): $(echo "$out" | tr '\n' '|')"; fi
 done
 rm -rf "$h"
