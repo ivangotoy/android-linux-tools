@@ -700,11 +700,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   (`dl/` sources, `build/` trees and logs, `out/` binaries, `stage/`). Output: `dist/android-linux-tools-<ver>.zip`,
   its `.sha256` file, `dist/MANIFEST-v2.json` and `dist/phone-test.sh`.
 - Files: `build-ndk.sh` (host entry point), `ndk/Dockerfile` (builder image), `ndk/build.sh` (driver),
-  `ndk/lib/env.sh` (cross environment), `ndk/build.conf` (`V2_VERSION`, `MODULE_RELEASE`, `SOURCE_DATE_EPOCH`),
+  `ndk/lib/env.sh` (cross environment), `ndk/lib/api-site.py` (`CONFIG_SITE` for the API level), `ndk/build.conf` (`V2_VERSION`, `MODULE_RELEASE`, `SOURCE_DATE_EPOCH`),
   `ndk/recipes.list` (build order), `ndk/recipes/<name>.sh`, `ndk/patches/<name>/*.patch`, `ndk/tools.tsv`
   (wrapper name, recipe, program, fixed arguments, DNS flag; in module order), `ndk/module/` (`customize.sh`,
   `uninstall.sh`, `alt-list`, `dns-servers`, `openssl.cnf`, `git/gitconfig`, `vim/vimrc`, `META-INF/`), `ndk/package.sh` and `ndk/scripts/` (`stage.py`, `check.py`,
-  `manifest.py`, `layout_test.py`, `common.py`), `phone-test.sh` (self-check script).
+  `manifest.py`, `layout_test.py`, `common.py`; host only: `upstream-check.py`, `deps.py`), `phone-test.sh` (self-check
+  script).
 - Recipes: `VERSION`, `URL`, `SHA256`, `CHECKSUM_SOURCE` (signature key fingerprint or the published checksum
   the sha256 was verified against when pinning), `LICENSE`, `DEPS`, optional `LINKAGE=dynamic`, `EXTRA_SRCS`
   (e.g. bash's official patch series), optional `TARBALL`/`SRCDIR` (download name, source directory) and a `build()`
