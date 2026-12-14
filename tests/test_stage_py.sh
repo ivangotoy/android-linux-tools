@@ -216,7 +216,8 @@ TMUX_TMPDIR=/data/local/tmp" ;;
   #   dropbear: root without -r gets -R first and /data/local/dropbear (0700); with -r, and for other uids, the
   #             arguments are passed as given
   #   tldr: with HOME not writable and neither XDG_CACHE_HOME nor TEALDEER_CACHE_DIR set, root gets
-  #         /data/local/android-linux-tools/cache (0700), other uids $TMPDIR/.cache; otherwise nothing is set
+  #         /data/local/android-linux-tools/cache (0700), other uids $TMPDIR/.cache (the caller's TMPDIR, else
+  #         /data/local/tmp); otherwise nothing is set
   mkdir -p "$h/sw"
   for w in curl drill dig nmap dropbear tldr; do cp "$st/system/bin/$w" "$h/sw/$w"; done
   cat > "$h/sw/run.sh" <<'SH'
@@ -260,6 +261,7 @@ HOME=/nonexistent XDG_CACHE_HOME=/data/local/tmp/mine /system/bin/tldr tar
 HOME=/nonexistent TEALDEER_CACHE_DIR=/data/local/tmp/td /system/bin/tldr tar
 HOME=/root /system/bin/tldr tar
 su -s /bin/sh nobody -c 'unset TMPDIR; HOME=/nonexistent /system/bin/tldr tar'
+su -s /bin/sh nobody -c 'TMPDIR=/data/local/tmp/nb HOME=/nonexistent /system/bin/tldr tar'
 SH
   out=$(alt_drun single --network none -v "$h/sw:/w:ro" "$ALT_IMAGE" sh /w/run.sh 2>&1)
   C='[--cacert] [/system/etc/android-linux-tools/etc/ssl/cert.pem]'
@@ -284,7 +286,8 @@ mode 700
 tldr [tar] D=[unset] X=[/data/local/tmp/mine]
 tldr [tar] $U
 tldr [tar] $U
-tldr [tar] D=[unset] X=[/data/local/tmp/.cache]"
+tldr [tar] D=[unset] X=[/data/local/tmp/.cache]
+tldr [tar] D=[unset] X=[/data/local/tmp/nb/.cache]"
   # one ok/FAIL per line, so a failure names the wrapper case
   n=0
   while IFS= read -r w; do
