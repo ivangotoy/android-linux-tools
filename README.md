@@ -694,6 +694,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 - Reproducible: two `./build-ndk.sh --clean` runs give byte-identical binaries, ZIP and MANIFEST
   (`SOURCE_DATE_EPOCH`, `-ffile-prefix-map`, sorted ZIP entries, fixed mtimes, `zip -X -D` in TZ=UTC; for `ecapture`,
   go-bindata's `-modtime` records `SOURCE_DATE_EPOCH` instead of the build-time mtimes of the embedded BPF objects).
+- Pin check (host, python3 only; not used by the build): `python3 -I ndk/scripts/upstream-check.py [RECIPE...]`
+  prints `recipe pinned newest status` for every recipe (or the named ones), comparing each recipe's `VERSION` with
+  the newest release that [Repology](https://repology.org) lists for the project, one request per second. Status
+  `current`, `outdated`, `newer-line` (the newest release is on a later release line than the one the recipe
+  follows on purpose: bind, mbedtls, openssl, perf, protobuf), `ahead`, `unknown` (no stable release or no
+  Repology project) or `error`; exit status 1 when a recipe is outdated, else 2 when a lookup failed, else 0.
 
 ## Releases
 
