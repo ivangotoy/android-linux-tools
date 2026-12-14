@@ -700,6 +700,10 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `current`, `outdated`, `newer-line` (the newest release is on a later release line than the one the recipe
   follows on purpose: bind, mbedtls, openssl, perf, protobuf), `ahead`, `unknown` (no stable release or no
   Repology project) or `error`; exit status 1 when a recipe is outdated, else 2 when a lookup failed, else 0.
+- Rebuild set (host, python3 only; not used by the build): `python3 -I ndk/scripts/deps.py rdeps NAME...` prints
+  the named recipes and every recipe that depends on one of them, directly or not (for example `rdeps mbedtls`:
+  mbedtls, curl, git), the recipes a change of them rebuilds; `deps NAME...` prints what they depend on. One recipe
+  per line, in build order.
 
 ## Releases
 
