@@ -113,6 +113,33 @@ The set of command names can therefore differ between phones (for example `curl`
 phone that ships a `curl`). Use `alt-list` to see what a phone has, and `alt-list curl` to find what `curl` is
 installed as.
 
+## Troubleshooting
+
+- A command is not found after the install: the root manager mounts the module's `system/` tree at the next boot,
+  so reboot first. After the reboot `ls /system/etc/android-linux-tools/libexec` lists the programs; if it does not,
+  the root manager did not mount the module's `system/` tree (how each root manager mounts it: `ndk/REFERENCES.md`,
+  "Runtime layout").
+- A command is not found under its usual name: the device has a program of that name, so the installer renamed
+  the module's to `<name>-ng` (see "Never shadowing device binaries"). `alt-list NAME` prints what NAME is installed
+  as, `alt-list -r` lists every rename.
+- `drill`, `dig`, `host` or `nslookup` reach no DNS server or the wrong one: without a server argument they use the DNS
+  servers of the active default network, which
+  `sh /system/etc/android-linux-tools/share/android-linux-tools/dns-servers` prints (nothing when none is known).
+  Name a server to use another one: `drill example.com @192.0.2.53`, `dig @192.0.2.53 example.com`.
+- `mksquashfs` appending to an image fails writing its recovery file: root's `HOME` is often `/`, which is not
+  writable; pass `-recovery-path DIR` (see "Build and runtime details", filesystem images).
+- `perf annotate`, `perf report` or `perf top` use the device's `objdump`/`addr2line`: the installer renamed the
+  module's to `objdump-ng`/`addr2line-ng`; pass `--objdump=objdump-ng` and `--addr2line=addr2line-ng` (see perf
+  under "Build and runtime details").
+- `bpftrace` refuses `kprobe:` probes with "No matches": the kernel has no `CONFIG_FUNCTION_TRACER`; see bpftrace
+  under "Build and runtime details" for `--unsafe`.
+- `sar` finds no data: sadc writes its daily files to `/data/local/var/log/sa`, which it does not create; run
+  `mkdir -p /data/local/var/log/sa` once.
+- Self-check: `sh /system/etc/android-linux-tools/share/android-linux-tools/phone-test.sh` checks the installed
+  module and prints a `PASS`, `FAIL` or `SKIP` line per check (`SKIP` for example when the kernel lacks a feature
+  or the device is offline). As root it runs every check and then the non-root checks again as uid 2000; as another user
+  (or with `--nonroot`) only the non-root checks. It exits 0 when no check failed.
+
 ## One ZIP
 
 Since v2.3-r1 the module is a single ZIP, `android-linux-tools-<ver>.zip`, with every tool (including bpftool, built without
