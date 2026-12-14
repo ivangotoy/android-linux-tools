@@ -12,7 +12,8 @@ for dirpath, dirs, files in os.walk(inc):
             continue
         txt = open(os.path.join(dirpath, f), encoding='utf-8', errors='replace').read()
         txt = re.sub(r'/\*.*?\*/', ' ', txt, flags=re.S)
-        txt = re.sub(r'^[ \t]*#.*?(?<!\\)$', ' ', txt, flags=re.M)
+        # preprocessor lines, with the lines a trailing backslash continues them onto (a #define spanning lines)
+        txt = re.sub(r'^[ \t]*#(?:.*\\\n)*.*$', ' ', txt, flags=re.M)
         for m in pat.finditer(txt):
             n, lvl = m.group(1), int(m.group(2))
             if lvl > api and not n.startswith('__'):

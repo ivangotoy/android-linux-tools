@@ -1,7 +1,8 @@
 # shellcheck shell=bash disable=SC1091
 # ndk/lib/api-site.py (real script) on synthetic NDK headers: every function whose declaration carries
 # __INTRODUCED_IN(N) with N above the API level gets ac_cv_func_<name>=no and ac_cv_have_decl_<name>=no, at the
-# highest level it is declared with; levels up to the API level, declarations in comments or preprocessor lines,
+# highest level it is declared with; levels up to the API level, declarations in comments or preprocessor lines
+# (also a #define continued onto the next line with a backslash),
 # __-prefixed names and files other than *.h give nothing; declarations over several lines, with attributes
 # between the parameter list and __INTRODUCED_IN, and in subdirectories are found.
 . "$ALT_TESTS/lib.sh"
@@ -17,6 +18,8 @@ void* multi_line(int a,
 int with_printflike(const char* fmt, ...) __printflike(1, 2) __INTRODUCED_IN(36);
 int __private_fn(void) __INTRODUCED_IN(36);
 #define in_macro(x) macro_fn(x) __INTRODUCED_IN(36)
+#define in_cont_macro(x) \
+  cont_macro_fn(x) __INTRODUCED_IN(36)
 int twice(void) __INTRODUCED_IN(38);
 H
 cat > "$h/inc/sys/b.h" <<'H'
