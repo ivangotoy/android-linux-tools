@@ -29,6 +29,8 @@ From `dist/MANIFEST-v2.json` of the v1.0-r1 build.
 ## History
 - v9.9-r1: test change.
 EOF
+  # FIX_HIST: the History bullet of README.md (default: this release's bullet)
+  if [ -n "${FIX_HIST:-}" ]; then sed -i "s/^- v9\.9-r1: test change\.$/$FIX_HIST/" "$h/repo/README.md"; fi
   # FIX_CL: the bullets of CHANGELOG.md (default: this release's bullet)
   printf '# Changelog\n\nNewest release first.\n\n%s\n' "${FIX_CL-$cl}" > "$h/repo/CHANGELOG.md"
   cat > "$h/repo/build-ndk.sh" <<'EOF'
@@ -631,7 +633,22 @@ case_changelog() {
   fi
   rm -rf "$h"
 }
+# README.md History must hold this release's bullet, the dots of the tag taken literally: checked before the build,
+# nothing is built or sent to the forge
+case_history() {
+  local h rc; h=$(FIX_HIST="$1" new_fixture) || exit 2
+  rc=$(run_release "$h" ok)
+  if [ "$rc" = 1 ] && grep -qF "README.md has no changelog bullet '- $TAG: ...'" "$h/out.txt" &&
+    [ ! -e "$h/repo/dist" ] && ! grep -q '^POST' "$h/state/calls" 2>/dev/null; then
+    ok "history ($2): rc=1 before the build, nothing posted"
+  else
+    bad "history ($2): rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
 case_ok
+case_history '- v9x9-r1: test change.' "a bullet whose tag differs only where the tag has a dot"
+case_history '- v9.9-r0: older release.' "no bullet of this release"
 case_changelog $'- v9.9-r0: older release.\n- v9.9-r1: test change.' "older bullet first"
 case_changelog '' "no bullet"
 case_retry_flags
