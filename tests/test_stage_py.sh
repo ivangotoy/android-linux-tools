@@ -206,6 +206,93 @@ TMUX_TMPDIR=/data/local/tmp" ;;
     esac
     if [ "$out" = "$want" ]; then ok "wrapper TMPDIR: $c"; else bad "wrapper TMPDIR $c: $(echo "$out" | tr '\n' '|') want $(echo "$want" | tr '\n' '|')"; fi
   done
+
+  # the wrapper code of single tools (busybox ash as uid 0 and as nobody; stub programs print their arguments, each in
+  # [], and ALT_DNS_SERVERS/XDG_CACHE_HOME; a stub dns-servers prints the servers of /dns, nothing without it):
+  #   curl: -q/--disable stays the first argument (as -q); --cacert the bundled CA file, plus --capath of the system
+  #         store, else of the conscrypt APEX store, else none
+  #   drill (dns): @<first server> appended when no @server is given; nothing appended without a server
+  #   dig, nmap (dnsenv): ALT_DNS_SERVERS = the servers, space-separated; a value the caller set is kept
+  #   dropbear: root without -r gets -R first and /data/local/dropbear (0700); with -r, and for other uids, the
+  #             arguments are passed as given
+  #   tldr: with HOME not writable and neither XDG_CACHE_HOME nor TEALDEER_CACHE_DIR set, root gets
+  #         /data/local/android-linux-tools/cache (0700), other uids $TMPDIR/.cache; otherwise nothing is set
+  mkdir -p "$h/sw"
+  for w in curl drill dig nmap dropbear tldr; do cp "$st/system/bin/$w" "$h/sw/$w"; done
+  cat > "$h/sw/run.sh" <<'SH'
+A=/system/etc/android-linux-tools
+mkdir -p /system/bin $A/libexec $A/share/android-linux-tools /data/local/tmp && ln -s /bin/sh /system/bin/sh
+chmod 751 /data/local && chmod 1777 /data/local/tmp
+cat > $A/libexec/curl <<'EOF'
+#!/bin/sh
+printf '%s' "${0##*/}"
+for a in "$@"; do printf ' [%s]' "$a"; done
+echo " D=[${ALT_DNS_SERVERS-unset}] X=[${XDG_CACHE_HOME-unset}]"
+EOF
+for t in drill dig nmap dropbear tldr; do cp $A/libexec/curl $A/libexec/$t; done
+printf '#!/bin/sh\n[ -f /dns ] && cat /dns\nexit 0\n' > $A/share/android-linux-tools/dns-servers
+chmod 755 $A/libexec/* $A/share/android-linux-tools/dns-servers
+for w in curl drill dig nmap dropbear tldr; do cp /w/$w /system/bin/$w && chmod 755 /system/bin/$w; done
+unset XDG_CACHE_HOME TEALDEER_CACHE_DIR ALT_DNS_SERVERS
+mkdir -p /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts
+/system/bin/curl -q -sI https://example.com
+/system/bin/curl --disable https://example.com
+/system/bin/curl https://example.com -q
+rmdir /system/etc/security/cacerts
+/system/bin/curl https://example.com
+rmdir /apex/com.android.conscrypt/cacerts
+/system/bin/curl https://example.com
+printf '192.0.2.53\n198.51.100.53\n' > /dns
+/system/bin/drill example.com
+/system/bin/drill example.com @198.51.100.1 AAAA
+/system/bin/dig +short example.com
+ALT_DNS_SERVERS=203.0.113.9 /system/bin/nmap -sn 192.0.2.1
+rm /dns
+/system/bin/drill example.com
+/system/bin/dig example.com
+/system/bin/dropbear -F -p 2222
+echo "mode $(stat -c %a /data/local/dropbear)"
+/system/bin/dropbear -F -r /data/local/tmp/key
+su -s /bin/sh nobody -c '/system/bin/dropbear -F'
+HOME=/nonexistent /system/bin/tldr tar
+echo "mode $(stat -c %a /data/local/android-linux-tools/cache)"
+HOME=/nonexistent XDG_CACHE_HOME=/data/local/tmp/mine /system/bin/tldr tar
+HOME=/nonexistent TEALDEER_CACHE_DIR=/data/local/tmp/td /system/bin/tldr tar
+HOME=/root /system/bin/tldr tar
+su -s /bin/sh nobody -c 'unset TMPDIR; HOME=/nonexistent /system/bin/tldr tar'
+SH
+  out=$(alt_drun single --network none -v "$h/sw:/w:ro" "$ALT_IMAGE" sh /w/run.sh 2>&1)
+  C='[--cacert] [/system/etc/android-linux-tools/etc/ssl/cert.pem]'
+  U='D=[unset] X=[unset]'
+  want="curl [-q] $C [--capath] [/system/etc/security/cacerts] [-sI] [https://example.com] $U
+curl [-q] $C [--capath] [/system/etc/security/cacerts] [https://example.com] $U
+curl $C [--capath] [/system/etc/security/cacerts] [https://example.com] [-q] $U
+curl $C [--capath] [/apex/com.android.conscrypt/cacerts] [https://example.com] $U
+curl $C [https://example.com] $U
+drill [example.com] [@192.0.2.53] $U
+drill [example.com] [@198.51.100.1] [AAAA] $U
+dig [+short] [example.com] D=[192.0.2.53 198.51.100.53 ] X=[unset]
+nmap [-sn] [192.0.2.1] D=[203.0.113.9] X=[unset]
+drill [example.com] $U
+dig [example.com] D=[] X=[unset]
+dropbear [-R] [-F] [-p] [2222] $U
+mode 700
+dropbear [-F] [-r] [/data/local/tmp/key] $U
+dropbear [-F] $U
+tldr [tar] D=[unset] X=[/data/local/android-linux-tools/cache]
+mode 700
+tldr [tar] D=[unset] X=[/data/local/tmp/mine]
+tldr [tar] $U
+tldr [tar] $U
+tldr [tar] D=[unset] X=[/data/local/tmp/.cache]"
+  # one ok/FAIL per line, so a failure names the wrapper case
+  n=0
+  while IFS= read -r w; do
+    n=$((n + 1))
+    g=$(printf '%s\n' "$out" | sed -n "${n}p")
+    if [ "$g" = "$w" ]; then ok "wrapper ${w%% *} case $n: $w"; else bad "wrapper ${w%% *} case $n: got '$g', want '$w'"; fi
+  done <<<"$want"
+  [ "$(printf '%s\n' "$out" | wc -l)" = "$n" ] || bad "wrapper cases: $(printf '%s\n' "$out" | wc -l) output lines, want $n: $(printf '%s\n' "$out" | tail -n 3 | tr '\n' '|')"
 else
   bad "adb wrapper: docker or the $ALT_IMAGE image missing"
 fi
