@@ -879,6 +879,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   android-tools and trace-cmd are rebuilt; perf 6.18.67 (`perf record` wrote past a bitmap for a CPU mask naming
   CPU `nbits`); sgdisk's popt carries the upstream fix of the `--help` printing overflows (CVE-2026-18839); the
   update notice's changelog link opens the new `CHANGELOG.md` (newest release first).
+- v2.9-r10: same programs as v2.9-r9, all rebuilt: `ndk/lib/api-site.py`, which every recipe's build depends on,
+  now also skips a `#define` continued onto the next line when it lists the bionic functions after API 35 (the NDK r30
+  headers have none, so the configure results are unchanged); the release script matches the README History bullet
+  with the tag's dots taken literally; a README Troubleshooting section; host-only `ndk/scripts/upstream-check.py`
+  (recipe pins against the newest upstream release) and `ndk/scripts/deps.py` (the recipes a change rebuilds); tests
+  of `api-site.py`, `manifest.py` and the curl, drill, dig/nmap, dropbear and tldr wrappers.
 
 ## Licences
 
