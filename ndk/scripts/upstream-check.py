@@ -34,7 +34,7 @@ PROJECT = {
     'perf': 'linux',
 }
 # recipes that follow one release line on purpose: number of leading version components that name the line
-LINE = {'bind': 2, 'mbedtls': 2, 'openssl': 2, 'perf': 2, 'protobuf': 2}
+LINE = {'bind': 2, 'mbedtls': 2, 'ncdu': 1, 'openssl': 2, 'perf': 2, 'protobuf': 2}
 
 
 def usage(msg=None):
