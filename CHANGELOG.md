@@ -5,9 +5,11 @@ Newest release first. Releases before v2.9-r1: README.md, section History.
 - v2.9-r10: same programs as v2.9-r9, all rebuilt: `ndk/lib/api-site.py`, which every recipe's build depends on,
   now also skips a `#define` continued onto the next line when it lists the bionic functions after API 35 (the NDK r30
   headers have none, so the configure results are unchanged); the release script matches the README History bullet
-  with the tag's dots taken literally; a README Troubleshooting section; host-only `ndk/scripts/upstream-check.py`
-  (recipe pins against the newest upstream release) and `ndk/scripts/deps.py` (the recipes a change rebuilds); tests
-  of `api-site.py`, `manifest.py` and the curl, drill, dig/nmap, dropbear and tldr wrappers.
+  with the tag's dots taken literally and stops unless CHANGELOG.md starts with the release's bullet; a README
+  Troubleshooting section, and the README names `ndk/build.sh` and `ndk/lib/api-site.py` in the recipe cache key;
+  host-only `ndk/scripts/upstream-check.py` (recipe pins against the newest upstream release; ncdu follows its 1.x
+  line) and `ndk/scripts/deps.py` (the recipes a change rebuilds); tests of `api-site.py`, `manifest.py` and the curl,
+  drill, dig/nmap, dropbear and tldr wrappers, and of the busybox ash containers on alpine:latest.
 - v2.9-r9: OpenSSL 3.5.10 (13 Low-severity CVEs, among them CVE-2026-107493: a use-after-free in
   PEM_X509_INFO_read_bio_ex), so BIND, nmap and mosh are rebuilt; zstd 1.6.0 (CVE-2026-124851: streaming
   decompression of crafted data could expose an internal buffer), so perf, erofs-utils, squashfs-tools,
