@@ -1031,7 +1031,7 @@ Chosen approach:
 - Plain make, no configure. Variables: `CC BUILD_CC=gcc AR RANLIB OBJCOPY SHARED=no LIBCSTATIC=yes PTHREADS=no
   GOLANG=no PAM_CAP=no USE_GPERF=no COPTS="$CFLAGS -DSHELL=\"/system/bin/sh\""`.
 - `make -C libcap libcap.a`, then `make -C progs capsh getpcaps getcap setcap`. `libcap.a` and `sys/capability.h` are copied
-  into the prefix, where util-linux does not use them but bpftool does.
+  into the prefix, where arp-scan, bind, bpftool, cifs-utils and mtr use them (util-linux does not).
 - No patches. CHECKSUM_SOURCE: kernel.org `sha256sums.asc`, autosigner key
   `B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1`.
 
@@ -1270,8 +1270,8 @@ Why:
 - The survey suggested `HAVE_ZLIB=1` (NDK `libz.a`). The recipe builds without gzip, lzma or lz4 formats, which
   the separate xz and lz4 tools cover.
 - Since v2.5 the recipe also builds `lib/libzstd.a` with the same flags and installs it, the headers and
-  `libzstd.pc` into the build prefix (`install-static install-includes install-pc`) for erofs-utils and
-  squashfs-tools; the program is unchanged.
+  `libzstd.pc` into the build prefix (`install-static install-includes install-pc`), used by android-tools,
+  erofs-utils, perf, squashfs-tools and trace-cmd; the program is unchanged.
 
 ### xz 5.8.4 (xz, unxz, xzcat)
 Sources checked:
@@ -1311,7 +1311,8 @@ Why:
 - 1.11.0 was 4 days old at survey time, and only Termux had shipped it. The survey therefore rated it less proven
   than 1.10.0.
 - Since v2.5 the recipe also builds `lib/liblz4.a` and installs it with its headers and `liblz4.pc`
-  (`make -C lib install BUILD_SHARED=no`) for erofs-utils and squashfs-tools; the program is unchanged.
+  (`make -C lib install BUILD_SHARED=no`), used by android-tools, erofs-utils and squashfs-tools; the program is
+  unchanged.
 
 ### rsync 3.5.2 (dynamic)
 Sources checked:
@@ -2164,7 +2165,7 @@ and `ndk/tools.tsv` rows are new, except where noted.
   - `nsenter` and `unshare` are installed as `nsenter-ng` and `unshare-ng` (fixed names, like `ip-ng`): `check.py`
     refuses wrappers with names of its static list. The other names are renamed by the installer only where the
     device has the command.
-  - The recipe also installs libuuid (header and static library) for nfs-utils.
+  - The recipe also installs libuuid (header and static library) for nfs-utils (and gptfdisk since v2.9).
 - libcap 2.78: `getcap`, `setcap`. libcap-ng 0.9.6: `pscap`, `netcap`, `filecap` (`make -C utils` with
   `-all-static`).
 - e2fsprogs 1.47.4: `debugfs`, `dumpe2fs`, `e2image`, `filefrag`. f2fs-tools 1.17.0: `mkfs.f2fs`, `f2fs_io`, and
