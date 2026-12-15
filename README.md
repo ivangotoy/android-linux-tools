@@ -476,7 +476,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   nsupdate, procan, filan, rg, fd, mount.nfs, mount.nfs4, umount.nfs, umount.nfs4, git, git-upload-pack,
   git-receive-pack, git-upload-archive, adb, fastboot, simg2img, img2simg, lpunpack, lpmake, vim, vimdiff, view, rvim,
   rview, tldr, trace-cmd, arp-scan, ngrep. Everything else is static. C++ programs (nmap, nping, gdbserver, lldb-server, nethogs, the GPT fdisk programs, the android-tools
-  programs) link the NDK libc++ statically.
+  programs, bpftrace, patchelf, 7zz, mosh-server, mosh-client) link the NDK libc++ statically.
 - DNS: no resolv.conf is read or written. Dynamic tools resolve names through bionic/netd. `drill` (ldns) talks
   to a DNS server directly; without `@server` its wrapper adds `@<first DNS server of the active default
   network>` from `$ALTSHARE/dns-servers` (`dumpsys connectivity`, `getprop net.dns1/net.dns2` fallback; never a
