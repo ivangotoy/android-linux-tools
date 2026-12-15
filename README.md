@@ -888,6 +888,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   host-only `ndk/scripts/upstream-check.py` (recipe pins against the newest upstream release; ncdu follows its 1.x
   line) and `ndk/scripts/deps.py` (the recipes a change rebuilds); tests of `api-site.py`, `manifest.py` and the curl,
   drill, dig/nmap, dropbear and tldr wrappers, and of the busybox ash containers on alpine:latest.
+- v2.9-r11: same programs as v2.9-r10, all rebuilt: `ndk/build.sh`, which every recipe's build depends on, names
+  all nine licence file patterns it looks for in its "NO LICENCE FILE" message; the `ndk/tools.tsv` note on the
+  `dnsenv` flag names nslookup, delv and nsupdate too; the README Files list names `ndk/lib/api-site.py` and the
+  host-only `ndk/scripts/upstream-check.py` and `ndk/scripts/deps.py`; `ndk/REFERENCES.md` names every recipe that
+  uses ncurses, OpenSSL, libelf, liblzma, libcap, libzstd, liblz4 and libuuid; tests of the vimrc's full-path swap
+  file names, of a release whose `.sha256` file does not match the ZIP, and of the licence message.
 
 ## Licences
 
