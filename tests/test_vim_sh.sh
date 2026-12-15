@@ -33,6 +33,16 @@ else
       *) bad "vimrc ($c): $(tr '\n' ' ' < "$h/out/$c.txt" 2>/dev/null)" ;;
     esac
   done
+  # a named file: the // of the vimrc names the swap file after the file's full path (% for /), so two files of the
+  # same name in different directories do not share one swap file in ALT_VIM_SWAPDIR
+  bwrap --ro-bind / / --dev /dev --proc /proc --ro-bind "$h/empty" /tmp --ro-bind "$h/empty" /var/tmp \
+    --bind "$h/out" "$h/out" --bind "$h/swap" "$h/swap" --chdir / --setenv HOME "$h/empty" \
+    env ALT_VIM_SWAPDIR="$h/swap" vim -u DEFAULTS -i NONE -N --not-a-term --cmd "source $vimrc" -c 'call setline(1, "x")' \
+    -c "redir! > $h/out/named.txt | silent swapname | redir END" -c 'qa!' "$h/empty/f.txt" </dev/null >/dev/null 2>&1
+  case "$(cat "$h/out/named.txt" 2>/dev/null)" in
+    *"$h/swap/"*"%empty%f.txt.swp"*) ok "vimrc: full-path swap file name in ALT_VIM_SWAPDIR for a named file" ;;
+    *) bad "vimrc (named file): $(tr '\n' ' ' < "$h/out/named.txt" 2>/dev/null)" ;;
+  esac
 fi
 
 # the vim wrapper: stage.py's own wrapper lines in front of a stub that prints ALT_VIM_SWAPDIR
