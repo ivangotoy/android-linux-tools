@@ -340,6 +340,14 @@ case_licence_required() {
   else
     bad "licence required: failed without the message or with a stamp: $(tail -n 2 "$h/run1.txt" | tr '\n' ' ')"
   fi
+  # the message names every name pattern build.sh looks for (its ls -d list)
+  local pats p miss=; read -ra pats <<< "$(sed -n 's/.*ls -d \(COPYING[^)]*\) 2>\/dev\/null).*/\1/p' "$ALT_TREE/ndk/build.sh")"
+  for p in "${pats[@]}"; do grep 'NO LICENCE FILE altnolic' "$h/run1.txt" | grep -qF " $p" || miss="$miss $p"; done
+  if [ "${#pats[@]}" -gt 0 ] && [ -z "$miss" ]; then
+    ok "licence required: the message names every licence file pattern of build.sh (${#pats[@]})"
+  else
+    bad "licence required: message lacks:${miss:- (no pattern list found in build.sh)}"
+  fi
   recipe "$h" altnolic file:///src/fx/altnolic-1.tar.gz "$sha" 'echo "MIT example" > LICENSE.altnolic'
   if build "$h" altnolic > "$h/run2.txt" 2>&1 && [ -f "$h/work/out/licenses/altnolic/LICENSE.altnolic" ]; then
     ok "licence required: a licence file the recipe adds is enough"

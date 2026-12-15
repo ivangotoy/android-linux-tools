@@ -139,7 +139,7 @@ build_one() {
     done
     # every package ships a licence text: a source without any of these files stops the build
     if [ -z "$(ls -A "$lic")" ]; then
-      log "NO LICENCE FILE $n: none of COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* in its source"
+      log "NO LICENCE FILE $n: none of COPYING* COPYRIGHT* LICENSE* LICENCE* License NOTICE* README.md-license doc/COPYING* docs/COPYING* in its source"
       exit 1
     fi
     # the patches ship next to the licence: a failed copy stops the build
