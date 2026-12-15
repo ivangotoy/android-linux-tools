@@ -750,7 +750,7 @@ CHECKSUM_SOURCE: `.asc`, Mathieu Desnoyers key `2A0B4ED915F2D3FA45F5B16217280A97
 Why: `include/urcu/syscall-compat.h` already handles `__ANDROID__`. BIND's default flavour (`liburcu`, the
 membarrier one) is used; Termux's `--with-liburcu=qsbr` needs `--enable-developer` and a qsbr shutdown patch.
 
-### OpenSSL 3.5.10 (libcrypto/libssl for BIND and nmap, openssl CLI; dynamic)
+### OpenSSL 3.5.10 (libcrypto/libssl for BIND, nmap and mosh, openssl CLI; dynamic)
 Pinned at 3.5.10 (released 2026-12-01), the 3.5 LTS security release (13 Low-severity CVEs, among them
 CVE-2026-107493, a use-after-free in PEM_X509_INFO_read_bio_ex); Configure options, `util/mkbuildinf.pl` and the
 notice-file headers unchanged from 3.5.9, at which the sources below were surveyed.
@@ -822,7 +822,7 @@ Why:
 
 ## Diagnostics
 
-### ncurses 6.6 (library for mtr)
+### ncurses 6.6 (library for bash, bmon, gptfdisk, htop, iftop, less, mosh, mtr, nano, ncdu, nethogs, tmux, vim and zsh)
 Sources checked: no separate survey note. mtr.md records that Termux mtr depends on Termux's ncurses package, and
 that the NDK has no ncurses.
 
@@ -1284,7 +1284,8 @@ Sources checked:
 Chosen approach: `configure_std --enable-sandbox=no --disable-doc --disable-scripts --disable-lzmainfo
 --disable-lzmadec --disable-xzdec --disable-lzma-links`, then `make LDFLAGS="$LT_LDFLAGS"`. Only `src/xz/xz` is
 installed, and `unxz` (`-d`) and `xzcat` (`-dc`) are wrappers. `make -C src/liblzma install` also puts
-`liblzma.a` and its headers into the build prefix for bcc/bpftrace (the xz program is unchanged). No patches. CHECKSUM_SOURCE: `.sig`, Lasse Collin
+`liblzma.a` and its headers into the build prefix for bcc, bpftrace, erofs-utils, squashfs-tools and perf (the xz
+program is unchanged). No patches. CHECKSUM_SOURCE: `.sig`, Lasse Collin
 key `3690C240CE51B4670D30AD1C38EE757D69184620`.
 
 Why:
@@ -1619,7 +1620,7 @@ Why:
   libuuid for proper UUIDs is not linked.
 - Android's own make_f2fs/fsck.f2fs are in /system/bin.
 
-### elfutils 0.197 (libelf for bpftool, bcc, bpftrace and ltrace; eu-stack, eu-readelf, eu-nm, eu-unstrip, eu-addr2line since v2.5)
+### elfutils 0.197 (libelf for bpftool, bcc, bpftrace, libbpf-tools, ltrace and perf, libdw for perf; eu-stack, eu-readelf, eu-nm, eu-unstrip, eu-addr2line since v2.5)
 Sources checked:
 | Source | Observed |
 |---|---|
