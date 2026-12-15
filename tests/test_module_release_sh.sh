@@ -60,6 +60,8 @@ PY
 # ./build-ndk.sh mounts the clone into the builder: no file in it may hold a token
 grep -rlF -e "$ALT_TEST_TOKEN" -e "$ALT_TEST_GH_TOKEN" . > "$STATE/build-tokenfiles" 2>/dev/null || true
 cd dist && sha256sum android-linux-tools-v9.9-r1.zip > android-linux-tools-v9.9-r1.zip.sha256
+# ALT_BAD_SHA: a .sha256 file that does not match the ZIP
+if [ -n "${ALT_BAD_SHA:-}" ]; then printf '%064d  android-linux-tools-v9.9-r1.zip\n' 0 > android-linux-tools-v9.9-r1.zip.sha256; fi
 env > "$STATE/build-env"
 EOF
   chmod +x "$h/repo/build-ndk.sh"
@@ -646,7 +648,21 @@ case_history() {
   fi
   rm -rf "$h"
 }
+# the build's .sha256 file must verify against its ZIP (the release text quotes it): a mismatch stops the run before
+# any push or forge write
+case_bad_sha() {
+  local h rc; h=$(new_fixture) || exit 2
+  rc=$(ALT_BAD_SHA=1 run_release "$h" ok)
+  if [ "$rc" = 1 ] && grep -qF "dist/android-linux-tools-$TAG.zip.sha256 does not verify" "$h/out.txt" &&
+     ! grep -q '^push ' "$h/state/calls" 2>/dev/null && ! grep -qE '^(POST|PATCH|DELETE) ' "$h/state/calls" 2>/dev/null; then
+    ok "release: a .sha256 file that does not match the ZIP stops the run before any push or forge write"
+  else
+    bad "release with a wrong .sha256: rc=$rc: $(tail -n 2 "$h/out.txt" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
 case_ok
+case_bad_sha
 case_history '- v9x9-r1: test change.' "a bullet whose tag differs only where the tag has a dot"
 case_history '- v9.9-r0: older release.' "no bullet of this release"
 case_changelog $'- v9.9-r0: older release.\n- v9.9-r1: test change.' "older bullet first"
