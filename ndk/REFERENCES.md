@@ -848,10 +848,10 @@ terminal descriptions are compiled into the binary. The v2.9-r12 entries are the
 emulators (Termux ships alacritty, foot, kitty, st, gnome and putty too): an ssh or dropbear session from one of
 them keeps its TERM, and the ncurses tools stop with "unknown terminal" when the entry is missing. kitty and
 Ghostty set TERM=xterm-kitty / xterm-ghostty by default, and ncurses 6.6 terminfo.src has those entries only under
-the names kitty and ghostty, so such a session needs `TERM=kitty` / `TERM=ghostty` (or kitty's own `kitten ssh`,
-which copies its terminfo). rxvt-unicode and rxvt-unicode-256color were on the list until v2.9-r11 but are not in
-terminfo.src, so they never shipped. The mtr survey's alternative was built-in fallbacks (`--with-fallbacks=...
---disable-database`) or `--without-ncurses`.
+the names kitty and ghostty, so such a session needs `TERM=kitty` / `TERM=ghostty`. rxvt-unicode and
+rxvt-unicode-256color were on the list until v2.9-r11 but ncurses 6.6 terminfo.src (the only version the recipe has
+pinned) has neither, so the recipe never compiled them. The mtr survey's alternative was built-in fallbacks
+(`--with-fallbacks=... --disable-database`) or `--without-ncurses`.
 
 ### mtr 0.96 (mtr, mtr-packet)
 Sources checked:
