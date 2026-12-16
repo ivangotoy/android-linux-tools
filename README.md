@@ -488,8 +488,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - TLS/CA: curl uses mbedTLS 3.6 LTS with the Mozilla bundle from curl.se (pinned by sha256) as
   `$ALTDIR/etc/ssl/cert.pem`; the wrapper also passes `--capath /system/etc/security/cacerts` (or the conscrypt
   apex store) when present. mbedTLS loads every file of the directory, which works with Android's old-style
-  hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap and the `openssl` CLI use OpenSSL 3.5 LTS (static) with
-  `$ALTDIR/etc/ssl/cert.pem` as the default CA file (`dig +tls`; `openssl s_client` verifies against it by default)
+  hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, socat (`OPENSSL:host:port`, `OPENSSL-LISTEN:port`)
+  and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the default CA file
+  (`dig +tls`; `openssl s_client` and socat's `OPENSSL:` address verify against it by default)
   and `$ALTDIR/etc/ssl/openssl.cnf` as the default configuration (`OPENSSL_CONF` overrides it).
 - nmap: built with NSE (nmap's bundled Lua), OpenSSL and zlib, without libssh2. Its data directory is compiled in
   as `$ALTDIR/share/nmap`, so no `--datadir` is needed. Host names resolve through netd; nmap's own reverse-DNS

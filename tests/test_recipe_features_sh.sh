@@ -60,5 +60,23 @@ case "$out|$cfg|$(deps strace)" in
   *) bad "strace: no libdw stack tracing: $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps strace)" ;;
 esac
 
+# socat: TLS addresses with the openssl recipe; configure only warns when it cannot use OpenSSL, so build() must
+# stop unless config.h defines WITH_OPENSSL
+for c in with without; do
+  d=$h/socat-$c; mkdir -p "$d/src"
+  if [ "$c" = with ]; then echo '#define WITH_OPENSSL 1' > "$d/src/config.h"; else echo '/* #undef WITH_OPENSSL */' > "$d/src/config.h"; fi
+  out=$(frun socat "$d")
+  cfg=$(grep '^configure_std ' "$d/calls" 2>/dev/null || :)
+  case "$c|$out|$cfg|$(deps socat)" in
+    with\|*rc=0\|*--enable-openssl*\|*" openssl "*)
+      case "$cfg" in
+        *--disable-openssl*) bad "socat: configure also gets --disable-openssl: $cfg" ;;
+        *) ok "socat: configure asks for OpenSSL (DEPS openssl) and build() goes on when config.h has it" ;;
+      esac ;;
+    without\|*"did not enable OpenSSL"*rc=[1-9]*) ok "socat: build() stops when configure left OpenSSL out" ;;
+    *) bad "socat ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps socat)" ;;
+  esac
+done
+
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]

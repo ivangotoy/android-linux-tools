@@ -750,7 +750,7 @@ CHECKSUM_SOURCE: `.asc`, Mathieu Desnoyers key `2A0B4ED915F2D3FA45F5B16217280A97
 Why: `include/urcu/syscall-compat.h` already handles `__ANDROID__`. BIND's default flavour (`liburcu`, the
 membarrier one) is used; Termux's `--with-liburcu=qsbr` needs `--enable-developer` and a qsbr shutdown patch.
 
-### OpenSSL 3.5.10 (libcrypto/libssl for BIND, nmap and mosh, openssl CLI; dynamic)
+### OpenSSL 3.5.10 (libcrypto/libssl for BIND, nmap, mosh and socat, openssl CLI; dynamic)
 Pinned at 3.5.10 (released 2026-12-01), the 3.5 LTS security release (13 Low-severity CVEs, among them
 CVE-2026-107493, a use-after-free in PEM_X509_INFO_read_bio_ex); Configure options, `util/mkbuildinf.pl` and the
 notice-file headers unchanged from 3.5.9, at which the sources below were surveyed.
@@ -886,8 +886,8 @@ Sources checked:
 | OpenWrt | 1.8.1.1 |
 | GitHub search "socat android ndk" | no results |
 
-Chosen approach: `ac_cv_header_resolv_h=no configure_std --disable-openssl --disable-readline --disable-libwrap
---disable-fips`, then `make socat procan filan`. `LINKAGE=dynamic` (`getaddrinfo`). No patches. CHECKSUM_SOURCE:
+Chosen approach: `ac_cv_header_resolv_h=no configure_std --enable-openssl --disable-readline --disable-libwrap
+--disable-fips` (`DEPS="openssl"`), a check that `config.h` defines `WITH_OPENSSL`, then `make socat procan filan`. `LINKAGE=dynamic` (`getaddrinfo`). No patches. CHECKSUM_SOURCE:
 http://www.dest-unreach.org/socat/download.sha256sum, published by the author. The site is HTTP only, and Termux
 and buildroot pin the same values.
 
@@ -897,7 +897,11 @@ Why:
 - The survey preferred `--disable-resolve` and also listed `--disable-posixmq` plus the cross-compile cache
   variables (`sc_cv_sys_*_shift`, `ac_cv_have_c99_snprintf`, `ac_cv_have_z_modifier`). The recipe passes none of
   these.
-- TLS addresses are left out, since OpenSSL is not built.
+- TLS addresses (since v2.9-r12): the static libssl/libcrypto of the openssl recipe (3.5 LTS). socat's licence
+  carries the OpenSSL exception. configure finds `openssl/ssl.h` and links `-lssl -lcrypto` through the private
+  sysroot; when either test fails it only warns and builds without OpenSSL, so the recipe checks `config.h`.
+  With `verify=1` (the default) and no `cafile`, socat loads OpenSSL's default verify paths, which are the
+  module's `$ALTDIR/etc/ssl/cert.pem` (OPENSSLDIR of the openssl recipe).
 
 ### iperf3 3.22
 Sources checked:
