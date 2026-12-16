@@ -42,8 +42,10 @@ for r in tealdeer fd ripgrep; do
       [ "$c:$k" = missing:c4 ] || echo MIT > "$d/cargo/registry/src/index/$k-1.0.0/LICENSE-MIT"
     done
     mkdir -p "$d/cargo/registry/src/index/pcre2-sys-1.0.0/upstream/src"
-    printf '/* Copyright (c) 2016 Example University\nRedistribution and use in source and binary forms are permitted. */\n' \
-      > "$d/cargo/registry/src/index/pcre2-sys-1.0.0/upstream/src/pcre2_compile.c"
+    for f in compile match; do
+      printf '/* Copyright (c) 2016 Example University\nRedistribution and use in source and binary forms are permitted. */\n' \
+        > "$d/cargo/registry/src/index/pcre2-sys-1.0.0/upstream/src/pcre2_$f.c"
+    done
     out=$(lic_run "$r-$c" "export ALT_CRATES='$crates'; CARGO_HOME=$d/cargo; eval \"\$(sed -n '/^alt_source_notices() {\$/,/^}\$/p' '$ALT_TREE/ndk/lib/env.sh')\"; . '$ALT_TREE/ndk/recipes/$r.sh'; alt_crate_licenses")
     case "$c:$out" in
       all:*rc=0)

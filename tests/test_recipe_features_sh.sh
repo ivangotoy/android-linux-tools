@@ -156,13 +156,17 @@ for c in $crates; do
   k="$d/dl/cargo-home/registry/src/index/${c%@*}-${c#*@}"; mkdir -p "$k"; echo MIT > "$k/LICENSE-MIT"
 done
 mkdir -p "$d/dl/cargo-home/registry/src/index/pcre2-sys-0.2.10/upstream/src"
-printf '/* Copyright (c) 2016 Example University\nRedistribution and use in source and binary forms are permitted. */\n' \
-  > "$d/dl/cargo-home/registry/src/index/pcre2-sys-0.2.10/upstream/src/pcre2_compile.c"
+for f in compile match; do
+  printf '/* Copyright (c) 2016 Example University\nRedistribution and use in source and binary forms are permitted. */\n' \
+    > "$d/dl/cargo-home/registry/src/index/pcre2-sys-0.2.10/upstream/src/pcre2_$f.c"
+done
 out=$(ALT_CRATES=$crates ALT_SYSROOT=$d/sysroot REAL_NOTICES=1 frun ripgrep "$d")
 case "$out|$(grep '^cargo build ' "$d/calls" 2>/dev/null)|$(grep '^cargo tree ' "$d/calls" 2>/dev/null)" in
   *rc=0\|*"--features pcre2 PCRE2_SYS_STATIC=1"*\|*--features\ pcre2*)
-    if grep -qx '== pcre2-sys-0.2.10/upstream/src/pcre2_compile.c' "$d/src/LICENSE.pcre2-source-notices" &&
-       grep -q 'Example University' "$d/src/LICENSE.pcre2-source-notices"; then
+    # identical notices share one "== file file" line: both names relative to the crate
+    if grep -qx '== pcre2-sys-0.2.10/upstream/src/pcre2_compile.c pcre2-sys-0.2.10/upstream/src/pcre2_match.c' \
+         "$d/src/LICENSE.pcre2-source-notices" &&
+       ! grep -q "$d" "$d/src/LICENSE.pcre2-source-notices"; then
       ok "ripgrep: cargo builds the pcre2 feature with the bundled PCRE2; its notice is collected"
     else bad "ripgrep: PCRE2 notice: $(tr '\n' ' ' < "$d/src/LICENSE.pcre2-source-notices" 2>&1)"; fi ;;
   *) bad "ripgrep: $(echo "$out" | tail -n 2 | tr '\n' ' ') cargo: $(grep '^cargo ' "$d/calls" 2>/dev/null | tr '\n' ' ')" ;;

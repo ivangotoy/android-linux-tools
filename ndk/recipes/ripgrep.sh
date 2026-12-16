@@ -54,11 +54,12 @@ alt_crate_licenses() {
         cp "$d/$f" "LICENSE.crate-$n-$v-$f"
         c=$((c + 1))
       done
-      # pcre2-sys compiles the PCRE2 sources it bundles (upstream/), whose licence notice is only in their headers;
-      # the file is named relative to the crate (no crate-cache path in the module)
+      # pcre2-sys compiles the PCRE2 sources it bundles (upstream/), whose licence notice is only in their headers
+      # (University of Cambridge; these two carry every year range of the others); the files are named relative to
+      # the crate (no crate-cache path in the module)
       if [ "$n" = pcre2-sys ]; then
-        alt_source_notices LICENSE.pcre2-source-notices "$d/upstream/src/pcre2_compile.c"
-        sed -i "s|^== $d/|== $n-$v/|" LICENSE.pcre2-source-notices
+        alt_source_notices LICENSE.pcre2-source-notices "$d/upstream/src/pcre2_compile.c" "$d/upstream/src/pcre2_match.c"
+        sed -i "/^== /s|$d/|$n-$v/|g" LICENSE.pcre2-source-notices
       fi
     done
     # a linked crate without a licence file stops the build (its text would be missing from the module)

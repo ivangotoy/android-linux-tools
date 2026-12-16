@@ -260,7 +260,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | nmap | 2 | BSD-4-Clause-UC | - |
 | openssl | 7 | BSD-2-Clause, BSD-3-Clause | - |
 | perf | 2 | (Apache-2.0 OR MIT) | `LICENSES/preferred/MIT` as `LICENSE.MIT` |
-| ripgrep | 2 | BSD-3-Clause | - |
+| ripgrep | 3 | BSD-3-Clause | - |
 | rizin | 63 | ISC, Zlib, CC-PDDC | - |
 | rsync | 1 | PostgreSQL, Zlib | - |
 | strace | 3 | BSD-2-Clause, ISC | - |
@@ -2382,9 +2382,10 @@ linker `aarch64-linux-android35-clang` (`CARGO_TARGET_AARCH64_LINUX_ANDROID_LINK
   pcre2-sys crate (0.2.10, Cargo.lock) compiles its bundled PCRE2 10.46 with the NDK clang
   (`CC_aarch64_linux_android`) instead of probing pkg-config, and its build.rs leaves JIT off for
   `aarch64-linux-android`. PCRE2's licence notice is only in the headers of its sources (the crate ships no PCRE2
-  licence file), so `alt_crate_licenses` copies the one of `upstream/src/pcre2_compile.c` into
-  `LICENSE.pcre2-source-notices` and stops when pcre2-sys is not in the cargo tree; LICENSE adds
-  `BSD-3-Clause WITH PCRE2-exception` as for the pcre2 recipe and nmap's bundled copy.
+  licence file), so `alt_crate_licenses` copies those of `upstream/src/pcre2_compile.c` and `pcre2_match.c`
+  (University of Cambridge; between them every year range of the other compiled files) into
+  `LICENSE.pcre2-source-notices` and stops when pcre2-sys is not in the cargo tree; LICENSE adds `BSD-3-Clause WITH
+  PCRE2-exception` as for the pcre2 recipe and nmap's bundled copy.
 - fd: `--no-default-features --features completions`: the default
   `use-jemalloc` builds the bundled jemalloc, which is not set up for bionic; the system allocator is used.
 - Dynamic: Rust's standard library for this target links `libc.so` and `libdl.so`; all crates are static.
