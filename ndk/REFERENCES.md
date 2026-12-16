@@ -930,8 +930,8 @@ Sources checked:
 | Alpine 7.2, buildroot 7.3, OpenWrt 6.18 | all `--enable-mpers=no` |
 | GitHub search "strace android ndk static" | no results |
 
-Chosen approach: `configure_std --enable-mpers=no --disable-gcc-Werror --without-libdw --without-libunwind
---without-libiberty`, then `make`. Static, since strace does no DNS. Patch
+Chosen approach: `configure_std --enable-mpers=no --disable-gcc-Werror --with-libdw="$DEPROOT/libdw"
+libdw_LIBS="-lelf -lz" --without-libunwind --without-libiberty`, then `make`; `DEPS="elfutils"`. Static, since strace does no DNS. Patch
 `0001-bundled-uapi-in-h-bionic-from-termux.patch`: Termux `bundled-linux-include-uapi-linux-in.h.patch` at
 bcea3c14, unchanged. It makes the bundled `<linux/in.h>` use bionic's `<bits/in_addr.h>`; without it,
 `<arpa/inet.h>` fails with "unknown type name in_addr_t". CHECKSUM_SOURCE: GitHub release `.asc`, Dmitry V. Levin
@@ -946,7 +946,10 @@ Why:
   - strace.c (no setreuid) is for non-root apps.
   - The mpers/armv7 configure patches are moot with `--enable-mpers=no`.
   - src-defs.h and xlat-faccessat_flags.h were not needed for this root, non-mpers build (patch header).
-- Stack tracing (`-k`) is left out, since there is no libdw or libunwind.
+- Stack tracing (`-k`/`--stack-trace`, since v2.9-r12) uses libdw of the elfutils recipe, as Termux does:
+  `--with-libdw=DIR` makes configure (`m4/st_libdw.m4`) look for `elfutils/libdwfl.h` in `DIR/include` and
+  `dwfl_linux_proc_attach` in `-ldw` from `DIR/lib`, with `libdw_LIBS` (`-lelf -lz`, which the static `libdw.a`
+  needs) on that link test and on strace's link; a missing libdw stops configure (`--with-libdw` is a demand).
 
 ## Phase 2
 
@@ -1621,7 +1624,7 @@ Why:
   libuuid for proper UUIDs is not linked.
 - Android's own make_f2fs/fsck.f2fs are in /system/bin.
 
-### elfutils 0.197 (libelf for bpftool, bcc, bpftrace, libbpf-tools, ltrace and perf, libdw for perf; eu-stack, eu-readelf, eu-nm, eu-unstrip, eu-addr2line since v2.5)
+### elfutils 0.197 (libelf for bpftool, bcc, bpftrace, libbpf-tools, ltrace, perf and strace, libdw for perf and strace; eu-stack, eu-readelf, eu-nm, eu-unstrip, eu-addr2line since v2.5)
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -1674,8 +1677,9 @@ v2.5 (the programs; the approach above is replaced, the shipped `libelf.a` keeps
 
 v2.8 (libdw for perf): the recipe also copies `libdw/libdw.a` and the headers elfutils installs for it (`dwarf.h`,
 `elfutils/libdw.h`, `known-dwarf.h`, `libdwfl.h`, `libdwelf.h`, `version.h`) into `libdw/` of its package, a
-subdirectory that only the perf recipe names (`LIBDW_DIR`). The other dependants (bpftool, bcc, bpftrace,
-libbpf-tools, ltrace) see the same `include/` and `lib/` as before, so none of them can pick up a libdw.
+subdirectory that only the perf recipe (`LIBDW_DIR`) and, since v2.9-r12, the strace recipe (`--with-libdw`) name.
+The other dependants (bpftool, bcc, bpftrace, libbpf-tools, ltrace) see the same `include/` and `lib/` as before,
+so none of them can pick up a libdw.
 
 ### bpftool 7.8.1 (no LLVM)
 Sources checked:

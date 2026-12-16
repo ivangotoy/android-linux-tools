@@ -506,6 +506,8 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - iw uses libnl 3.12 (static). gdbserver is GNU gdb 18.1's (no in-process agent). ltrace is upstream 0.8.1 with
   its aarch64 backend and the bionic linker's library list; its prototype files are in `$ALTDIR/share/ltrace`.
   fio is built without SysV shared memory (bionic has none), so it runs jobs as threads.
+- strace 7.3 (static): `strace -k` (`--stack-trace`) prints the user-space stack of each system call, unwound
+  with libdw and libelf of elfutils 0.197 (symbol names from the tracee's ELF symbol tables and DWARF data).
 - bpftool: built without LLVM and libbfd, so there is no JIT disassembly and no skeleton features.
 - bpftrace tool scripts: run them with `bpftrace /system/etc/android-linux-tools/share/bpftrace/tools/<name>.bt`.
 - bpftrace: LLVM/clang 23.1.5 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf

@@ -1,0 +1,64 @@
+# shellcheck shell=bash disable=SC1091
+# Optional features of recipes (ndk/recipes/*.sh): build() runs as ndk/build.sh runs it (bash -eo pipefail, the
+# recipe sourced) in a made-up source directory, with the build commands stubbed. The stubs log each call with its
+# arguments to calls; the cases check what the recipe asks configure/cargo for and that its own checks stop it.
+. "$ALT_TESTS/lib.sh"
+h=$(alt_scratch) || exit 2
+mkdir -p "$h/bin"
+# stub programs: log "<name> <args>" (cargo also the PCRE2_SYS_STATIC it sees); cargo tree prints $ALT_CRATES as
+# cargo tree --format '{p}|{l}' does; rustc --print sysroot prints $ALT_SYSROOT
+for c in make cargo rustc autoreconf; do
+  cat > "$h/bin/$c" <<'EOF'
+#!/bin/sh
+n=$(basename "$0")
+echo "$n $* PCRE2_SYS_STATIC=${PCRE2_SYS_STATIC-unset}" >> "$ALT_CALLS"
+case "$n $1" in
+  "cargo tree") for c in $ALT_CRATES; do echo "$c|MIT"; done ;;
+  "rustc --print") echo "$ALT_SYSROOT" ;;
+esac
+exit 0
+EOF
+  chmod 755 "$h/bin/$c"
+done
+# the function stubs and variables of ndk/lib/env.sh that build() uses; REAL_NOTICES=1 keeps the real
+# alt_source_notices (taken from env.sh) instead of the logging stub
+cat > "$h/frun.sh" <<'EOF'
+set -eo pipefail
+DL=$1/dl DEPROOT=/deproot B=$1/b OUT=$1/out PKGDIR=$1/pkg SRCROOT=$1/srcroot NAME=$2 CC=cc CXX=c++ AR=ar
+CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS= LDFLAGS_BASE= LT_LDFLAGS= JOBS=1 API=35 TARGET=aarch64-linux-android
+configure_std() { echo "configure_std $*" >> "$ALT_CALLS"; }
+install_bin() { echo "install_bin $*" >> "$ALT_CALLS"; }
+install_lib() { echo "install_lib $*" >> "$ALT_CALLS"; }
+if [ "${REAL_NOTICES:-}" = 1 ]; then
+  eval "$(sed -n '/^alt_source_notices() {$/,/^}$/p' "$ALT_TREE/ndk/lib/env.sh")"
+else
+  alt_source_notices() { echo "alt_source_notices $*" >> "$ALT_CALLS"; }
+fi
+. "$ALT_TREE/ndk/recipes/$2.sh"
+cd "$1/src"
+build
+EOF
+# frun RECIPE DIR: run RECIPE's build() in DIR/src (calls logged to DIR/calls); prints the output and rc=<status>
+frun() {
+  (ALT_CALLS=$2/calls ALT_TREE=$ALT_TREE PATH="$h/bin:$PATH" bash "$h/frun.sh" "$2" "$1" 2>&1; echo "rc=$?")
+}
+# deps RECIPE: the recipe's DEPS
+# shellcheck source=/dev/null
+deps() { (DEPS=''; . "$ALT_TREE/ndk/recipes/$1.sh"; echo " $DEPS ") }
+
+# strace: -k/--stack-trace with libdw of the elfutils recipe (in libdw/ of its package; the static libdw.a also
+# needs libelf and zlib)
+d=$h/strace; mkdir -p "$d/src"; : > "$d/src/LGPL-2.1-or-later"
+out=$(frun strace "$d")
+cfg=$(grep '^configure_std ' "$d/calls" 2>/dev/null || :)
+case "$out|$cfg|$(deps strace)" in
+  *rc=0\|*--with-libdw=/deproot/libdw\ *"libdw_LIBS=-lelf -lz"*\|*" elfutils "*)
+    case "$cfg" in
+      *--without-libdw*) bad "strace: configure gets --without-libdw as well: $cfg" ;;
+      *) ok "strace: configure asks for libdw from the elfutils package (libdw/, with -lelf -lz); DEPS has elfutils" ;;
+    esac ;;
+  *) bad "strace: no libdw stack tracing: $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps strace)" ;;
+esac
+
+rm -rf "$h"
+[ "$FAILS" -eq 0 ]
