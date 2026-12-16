@@ -3,7 +3,7 @@
 #   tests/run.sh [TREE] [NAME...]   run tests/test_* against the source tree TREE (default: this checkout); a first
 #   argument that is a directory is TREE. With NAMEs, only those files run: NAME is the file name (test_stage_py.sh)
 #   or that name without test_ and the extension (stage_py); a NAME that matches no file stops with status 2.
-# Needs bwrap, python3, curl, zip, unzip, vim and docker (alpine:latest image). Scratch goes to $TMPDIR (never /tmp).
+# Needs bwrap, python3, curl, zip, unzip, vim and docker (digtvbg.com:6000/home/alpine:latest image). Scratch goes to $TMPDIR (never /tmp).
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 tree=$here/..

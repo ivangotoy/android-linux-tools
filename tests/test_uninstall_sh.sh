@@ -1,4 +1,4 @@
-# ndk/module/uninstall.sh (real script) as root under busybox ash (alpine:latest, no network), inside the container
+# ndk/module/uninstall.sh (real script) as root under busybox ash (digtvbg.com:6000/home/alpine:latest, no network), inside the container
 # only (no host /data): it removes /data/local/android-linux-tools when that is a real directory owned by root, and
 # leaves a symlink there (and its target), a directory of another uid, a missing directory and every other path.
 . "$ALT_TESTS/lib.sh"

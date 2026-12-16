@@ -1,4 +1,4 @@
-# ndk/module/customize.sh (real script) as root under busybox ash (alpine:latest, no network) with a simulated device
+# ndk/module/customize.sh (real script) as root under busybox ash (digtvbg.com:6000/home/alpine:latest, no network) with a simulated device
 # binary /system/bin/ip: the wrapper "ip" must become "ip-ng"; when that rename fails (system/bin of the module is
 # read-only) the install must stop with abort naming the tool, never keep a wrapper that shadows the device binary.
 . "$ALT_TESTS/lib.sh"

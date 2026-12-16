@@ -914,7 +914,7 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   Troubleshooting section, and the README names `ndk/build.sh` and `ndk/lib/api-site.py` in the recipe cache key;
   host-only `ndk/scripts/upstream-check.py` (recipe pins against the newest upstream release; ncdu follows its 1.x
   line) and `ndk/scripts/deps.py` (the recipes a change rebuilds); tests of `api-site.py`, `manifest.py` and the curl,
-  drill, dig/nmap, dropbear and tldr wrappers, and of the busybox ash containers on alpine:latest.
+  drill, dig/nmap, dropbear and tldr wrappers, and of the busybox ash containers on digtvbg.com:6000/home/alpine:latest.
 - v2.9-r11: same programs as v2.9-r10, all rebuilt: `ndk/build.sh`, which every recipe's build depends on, names
   all nine licence file patterns it looks for in its "NO LICENCE FILE" message; the `ndk/tools.tsv` note on the
   `dnsenv` flag names nslookup, delv and nsupdate too; the README Files list names `ndk/lib/api-site.py` and the

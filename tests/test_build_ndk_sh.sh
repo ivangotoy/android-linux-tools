@@ -1,7 +1,7 @@
 # build-ndk.sh (real script): the builder container must not share the build host's network namespace, so the
 # upstream build code it runs (configure, make, build scripts) cannot reach services that listen only on the build
 # host's loopback interface. docker and systemd-run are stubs that pass the script's own container flags to a probe
-# container (alpine:latest, through alt_drun) in place of the builder image; a listener on host 127.0.0.1 records any connection.
+# container (digtvbg.com:6000/home/alpine:latest, through alt_drun) in place of the builder image; a listener on host 127.0.0.1 records any connection.
 # Positive control: the same probe with host networking reaches the listener.
 . "$ALT_TESTS/lib.sh"
 command -v docker >/dev/null || { echo "tests: missing host tool docker" >&2; exit 2; }

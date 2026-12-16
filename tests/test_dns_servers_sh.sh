@@ -1,4 +1,4 @@
-# ndk/module/dns-servers (real script) under busybox ash (alpine:latest, no network) with stub dumpsys and getprop
+# ndk/module/dns-servers (real script) under busybox ash (digtvbg.com:6000/home/alpine:latest, no network) with stub dumpsys and getprop
 # (made-up dumps in the shape of "dumpsys connectivity", documentation addresses only): it prints the DNS servers of
 # the active default network only (not those of another network, also not of network 1000 when 100 is active),
 # without the leading "/" (or "host/") and without duplicates, skips entries that are not addresses, and falls back to

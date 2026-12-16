@@ -1,4 +1,4 @@
-# phone-test.sh (real script) as root under busybox ash (alpine:latest, no network), with simulated device
+# phone-test.sh (real script) as root under busybox ash (digtvbg.com:6000/home/alpine:latest, no network), with simulated device
 # directories, a stub alt-list and a tmux wrapper made of stage.py's own wrapper lines in front of a stub tmux:
 # the self-check must remove the tmux socket directory it created, also when TMPDIR points elsewhere, and must not
 # write through links a shell user planted in /data/local/tmp.

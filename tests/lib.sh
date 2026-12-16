@@ -40,8 +40,8 @@ alt_drun() {
   docker rm -f "$name" >/dev/null 2>&1
   return "$rc"
 }
-# ALT_IMAGE: the busybox ash container of the tests, the current Alpine release (refresh: docker pull alpine:latest)
-ALT_IMAGE=alpine:latest
+# ALT_IMAGE: the busybox ash container of the tests, the current Alpine release (refresh: docker pull digtvbg.com:6000/home/alpine:latest)
+ALT_IMAGE=digtvbg.com:6000/home/alpine:latest
 alt_need_image() {
   docker image inspect "$ALT_IMAGE" >/dev/null 2>&1 || { echo "tests: docker image $ALT_IMAGE missing (docker pull $ALT_IMAGE)" >&2; exit 2; }
 }

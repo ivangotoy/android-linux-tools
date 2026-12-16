@@ -3,7 +3,7 @@
 # module's $VIM/vimrc) appends $ALT_VIM_SWAPDIR, which the vim wrappers (stage.py EXTRA_ENV) set.
 #  1. the vimrc, with the host's vim in bwrap: read-only / and HOME, empty read-only /tmp and /var/tmp, cwd /;
 #     sourced first and followed by defaults.vim as on a device without a user vimrc
-#  2. the vim wrapper's lines under busybox ash (alpine:latest): root gets the root-only tmp of the module (0700),
+#  2. the vim wrapper's lines under busybox ash (digtvbg.com:6000/home/alpine:latest): root gets the root-only tmp of the module (0700),
 #     never with a planted symlink; other uids get their TMPDIR, also when they inherit root's value
 . "$ALT_TESTS/lib.sh"
 command -v vim >/dev/null || { echo "tests: missing host tool vim" >&2; exit 2; }

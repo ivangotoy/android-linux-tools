@@ -1,4 +1,4 @@
-# ndk/module/alt-list (real script) under busybox ash (alpine:latest, no network) with a rename map and origins.txt as
+# ndk/module/alt-list (real script) under busybox ash (digtvbg.com:6000/home/alpine:latest, no network) with a rename map and origins.txt as
 # customize.sh and stage.py write them: the listing modes (none, -m, -r) are unchanged; -v prints installed name,
 # version and linkage; NAME looks a tool up by its name or its installed name (exit 1 for one that is not
 # installed); -h prints the help (exit 0); an unknown option prints it to stderr (exit 2).
