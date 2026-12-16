@@ -155,7 +155,7 @@ the same programs and differed only in metadata (up to v2.0 the full flavour add
 libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over either flavour like any upgrade;
 `module.prop` and `MANIFEST.json` no longer have a `flavour` field.
 
-## Contents (v2.9-r12)
+## Contents (v2.9-r13)
 
 287 commands plus `alt-list`, 263 ELF programs in `libexec` after the install (254 files in the ZIP, 9 of the
 names are hardlinks `customize.sh` makes); there is no `lib/` directory. Sizes are of the stripped
@@ -163,11 +163,11 @@ names are hardlinks `customize.sh` makes); there is no `lib/` directory. Sizes a
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
 (started by `sar`) and `git-remote-http`/`git-remote-https` (started by `git`). Generated from
-`dist/MANIFEST-v2.json` of the v2.9-r12 build.
+`dist/MANIFEST-v2.json` of the v2.9-r13 build.
 
 | ZIP | Bytes | Unpacked |
 |---|---|---|
-| `android-linux-tools-v2.9-r12.zip` | 220025794 | 524.4 MB |
+| `android-linux-tools-v2.9-r13.zip` | 216636134 | 517.6 MB |
 
 | Command | Recipe | Version | Linkage | libexec (KB) | Licence (SPDX) |
 |---|---|---|---|---|---|
