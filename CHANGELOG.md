@@ -2,6 +2,12 @@
 
 Newest release first. Releases before v2.9-r1: README.md, section History.
 
+- v2.9-r13: same programs as v2.9-r12, all rebuilt (`ndk/lib/env.sh` and `ndk/build.sh`, which every recipe's build
+  depends on, gain `install_link`): the multi-call programs `fsck.f2fs`, `mksquashfs`, `unsquashfs`, `mount.nfs` and
+  `git-remote-http` are in the ZIP once, and the installer (`customize.sh`) makes their nine other names (`dump.f2fs`,
+  `resize.f2fs`, `sload.f2fs`, `sqfstar`, `sqfscat`, `mount.nfs4`, `umount.nfs`, `umount.nfs4`, `git-remote-https`)
+  hardlinks of them in `libexec` from the new `etc/alt-links`, stopping the install with `ln`'s error when a link
+  fails; REFERENCES names libedit among the recipes whose upstream publishes no checksum.
 - v2.9-r12: same programs as v2.9-r11; 22 recipes rebuilt (strace, socat, nmap, rsync, ripgrep, sqlite, the new
   libedit library, ncurses and its dependants). strace has `-k` (stack traces, libdw and libelf of elfutils); socat
   has TLS (`OPENSSL:`, `OPENSSL-LISTEN:`) and ncat `--ssl`/`--ssl-verify`, both with the OpenSSL of the openssl

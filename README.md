@@ -934,6 +934,12 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   completion with libedit 20260512-3.1 (static, BSD, with ncurses); the release script merges a main that moved
   while the release was being published and pushes again; `tests/run.sh [TREE] NAME...` runs only the named test
   files.
+- v2.9-r13: same programs as v2.9-r12, all rebuilt (`ndk/lib/env.sh` and `ndk/build.sh`, which every recipe's build
+  depends on, gain `install_link`): the multi-call programs `fsck.f2fs`, `mksquashfs`, `unsquashfs`, `mount.nfs` and
+  `git-remote-http` are in the ZIP once, and the installer (`customize.sh`) makes their nine other names (`dump.f2fs`,
+  `resize.f2fs`, `sload.f2fs`, `sqfstar`, `sqfscat`, `mount.nfs4`, `umount.nfs`, `umount.nfs4`, `git-remote-https`)
+  hardlinks of them in `libexec` from the new `etc/alt-links`, stopping the install with `ln`'s error when a link
+  fails; REFERENCES names libedit among the recipes whose upstream publishes no checksum.
 
 ## Licences
 
