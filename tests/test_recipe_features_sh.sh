@@ -97,5 +97,38 @@ case "$out|$cfg" in
   *) bad "ncat: no OpenSSL: $(echo "$out" | tail -n 2 | tr '\n' ' ') ncat configure: $cfg" ;;
 esac
 
+# ncurses: share/terminfo gets the TERM names of current terminal emulators, and build() stops when the host tic
+# (which skips a name terminfo.src lacks without an error) did not write one of them. The stub tic of the made-up
+# source logs its -e list and writes every name but $ALT_TIC_SKIP.
+for c in all nokitty; do
+  # the header links at the end of build() need the installed headers (pkg/include/unctrl.h is the last one)
+  d=$h/ncurses-$c; mkdir -p "$d/src/progs" "$d/b/src" "$d/pkg/include"; : > "$d/pkg/include/unctrl.h"
+  printf '#!/bin/sh\nexit 0\n' > "$d/src/configure"
+  cat > "$d/src/progs/tic" <<'EOF'
+#!/bin/sh
+while [ "$#" -gt 0 ]; do [ "$1" = -e ] && { shift; l=$1; }; shift; done
+echo "tic -e $l" >> "$ALT_CALLS"
+for t in $(echo "$l" | tr , ' '); do
+  [ "$t" = "${ALT_TIC_SKIP:-}" ] && continue
+  c=$(printf %.1s "$t"); mkdir -p "$TERMINFO/$c"; : > "$TERMINFO/$c/$t"
+done
+EOF
+  chmod 755 "$d/src/configure" "$d/src/progs/tic"
+  skip=; [ "$c" = nokitty ] && skip=kitty
+  out=$(ALT_MKDIR=/usr/lib/pkgconfig ALT_TIC_SKIP=$skip frun ncurses "$d")
+  tic=$(grep '^tic ' "$d/calls" 2>/dev/null || :)
+  case "$c|$out|$tic" in
+    all\|*rc=0\|*,alacritty,*) ok=1
+      for t in foot kitty ghostty st-256color wezterm; do
+        case ",${tic#tic -e }," in *",$t,"*) ;; *) ok=0 ;; esac
+        [ -f "$d/out/data/terminfo/$(printf %.1s "$t")/$t" ] || ok=0
+      done
+      if [ "$ok" = 1 ]; then ok "ncurses: terminfo for alacritty, foot, kitty, ghostty, st, wezterm"
+      else bad "ncurses: entries missing from the tic list or data/terminfo: $tic"; fi ;;
+    nokitty\|*"no entry kitty"*rc=[1-9]*) ok "ncurses: build() stops when tic did not write a listed entry" ;;
+    *) bad "ncurses ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ') tic: $tic" ;;
+  esac
+done
+
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]

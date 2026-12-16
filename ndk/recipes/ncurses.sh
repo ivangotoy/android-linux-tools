@@ -4,7 +4,11 @@ SHA256=355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
 CHECKSUM_SOURCE="GNU detached signature $URL.sig, Thomas E. Dickey key 19882D92DDA4C400C22C0D56CC2AF4472167BE03"
 LICENSE=X11
 MODTERMINFO=/system/etc/android-linux-tools/share/terminfo
-TERMS="xterm,xterm-256color,xterm-color,screen,screen-256color,tmux,tmux-256color,linux,vt100,vt220,dumb,ansi,rxvt,rxvt-unicode,rxvt-unicode-256color"
+# terminfo entries in share/terminfo: the classic set and the TERM names of current terminal emulators (kitty and
+# Ghostty set TERM=xterm-kitty / xterm-ghostty by default; terminfo.src has those entries only as kitty and ghostty)
+TERMS="xterm,xterm-256color,xterm-color,screen,screen-256color,tmux,tmux-256color,linux,vt100,vt220,dumb,ansi,rxvt"
+TERMS="$TERMS,alacritty,foot,kitty,ghostty,st-256color,konsole-256color,gnome-256color,putty-256color,iterm2,wezterm"
+TERMS="$TERMS,tmux-direct,screen.xterm-256color"
 build() {
   # host tic (same source) to compile the terminfo entries shipped in share/terminfo
   local hs="$B/src/ncurses-host-$VERSION"
@@ -18,6 +22,11 @@ build() {
   rm -rf "$OUT/data/terminfo"
   mkdir -p "$OUT/data/terminfo"
   TERMINFO="$OUT/data/terminfo" "$hs/progs/tic" -x -e "$TERMS" misc/terminfo.src
+  # tic -e skips a name that terminfo.src does not have, without an error
+  local t
+  for t in $(echo "$TERMS" | tr , " "); do
+    [ -f "$OUT/data/terminfo/${t:0:1}/$t" ] || { echo "ncurses: terminfo.src has no entry $t" >&2; exit 1; }
+  done
 
   configure_std --without-shared --with-normal --without-debug --without-ada --without-cxx --without-cxx-binding \
     --without-tests --without-progs --without-manpages --enable-widec --enable-pc-files \

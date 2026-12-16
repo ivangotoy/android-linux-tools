@@ -828,9 +828,11 @@ that the NDK has no ncurses.
 
 Chosen approach:
 - A host `tic` is built from the same source (gcc). It compiles a fixed list of terminfo entries into
-  `data/terminfo`, which ships as `$ALTDIR/share/terminfo`. The list: xterm, xterm-256color, xterm-color, screen,
-  screen-256color, tmux, tmux-256color, linux, vt100, vt220, dumb, ansi, rxvt, rxvt-unicode,
-  rxvt-unicode-256color.
+  `data/terminfo`, which ships as `$ALTDIR/share/terminfo` (every file tic writes, so the aliases of these
+  entries too). The list: xterm, xterm-256color, xterm-color, screen, screen-256color, tmux, tmux-256color, linux,
+  vt100, vt220, dumb, ansi, rxvt, and since v2.9-r12 alacritty, foot, kitty, ghostty, st-256color,
+  konsole-256color, gnome-256color, putty-256color, iterm2, wezterm, tmux-direct and screen.xterm-256color. The
+  build stops when terminfo.src lacks a listed name (`tic -e` skips it silently).
 - Target library flags: `configure_std --without-shared --with-normal --without-debug --without-ada --without-cxx
   --without-cxx-binding --without-tests --without-progs --without-manpages --enable-widec --enable-pc-files
   --with-pkg-config-libdir=/usr/lib/pkgconfig --with-build-cc=gcc --with-default-terminfo-dir=/system/etc/android-linux-tools/share/terminfo
@@ -842,8 +844,14 @@ Chosen approach:
 - No patches. CHECKSUM_SOURCE: GNU `.sig`, Thomas E. Dickey key `19882D92DDA4C400C22C0D56CC2AF4472167BE03`.
 
 Why: the terminfo search path is the module's own compiled entries first, then `/system/etc/terminfo`, so no
-terminal descriptions are compiled into the binary. The mtr survey's alternative was built-in fallbacks
-(`--with-fallbacks=... --disable-database`) or `--without-ncurses`.
+terminal descriptions are compiled into the binary. The v2.9-r12 entries are the TERM values of current terminal
+emulators (Termux ships alacritty, foot, kitty, st, gnome and putty too): an ssh or dropbear session from one of
+them keeps its TERM, and the ncurses tools stop with "unknown terminal" when the entry is missing. kitty and
+Ghostty set TERM=xterm-kitty / xterm-ghostty by default, and ncurses 6.6 terminfo.src has those entries only under
+the names kitty and ghostty, so such a session needs `TERM=kitty` / `TERM=ghostty` (or kitty's own `kitten ssh`,
+which copies its terminfo). rxvt-unicode and rxvt-unicode-256color were on the list until v2.9-r11 but are not in
+terminfo.src, so they never shipped. The mtr survey's alternative was built-in fallbacks (`--with-fallbacks=...
+--disable-database`) or `--without-ncurses`.
 
 ### mtr 0.96 (mtr, mtr-packet)
 Sources checked:

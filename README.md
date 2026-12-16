@@ -511,6 +511,11 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   fio is built without SysV shared memory (bionic has none), so it runs jobs as threads.
 - strace 7.3 (static): `strace -k` (`--stack-trace`) prints the user-space stack of each system call, unwound
   with libdw and libelf of elfutils 0.197 (symbol names from the tracee's ELF symbol tables and DWARF data).
+- terminfo (`$ALTDIR/share/terminfo`, used by every ncurses tool): xterm, xterm-256color, xterm-color, screen,
+  screen-256color, tmux, tmux-256color, tmux-direct, screen.xterm-256color, linux, vt100, vt220, dumb, ansi, rxvt,
+  alacritty, foot, kitty, ghostty, st-256color, konsole-256color, gnome-256color, putty-256color, iterm2 and
+  wezterm, then the device's `/system/etc/terminfo`. kitty and Ghostty set `TERM=xterm-kitty` / `xterm-ghostty`,
+  names ncurses does not have: in an ssh session from them, use `TERM=kitty` / `TERM=ghostty`.
 - bpftool: built without LLVM and libbfd, so there is no JIT disassembly and no skeleton features.
 - bpftrace tool scripts: run them with `bpftrace /system/etc/android-linux-tools/share/bpftrace/tools/<name>.bt`.
 - bpftrace: LLVM/clang 23.1.5 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf

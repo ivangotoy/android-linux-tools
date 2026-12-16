@@ -136,8 +136,6 @@ EXTRA_ENV['vim'] = ['if [ "$(id -u)" != 0 ]; then',
                     'fi']
 for n in ('vimdiff', 'view', 'rvim', 'rview'):
     EXTRA_ENV[n] = EXTRA_ENV['vim']
-TERMS = ['xterm', 'xterm-256color', 'xterm-color', 'screen', 'screen-256color', 'tmux', 'tmux-256color',
-         'linux', 'vt100', 'vt220', 'dumb', 'ansi', 'rxvt', 'rxvt-unicode', 'rxvt-unicode-256color']
 
 
 def run(*a):
@@ -201,12 +199,11 @@ for e in entries:
     origin['libexec/' + e['target']] = 'ndk:' + e['recipe']
 
 # ---- data: terminfo (built by the ncurses recipe) and the CA bundle (cacert recipe)
+# every entry the recipe compiled (its TERMS list and their aliases; the recipe empties data/terminfo first)
 tsrc = os.path.join(OUT, 'data', 'terminfo')
-for t in TERMS:
-    s = os.path.join(tsrc, t[0], t)
-    if not os.path.isfile(s):
-        continue  # e.g. rxvt-unicode is no longer in ncurses' terminfo.src; check.py requires the core set
-    copyfile(s, os.path.join(RT, 'share', 'terminfo', t[0], t), 0o644)
+for d in sorted(os.listdir(tsrc)):
+    for t in sorted(os.listdir(os.path.join(tsrc, d))):
+        copyfile(os.path.join(tsrc, d, t), os.path.join(RT, 'share', 'terminfo', d, t), 0o644)
 origin['data:terminfo'] = 'ndk:ncurses'
 copyfile(os.path.join(OUT, 'data', 'cacert.pem'), os.path.join(RT, 'etc', 'ssl', 'cert.pem'), 0o644)
 origin['data:etc/ssl/cert.pem'] = 'ndk:cacert'

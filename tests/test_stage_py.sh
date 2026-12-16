@@ -27,6 +27,10 @@ for r in ('alt-test-a', 'alt-test-b'):
     os.makedirs(os.path.join(out, 'licenses', r))
     open(os.path.join(out, 'licenses', r, 'COPYING'), 'w').write('example licence of %s\n' % r)
 open(os.path.join(out, 'data', 'cacert.pem'), 'w').write('# example CA bundle\n')
+# terminfo as the ncurses recipe leaves it: its TERMS entries and the aliases tic writes with them
+for t in ('x/xterm', 'k/kitty', 'i/iterm2', 'i/iTerm2.app'):
+    os.makedirs(os.path.join(out, 'data', 'terminfo', t[0]), exist_ok=True)
+    open(os.path.join(out, 'data', 'terminfo', t), 'w').write('example terminfo %s\n' % t)
 PY
 printf 'Copyright (c) example\nRedistribution and use in source and binary forms ...\n' > "$h/sysroot/NOTICE"
 alt_bwrap "$h/root" "$ALT_TREE" "$h/work" --ro-bind "$h/sysroot" /opt/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
@@ -56,6 +60,13 @@ assert rows['alt-test-b']['license_files'] == ['share/licenses/ndk/alt-test-b/CO
 assert os.path.isfile(os.path.join(st, 'share/licenses/ndk/alt-test-b/COPYING'))
 assert any(l.startswith('alt-test-b ') for l in open(os.path.join(st, 'share/licenses/NOTICE.txt')))
 PY
+
+# terminfo: every entry of data/terminfo ships (not a list of names kept in stage.py)
+tmiss=
+for t in x/xterm k/kitty i/iterm2 i/iTerm2.app; do
+  cmp -s "$h/work/out/data/terminfo/$t" "$st/system/etc/android-linux-tools/share/terminfo/$t" || tmiss="$tmiss $t"
+done
+if [ -z "$tmiss" ]; then ok "terminfo: every compiled entry shipped (kitty, iTerm2.app alias)"; else bad "terminfo not shipped:$tmiss"; fi
 
 # uninstall.sh is staged in the module root next to customize.sh, mode 0644 like it
 if cmp -s "$ALT_TREE/ndk/module/uninstall.sh" "$st/uninstall.sh" && [ "$(stat -c %a "$st/uninstall.sh")" = 644 ]; then
