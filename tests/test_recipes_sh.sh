@@ -29,17 +29,29 @@ chmod 755 "$h/bin/cargo"
 lic_run() {
   (cd "$h/$1" && PATH="$h/bin:$PATH" bash -eo pipefail -c "$2" 2>&1; echo "rc=$?")
 }
+# ripgrep (pcre2 feature) also needs the crate pcre2-sys, whose bundled PCRE2 notice (upstream/src/pcre2_compile.c,
+# read by the real alt_source_notices of env.sh) goes to LICENSE.pcre2-source-notices; case nopcre: no pcre2-sys
 for r in tealdeer fd ripgrep; do
-  for c in all missing; do
+  for c in all missing nopcre; do
+    [ "$r:$c" = tealdeer:nopcre ] || [ "$r:$c" = fd:nopcre ] && continue
     d="$h/$r-$c"; mkdir -p "$d/cargo/registry/src/index"
-    for k in c1 c2 c3 c4 c5 c6 c7; do
+    crates='c1 c2 c3 c4 c5 c6 c7'
+    [ "$r" = ripgrep ] && [ "$c" != nopcre ] && crates="$crates pcre2-sys"
+    for k in $crates; do
       mkdir -p "$d/cargo/registry/src/index/$k-1.0.0"
       [ "$c:$k" = missing:c4 ] || echo MIT > "$d/cargo/registry/src/index/$k-1.0.0/LICENSE-MIT"
     done
-    out=$(lic_run "$r-$c" "export ALT_CRATES='c1 c2 c3 c4 c5 c6 c7'; CARGO_HOME=$d/cargo; . '$ALT_TREE/ndk/recipes/$r.sh'; alt_crate_licenses")
+    mkdir -p "$d/cargo/registry/src/index/pcre2-sys-1.0.0/upstream/src"
+    printf '/* Copyright (c) 2016 Example University\nRedistribution and use in source and binary forms are permitted. */\n' \
+      > "$d/cargo/registry/src/index/pcre2-sys-1.0.0/upstream/src/pcre2_compile.c"
+    out=$(lic_run "$r-$c" "export ALT_CRATES='$crates'; CARGO_HOME=$d/cargo; eval \"\$(sed -n '/^alt_source_notices() {\$/,/^}\$/p' '$ALT_TREE/ndk/lib/env.sh')\"; . '$ALT_TREE/ndk/recipes/$r.sh'; alt_crate_licenses")
     case "$c:$out" in
-      all:*rc=0) if [ -f "$d/LICENSE.crate-c4-1.0.0-LICENSE-MIT" ]; then ok "$r: every crate's licence copied"; else bad "$r: licences not copied"; fi ;;
+      all:*rc=0)
+        if [ ! -f "$d/LICENSE.crate-c4-1.0.0-LICENSE-MIT" ]; then bad "$r: licences not copied"
+        elif [ "$r" = ripgrep ] && ! grep -q 'Example University' "$d/LICENSE.pcre2-source-notices" 2>/dev/null; then bad "$r: no PCRE2 notice"
+        else ok "$r: every crate's licence copied"; fi ;;
       missing:*"no licence file for crate c4 1.0.0"*rc=[1-9]*) ok "$r: a crate without a licence file stops the recipe" ;;
+      nopcre:*"no PCRE2 notice"*rc=[1-9]*) ok "$r: without pcre2-sys in cargo tree the recipe stops" ;;
       *) bad "$r ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ')" ;;
     esac
   done
