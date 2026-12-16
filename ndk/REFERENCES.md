@@ -1263,8 +1263,9 @@ Why:
 Pinned at 1.6.0 (2026-11-23; CVE-2026-124851: streaming decompression of crafted data could expose an internal
 buffer of up to 64 KiB, affecting 1.5.1 through 1.5.7); the make variables, install targets, the `__ANDROID__`
 qsort_r guards and the notice-file headers the recipe relies on are unchanged from 1.5.7, at which the sources below
-were surveyed. The dependants (perf, erofs-utils, squashfs-tools, android-tools, trace-cmd) use no API that 1.6.0
-removed (`ZSTD_copyCCtx`, `ZSTD_copyDCtx`). rizin keeps its own bundled 1.5.7 (one-shot `ZSTD_decompress` only).
+were surveyed. The dependants (perf, erofs-utils, squashfs-tools, android-tools, trace-cmd, and since v2.9-r12
+rsync) use no API that 1.6.0 removed (`ZSTD_copyCCtx`, `ZSTD_copyDCtx`). rizin keeps its own bundled 1.5.7 (one-shot
+`ZSTD_decompress` only).
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -1286,7 +1287,7 @@ Why:
   the separate xz and lz4 tools cover.
 - Since v2.5 the recipe also builds `lib/libzstd.a` with the same flags and installs it, the headers and
   `libzstd.pc` into the build prefix (`install-static install-includes install-pc`), used by android-tools,
-  erofs-utils, perf, squashfs-tools and trace-cmd; the program is unchanged.
+  erofs-utils, perf, rsync (since v2.9-r12), squashfs-tools and trace-cmd; the program is unchanged.
 
 ### xz 5.8.4 (xz, unxz, xzcat)
 Sources checked:
@@ -1326,8 +1327,8 @@ Why:
 - 1.11.0 was 4 days old at survey time, and only Termux had shipped it. The survey therefore rated it less proven
   than 1.10.0.
 - Since v2.5 the recipe also builds `lib/liblz4.a` and installs it with its headers and `liblz4.pc`
-  (`make -C lib install BUILD_SHARED=no`), used by android-tools, erofs-utils and squashfs-tools; the program is
-  unchanged.
+  (`make -C lib install BUILD_SHARED=no`), used by android-tools, erofs-utils, rsync (since v2.9-r12) and
+  squashfs-tools; the program is unchanged.
 
 ### rsync 3.5.2 (dynamic)
 Sources checked:
@@ -1341,18 +1342,24 @@ Sources checked:
 | Zackptg5 | 3.2.7 via NDK |
 
 Chosen approach:
-- `LINKAGE=dynamic`. `configure_std --disable-openssl --disable-xxhash --disable-zstd --disable-lz4 --disable-md2man
-  --disable-iconv --disable-acl-support --disable-xattr-support --with-included-popt --with-included-zlib
-  --disable-idn --with-rsh=ssh`, then `make rsync`. No patches.
+- `LINKAGE=dynamic`, `DEPS="zstd lz4"`. `configure_std --disable-openssl --disable-xxhash --enable-zstd
+  --enable-lz4 --disable-md2man --disable-iconv --disable-acl-support --enable-xattr-support --with-included-popt
+  --with-included-zlib --disable-idn --with-rsh=ssh`, then `make rsync`. No patches.
 - CHECKSUM_SOURCE: `.asc`, key `8EDF88F4731A1E8B45D67FBE6909546B2C52EC2D`. buildroot pins the same sha256.
 
 Why:
 - rsync:// and daemon mode resolve names with `getaddrinfo`, so the binary is dynamic.
-- With every optional dependency off, the build needs only the bundled popt and zlib.
+- Since v2.9-r12 rsync links the static libzstd and liblz4 of the zstd and lz4 recipes, so `-z` can negotiate
+  `--compress-choice=zstd` or `lz4` (Termux enables both too); configure stops when either library is missing.
+  The other optional dependencies stay off: the build needs the bundled popt and zlib besides.
 - `lchmod` (API 36, in `libc.a`) is covered by `CONFIG_SITE`.
 - bionic has no `getpass`, so `AC_REPLACE_FUNCS` builds lib/getpass.c. Termux's guard patch is not needed.
-- bionic has no `<sys/acl.h>`, so ACL support is off. xattr support is off as in Termux.
-- Stock Android has no `ssh`. Use `-e`/`--rsh` or daemon mode at runtime. The survey's
+- bionic has no `<sys/acl.h>`, so ACL support is off. Since v2.9-r12 xattr support (`-X`) is on (Termux turns it
+  off): bionic has the `l*xattr` calls, and `--enable-xattr-support` takes configure's Linux branch for the
+  `linux-android` host. As rsync(1) says, root copies every namespace except `system.*` (so `security.selinux`
+  labels too) and other users only `user.*`.
+- The default remote shell is `ssh`, which in the module is dropbear's `dbclient` (README); use `-e`/`--rsh` for
+  another one, or daemon mode. The survey's
   `--with-rsyncd-conf=/data/local/etc/rsyncd.conf` is not passed, so a daemon needs `--config`.
 
 ### tree 2.3.2

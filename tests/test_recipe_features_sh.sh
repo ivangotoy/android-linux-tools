@@ -130,5 +130,18 @@ EOF
   esac
 done
 
+# rsync: extended attributes (-X) and zstd/lz4 compression with the libraries of the zstd and lz4 recipes
+d=$h/rsync; mkdir -p "$d/src/popt"; : > "$d/src/popt/COPYING"
+out=$(frun rsync "$d")
+cfg=$(grep '^configure_std ' "$d/calls" 2>/dev/null || :)
+case "$out|$cfg|$(deps rsync)" in
+  *rc=0\|*--enable-zstd\ --enable-lz4\ *--enable-xattr-support\ *\|*" zstd lz4 "*)
+    case "$cfg" in
+      *--disable-zstd*|*--disable-lz4*|*--disable-xattr-support*) bad "rsync: configure also gets a --disable of zstd, lz4 or xattrs: $cfg" ;;
+      *) ok "rsync: configure asks for xattrs, zstd and lz4 (DEPS zstd lz4)" ;;
+    esac ;;
+  *) bad "rsync: $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps rsync)" ;;
+esac
+
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]

@@ -516,6 +516,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   alacritty, foot, kitty, ghostty, st-256color, konsole-256color, gnome-256color, putty-256color, iterm2 and
   wezterm, then the device's `/system/etc/terminfo`. kitty and Ghostty set `TERM=xterm-kitty` / `xterm-ghostty`,
   names ncurses does not have: in an ssh session from them, use `TERM=kitty` / `TERM=ghostty`.
+- rsync 3.5.2: `-X` (`--xattrs`; root copies every namespace except `system.*`, so SELinux labels too, other
+  users only `user.*`) and zstd and lz4 compression (`-z --compress-choice=zstd` or `lz4`, libzstd and liblz4
+  static). No ACLs (`-A`; bionic has no `<sys/acl.h>`). The default remote shell is `ssh`, the module's dbclient.
 - bpftool: built without LLVM and libbfd, so there is no JIT disassembly and no skeleton features.
 - bpftrace tool scripts: run them with `bpftrace /system/etc/android-linux-tools/share/bpftrace/tools/<name>.bt`.
 - bpftrace: LLVM/clang 23.1.5 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf
