@@ -209,6 +209,39 @@ if [ -z "$lists" ]; then
 else bad "header-notice lists: $(echo "$lists" | tr '\n' ' ')"; fi
 rm -rf "$h"
 
+# multi-call programs: the other names of fsck.f2fs, mksquashfs, unsquashfs, mount.nfs and git-remote-http are
+# install_link names (shipped once, hardlinked by customize.sh), never a second install_bin copy, and every
+# install_link target is a program the same recipe installs with install_bin before
+ml=$(python3 -I - "$ALT_TREE" <<'PY'
+import os, re, sys
+tree = sys.argv[1]
+want = {'f2fs-tools': {'dump.f2fs': 'fsck.f2fs', 'resize.f2fs': 'fsck.f2fs', 'sload.f2fs': 'fsck.f2fs'},
+        'squashfs-tools': {'sqfstar': 'mksquashfs', 'sqfscat': 'unsquashfs'},
+        'nfs-utils': {'mount.nfs4': 'mount.nfs', 'umount.nfs': 'mount.nfs', 'umount.nfs4': 'mount.nfs'},
+        'git': {'git-remote-https': 'git-remote-http'}}
+out = []
+for f in sorted(os.listdir(os.path.join(tree, 'ndk', 'recipes'))):
+    r = f[:-3]
+    body = open(os.path.join(tree, 'ndk', 'recipes', f)).read()
+    links, bins = {}, []
+    for line in body.splitlines():
+        m = re.match(r'\s*install_link (\S+) (\S+)\s*$', line)
+        if m:
+            if m.group(1) not in bins:
+                out.append('%s: %s before install_bin of %s' % (r, m.group(2), m.group(1)))
+            links[m.group(2)] = m.group(1)
+        m = re.match(r'\s*install_bin \S+ (\S+)\s*$', line)
+        if m:
+            bins.append(m.group(1))
+    if links != want.get(r, {}):
+        out.append('%s: links %s' % (r, links))
+    out += ['%s: %s is also an install_bin copy' % (r, n) for n in links if n in bins]
+print('\n'.join(out))
+PY
+) || ml="python step failed: $ml"
+if [ -z "$ml" ]; then ok "multi-call programs: the 9 other names are install_link names of an installed target, no second copy"
+else bad "multi-call recipes: $(echo "$ml" | tr '\n' ' ')"; fi
+
 # ndk/REFERENCES.md e2fsprogs "Chosen approach" names every program the recipe installs (install_bin)
 e2=$(python3 -I - "$ALT_TREE" <<'PY'
 import os, re, sys

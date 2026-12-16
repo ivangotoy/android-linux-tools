@@ -80,6 +80,19 @@ install_bin() {
   echo "$n" >> "$B/meta/$NAME.bins"
 }
 
+# install_link TARGET NAME: NAME is another name of the program TARGET (installed by install_bin before), whose mode
+# comes from argv[0]. The ZIP ships TARGET once; customize.sh makes NAME a hardlink of it in libexec at install
+# (stage.py lists the pair in etc/alt-links). NAME stays in the recipe's bins (wrapper, map, alt-list).
+install_link() {
+  local t=$1 n=$2
+  case $n in ''|*/*) echo "install_link: bad name '$n'" >&2; return 1 ;; esac
+  grep -qx -- "$t" "$B/meta/$NAME.bins" 2>/dev/null || { echo "install_link: $t is not installed by $NAME" >&2; return 1; }
+  # a copy an earlier build installed under NAME must not stay in /work/out/bin
+  rm -f "$OUT/bin/$n"
+  echo "$n $t" >> "$B/meta/$NAME.links"
+  echo "$n" >> "$B/meta/$NAME.bins"
+}
+
 # alt_source_notices OUT FILE...: the notices of linked source files whose licence is only in their own header
 # (ndk/build.sh collects only top-level licence files; OUT is a LICENSE.* name in the source top). Per file: every
 # comment block (/* */, a run of // or # lines) with a copyright line and licence wording (redistribution, permission,

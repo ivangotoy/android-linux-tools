@@ -197,6 +197,20 @@ that inherited the adb value keeps `/data/local/tmp` unless `TMPDIR` is unset.
 Checks: `ndk/scripts/check.py` fails on `$MODDIR` or `/data/adb` in a wrapper, `/data/adb` in an NDK ELF, an ELF
 outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 
+Multi-call programs (v2.9-r13): `fsck.f2fs`, `mksquashfs`, `unsquashfs`, `mount.nfs` and `git-remote-http` choose
+their mode from the base name of `argv[0]`, and the wrappers exec `$ALTDIR/libexec/<name>`, so each name needs a
+file of that name in `libexec/`. Up to v2.9-r12 each name was its own copy. A recipe now installs the program once
+(`install_bin`) and names the others with `install_link TARGET NAME` (`ndk/lib/env.sh`; the name stays in the
+recipe's bins for its wrapper, the map and `alt-list`); `ndk/scripts/stage.py` ships only the target and writes
+`etc/alt-links` (`NAME TARGET` per line); `customize.sh` runs `ln -f` for each line in the module's own `libexec/`
+(one directory, one file system) before `set_perm_recursive`, so the link shares the target's inode, mode and
+label, and calls `abort` with `ln`'s error when a link fails. A hardlink is an ordinary directory entry of a regular
+file, so the mount of the module's `system/` tree by the managers above treats it like any other program file;
+the ZIP holds no symlink and the wrappers need no `exec -a`. `ndk/scripts/check.py` fails when a listed name is
+in the ZIP or its target is not; `ndk/scripts/layout_test.py` (run by `ndk/package.sh`) fails when, after
+`customize.sh`, a listed name is not a hardlink of its target. `ci/module-release.sh` takes the size cell of a
+linked name in README Contents from its target.
+
 ### Header notices of compiled files (alt_source_notices)
 - Some compiled files carry their licence only in their own header, with a copyright holder or licence text that the
   project's top-level licence files lack, under terms that ask for the notice in binary copies (BSD, MIT, ISC and
@@ -1677,7 +1691,8 @@ Chosen approach:
 - The pinned cgit snapshot of tag 1.17.0 (commit 83fd39a184df96db5def895ddc55bf68e720ef76), then `./autogen.sh`
   and `configure_std --without-selinux --without-blkid --without-lzo2 --without-lz4`.
 - Then `make -C lib` and `make -C fsck LDFLAGS="$LT_LDFLAGS"` (since v2.6 also `make -C mkfs` and `make -C tools`). Static.
-- `fsck.f2fs` is also installed as `dump.f2fs`; it is the same binary, and the mode is chosen by argv[0].
+- `fsck.f2fs` is also `dump.f2fs`; it is the same program, and the mode is chosen by argv[0]. Since v2.9-r13 the ZIP
+  ships it once and `customize.sh` makes `dump.f2fs` a hardlink of it (`install_link`, "Runtime layout").
 - No patches. CHECKSUM_SOURCE: upstream publishes no release tarballs or checksums, so the snapshot's sha256 was
   pinned at download.
 
@@ -2241,7 +2256,7 @@ and `ndk/tools.tsv` rows are new, except where noted.
   `-all-static`).
 - e2fsprogs 1.47.4: `debugfs`, `dumpe2fs`, `e2image`, `filefrag`. f2fs-tools 1.17.0: `mkfs.f2fs`, `f2fs_io`, and
   `resize.f2fs`/`sload.f2fs`, which are the fsck.f2fs program under another name (upstream installs links; the mode
-  is chosen by `argv[0]`, so the program is copied as for `dump.f2fs`). Built `--without-selinux`: sload.f2fs sets no
+  is chosen by `argv[0]`; hardlinks made at install, as for `dump.f2fs`). Built `--without-selinux`: sload.f2fs sets no
   labels.
 - iproute2 7.3.0: `nstat`, `ifstat`, `lnstat` (misc), `genl`, `devlink` (two more `SUBDIRS`), `rtmon` (ip). Dynamic
   like `ip`. History files: upstream's default is `/tmp/.nstat.u<uid>` (`misc/nstat.c:656-660`) and
@@ -2267,8 +2282,8 @@ and `ndk/tools.tsv` rows are new, except where noted.
   zip's `LICENSE.md` (public-domain dedication) is shipped as the licence text; the autoconf tarball has none.
 - sysstat 12.8.0: `sar` and its collector `sadc`. sar starts `SADC_PATH` = `sa_lib_dir/sadc`; `sa_lib_dir` is now
   `/system/etc/android-linux-tools/libexec`, and `sadc` is a libexec-only row.
-- squashfs-tools 4.7.5: `sqfstar`, `sqfscat` (upstream installs them as links to mksquashfs/unsquashfs; copied, mode
-  by `argv[0]`). socat 1.8.1.3: `procan`, `filan`.
+- squashfs-tools 4.7.5: `sqfstar`, `sqfscat` (upstream installs them as links to mksquashfs/unsquashfs; mode
+  by `argv[0]`; hardlinks made at install). socat 1.8.1.3: `procan`, `filan`.
 
 ### bcc libbpf-tools 0.37.0 (57 tools; static)
 | Source | Observed |
@@ -2339,8 +2354,9 @@ NFSv4 mounting, which is the kernel's), `--disable-gss --disable-uuid --disable-
 - libtirpc: `--disable-gssapi`; `NETCONFIG` is `/system/etc/android-linux-tools/etc/netconfig` and the file
   (libtirpc's `doc/netconfig`) is shipped there, because rpcbind queries (NFSv3) need the transport database and
   Android has no `/etc/netconfig`.
-- The three other names are links to mount.nfs upstream (`install-exec-hook`); the module has one copy per name,
-  because the program selects mount/umount by `argv[0]`.
+- The three other names are links to mount.nfs upstream (`install-exec-hook`); the program selects mount/umount
+  by `argv[0]`, so each name needs a file of its own name: since v2.9-r13 hardlinks `customize.sh` makes at install
+  (one copy per name before).
 - Dynamic: the server name is resolved with `getaddrinfo()`.
 
 ### android-tools 37.0.0p1 (adb, fastboot, simg2img, img2simg, lpunpack, lpmake; dynamic)
@@ -2386,7 +2402,8 @@ NO_RUST NO_INSTALL_HARDLINKS`, `PTHREAD_LIBS=` (pthreads are in bionic's libc), 
 `DEFAULT_EDITOR=nano`, and libcurl from the curl recipe (which now also installs its library, headers and
 `curl-config`): mbedTLS, CA file `$ALTDIR/etc/ssl/cert.pem`. SHA-1/SHA-256 are git's bundled implementations.
 - Paths are compiled in under `/system/etc/android-linux-tools`: `gitexecdir` = `libexec` (where every ELF of the
-  module must be: `git`, `git-remote-http`, `git-remote-https`), `template_dir` = `share/git-core/templates`,
+  module must be: `git`, `git-remote-http`, `git-remote-https`, the last a hardlink of `git-remote-http` made at
+  install), `template_dir` = `share/git-core/templates`,
   `sysconfdir` = `etc` (system configuration `etc/gitconfig`). Nothing refers to the module directory.
 - Shell: `SHELL_PATH` is used both to run the build's own scripts and as the shell compiled into git. The build
   runs with the builder's `/bin/sh`; only the C string (`SHELL_PATH_CQ` in the Makefile) is `/system/bin/sh`.

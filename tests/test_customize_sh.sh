@@ -115,6 +115,51 @@ case "$out" in
   *) bad "customize.sh ARCH=arm64 API $api: $(echo "$out" | tr '\n' ' ')" ;;
 esac
 
+# multi-call programs: the ZIP ships fsck.f2fs once and lists its other names in etc/alt-links; customize.sh makes
+# each a hardlink of it in libexec (same inode) before set_perm_recursive (mode 0755 on every name), with the
+# managers' abort and with the fallback. A target that is missing or a libexec where ln fails (read-only) stops the
+# install with ln's own error in abort's message, never an install with a dead name.
+lx=system/etc/android-linux-tools/libexec
+link_tree() {
+  mod_tree "$1"
+  mkdir -p "$1/system/etc/android-linux-tools/etc"
+  printf '#!/bin/sh\necho f2fs\n' > "$1/$lx/fsck.f2fs" && chmod 644 "$1/$lx/fsck.f2fs"
+  printf '%s\n' "$2" > "$1/system/etc/android-linux-tools/etc/alt-links"
+}
+cat > "$h/links.sh" <<'SH'
+. /run.sh "$1"
+cd /mod/system/etc/android-linux-tools/libexec && for f in *; do echo "file $f $(stat -c '%i %a' "$f")"; done
+SH
+for mode in manager fallback; do
+  link_tree "$h/ln-$mode" 'dump.f2fs fsck.f2fs
+resize.f2fs fsck.f2fs'
+  out=$(alt_drun "ln-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" -v "$h/links.sh:/links.sh:ro" \
+    -v "$h/ln-$mode:/mod" "$ALT_IMAGE" sh /links.sh "$mode" 2>&1; echo "rc=$?")
+  ino=$(printf '%s\n' "$out" | sed -n 's/^file fsck\.f2fs \([0-9]*\) 755$/\1/p')
+  if [ -n "$ino" ] && printf '%s\n' "$out" | grep -qx "file dump.f2fs $ino 755" && printf '%s\n' "$out" | grep -qx "file resize.f2fs $ino 755" &&
+     [ "$(printf '%s\n' "$out" | grep -c '^file ')" = 3 ] && printf '%s\n' "$out" | grep -q '^END ' && printf '%s\n' "$out" | grep -q '2 program name(s) linked'; then
+    ok "customize.sh ($mode) links dump.f2fs and resize.f2fs to fsck.f2fs (same inode, mode 0755)"
+  else
+    bad "customize.sh ($mode) links: $(echo "$out" | tr '\n' ' ')"
+  fi
+  link_tree "$h/ln-miss-$mode" 'sqfscat unsquashfs'
+  out=$(alt_drun "ln-miss-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" \
+    -v "$h/ln-miss-$mode:/mod" "$ALT_IMAGE" sh /run.sh "$mode" 2>&1; echo "rc=$?")
+  case "$out" in
+    *END*) bad "customize.sh ($mode) went on with a link whose target is missing: $(echo "$out" | tr '\n' ' ')" ;;
+    *"! cannot link libexec/sqfscat to libexec/unsquashfs: ln: "*"No such file or directory; not installing"*"rc=1") ok "customize.sh ($mode) stops the install when a link target is missing (ln's error in the message)" ;;
+    *) bad "customize.sh ($mode) missing link target: $(echo "$out" | tr '\n' ' ')" ;;
+  esac
+  link_tree "$h/ln-ro-$mode" 'dump.f2fs fsck.f2fs'
+  out=$(alt_drun "ln-ro-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" \
+    -v "$h/ln-ro-$mode:/mod" -v "$h/ln-ro-$mode/$lx:/mod/$lx:ro" "$ALT_IMAGE" sh /run.sh "$mode" 2>&1; echo "rc=$?")
+  case "$out" in
+    *END*) bad "customize.sh ($mode) went on after a failed ln: $(echo "$out" | tr '\n' ' ')" ;;
+    *"! cannot link libexec/dump.f2fs to libexec/fsck.f2fs: ln: "*"Read-only file system; not installing"*"rc=1") ok "customize.sh ($mode) stops the install when ln fails (read-only libexec, ln's error in the message)" ;;
+    *) bad "customize.sh ($mode) failed ln: $(echo "$out" | tr '\n' ' ')" ;;
+  esac
+done
+
 # the fallback abort (installer without abort) removes MODPATH like the managers' abort, but only a real directory
 # holding this module's module.prop (also when given with a trailing slash): "", "/", "//", a symlink (also with a
 # trailing slash), a dir without module.prop and a dir with another module's id are left alone. The fallback is taken from customize.sh (everything before the

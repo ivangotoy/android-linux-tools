@@ -15,7 +15,7 @@ build() {
     mksquashfs unsquashfs
   install_bin mksquashfs mksquashfs
   install_bin unsquashfs unsquashfs
-  # upstream installs sqfstar and sqfscat as links: same binaries, mode chosen by argv[0]
-  install_bin mksquashfs sqfstar
-  install_bin unsquashfs sqfscat
+  # upstream installs sqfstar and sqfscat as links (mode chosen by argv[0]): hardlinks made at install
+  install_link mksquashfs sqfstar
+  install_link unsquashfs sqfscat
 }

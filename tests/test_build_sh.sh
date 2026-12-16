@@ -327,6 +327,39 @@ PY2
   rm -rf "$h"
 }
 
+# install_link (ndk/lib/env.sh): the other name of a multi-call program lands in the recipe's meta bins and links
+# ("NAME TARGET" pairs stage.py turns into etc/alt-links), and a copy an earlier build left in /work/out/bin under
+# that name is removed; a link to a program the recipe did not install stops the build
+case_install_link() {
+  local h sha; h=$(new_tree) || exit 2
+  sha=$(tarball "$h" altln)
+  # shellcheck disable=SC2016
+  recipe "$h" altln file:///src/fx/altln-1.tar.gz "$sha" \
+    'cp hello.txt "$OUT/bin/altln"; echo altln >> "$B/meta/$NAME.bins"; install_link altln altln-two; install_link altln altln-three'
+  mkdir -p "$h/work/out/bin" && echo old > "$h/work/out/bin/altln-two"
+  build "$h" altln > "$h/run.txt" 2>&1 || { bad "install_link: build failed: $(tail -n 3 "$h/run.txt" | tr '\n' ' ')"; rm -rf "$h"; return; }
+  if python3 -I - "$h/work/out/meta/altln.json" <<'PY2' && [ ! -e "$h/work/out/bin/altln-two" ]
+import json, sys
+m = json.load(open(sys.argv[1]))
+assert m['bins'] == ['altln', 'altln-three', 'altln-two'], m['bins']
+assert m['links'] == {'altln-three': 'altln', 'altln-two': 'altln'}, m['links']
+PY2
+  then
+    ok "install_link: names in the meta bins and links, the old copy in /work/out/bin removed"
+  else
+    bad "install_link: meta $(cat "$h/work/out/meta/altln.json" | tr -d '\n '), out/bin: $(find "$h/work/out/bin" -type f -printf '%f ')"
+  fi
+  recipe "$h" altln file:///src/fx/altln-1.tar.gz "$sha" 'install_link nothere altln-two'
+  if build "$h" altln > "$h/run2.txt" 2>&1; then
+    bad "install_link: a link to a program the recipe did not install built"
+  elif grep -q 'install_link: nothere is not installed by altln' "$h/work/build/logs/altln.log"; then
+    ok "install_link: a link to a program the recipe did not install stops the build"
+  else
+    bad "install_link: failed without the reason: $(tail -n 3 "$h/work/build/logs/altln.log" | tr '\n' ' ')"
+  fi
+  rm -rf "$h"
+}
+
 # every package ships a licence text: a source without COPYING*/LICENSE*/... and no LICENSE.* from the recipe stops
 # the build, naming the recipe; a recipe that adds its own LICENSE.* file builds
 case_licence_required() {
@@ -509,4 +542,5 @@ case_dl_collision
 case_fetch_verify
 case_fetch_cached
 case_meta_values
+case_install_link
 [ "$FAILS" -eq 0 ]

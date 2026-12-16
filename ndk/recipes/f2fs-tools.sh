@@ -17,10 +17,10 @@ build() {
   make -j"$JOBS" -C mkfs LDFLAGS="$LT_LDFLAGS"
   make -j"$JOBS" -C tools LDFLAGS="$LT_LDFLAGS"
   install_bin fsck/fsck.f2fs fsck.f2fs
-  # same binary, mode chosen by argv[0]
-  install_bin fsck/fsck.f2fs dump.f2fs
-  install_bin fsck/fsck.f2fs resize.f2fs
-  install_bin fsck/fsck.f2fs sload.f2fs
+  # same program, mode chosen by argv[0]: shipped once, the other names are hardlinks made at install
+  install_link fsck.f2fs dump.f2fs
+  install_link fsck.f2fs resize.f2fs
+  install_link fsck.f2fs sload.f2fs
   install_bin mkfs/mkfs.f2fs mkfs.f2fs
   install_bin tools/f2fs_io/f2fs_io f2fs_io
 }

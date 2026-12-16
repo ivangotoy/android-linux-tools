@@ -165,13 +165,28 @@ missing = []
 # /work/out/bin keeps every program a recipe ever installed: a program the recipe's last build did not install
 # (meta bins, the install_bin list of build.sh) is a leftover of an earlier build and must not ship
 stale = []
+# other names of multi-call programs (install_link in a recipe): NAME -> TARGET of the same recipe. The ZIP ships
+# TARGET once; customize.sh hardlinks NAME to it in libexec from etc/alt-links
+links = {}
+for r in sorted(meta):
+    for n, t in sorted(meta[r].get('links', {}).items()):
+        if not re.fullmatch(r'[A-Za-z0-9._+-]+', n) or not re.fullmatch(r'[A-Za-z0-9._+-]+', t):
+            raise SystemExit('bad link name %s -> %s (%s)' % (n, t, r))
+        if n in links or n == t or t not in meta[r]['bins'] or n not in meta[r]['bins']:
+            raise SystemExit('bad link %s -> %s (%s): duplicate, to itself, or not installed by the recipe' % (n, t, r))
+        links[n] = t
 for line in open(os.path.join(SRC, 'ndk', 'tools.tsv')):
     if not line.strip() or line.lstrip().startswith('#'):
         continue
     name, recipe, binary, args, flags = line.split()
     e = {'name': None if name == '-' else name, 'recipe': recipe, 'target': binary,
          'args': '' if args == '-' else args, 'flags': [] if flags == '-' else flags.split(','), 'origin': 'ndk'}
-    if recipe not in meta or not os.path.isfile(os.path.join(OUT, 'bin', binary)):
+    if binary in links:
+        e['link'] = links[binary]
+        if binary not in meta.get(recipe, {}).get('links', {}):
+            raise SystemExit('link %s is not of recipe %s' % (binary, recipe))
+    prog = e.get('link', binary)
+    if recipe not in meta or not os.path.isfile(os.path.join(OUT, 'bin', prog)):
         missing.append(name if name != '-' else binary)
     elif binary not in meta[recipe]['bins']:
         stale.append('%s (%s)' % (binary, recipe))
@@ -192,11 +207,20 @@ for d in ('libexec', 'share/terminfo', 'etc/ssl', 'share/' + MODID):
 
 origin = {}
 for e in entries:
+    if 'link' in e:
+        continue
     dst = os.path.join(LIBEXEC, e['target'])
     if os.path.exists(dst):
         continue
     copyfile(os.path.join(OUT, 'bin', e['target']), dst, 0o755)
     origin['libexec/' + e['target']] = 'ndk:' + e['recipe']
+# a link whose target no tools.tsv row ships would be a dead name after the install
+shipped_links = {e['target']: e['link'] for e in entries if 'link' in e}
+dead = sorted('%s -> %s' % (n, t) for n, t in shipped_links.items() if not os.path.isfile(os.path.join(LIBEXEC, t)))
+if dead:
+    raise SystemExit('link target not shipped: %s' % ' '.join(dead))
+write(os.path.join(RT, 'etc', 'alt-links'), ''.join('%s %s\n' % (n, t) for n, t in sorted(shipped_links.items())), 0o644)
+origin['data:etc/alt-links'] = 'module'
 
 # ---- data: terminfo (built by the ncurses recipe) and the CA bundle (cacert recipe)
 # every entry the recipe compiled (its TERMS list and their aliases; the recipe empties data/terminfo first)
@@ -320,7 +344,10 @@ def linkage_of(path):
 tools_out = []
 for e in entries:
     rec = {'tool': e['name'], 'origin': e['origin'], 'libexec': e['target'], 'args': e['args']}
-    p = os.path.join(LIBEXEC, e['target'])
+    if 'link' in e:
+        # libexec/<target> is a hardlink customize.sh makes to libexec/<link>, the file the ZIP ships
+        rec['link'] = e['link']
+    p = os.path.join(LIBEXEC, e.get('link', e['target']))
     mt = meta[e['recipe']]
     rec.update(recipe=e['recipe'], version=mt['version'], source_url=mt['url'], source_sha256=mt['sha256'],
                checksum_source=mt['checksum_source'], license=mt['license'], patches=mt['patches'],

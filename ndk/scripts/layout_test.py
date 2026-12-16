@@ -8,6 +8,7 @@
 #   - every $ALTDIR path a wrapper uses exists in the module's system/ tree and is readable (programs:
 #     executable) by "other", including every directory on the way;
 #   - every ELF is in system/etc/<MODID>/libexec and contains no /data/adb path;
+#   - every name of etc/alt-links is absent from the ZIP and, after customize.sh, a hardlink of its target (same inode);
 #   - every file and directory under system/ is root:root with u:object_r:system_file:s0, dirs/programs/scripts
 #     0755, data 0644.
 # WORKDIR must be a new or empty directory (never /tmp); it is left in place for inspection.
@@ -32,6 +33,12 @@ errors = []
 err = errors.append
 
 subprocess.run(['unzip', '-q', zipf, '-d', mod], check=True)
+linkf = os.path.join(mod, ALTDIR.lstrip('/'), 'etc', 'alt-links')
+links = dict(l.split() for l in open(linkf) if l.strip()) if os.path.isfile(linkf) else {}
+zlib = os.path.join(mod, ALTDIR.lstrip('/'), 'libexec')
+for n in sorted(links):
+    if os.path.lexists(os.path.join(zlib, n)):
+        err('libexec/%s is in the ZIP, but customize.sh makes it a link of %s' % (n, links[n]))
 permlog = os.path.join(work, 'set_perm.log')
 stubs = os.path.join(work, 'stubs.sh')
 with open(stubs, 'w') as f:
@@ -56,6 +63,10 @@ for line in open(permlog) if os.path.exists(permlog) else []:
     perms[os.path.normpath(p)] = (o, g, m, c)
 
 sysdir = os.path.join(mod, 'system')
+for n, t in sorted(links.items()):
+    pn, pt = os.path.join(zlib, n), os.path.join(zlib, t)
+    if os.path.islink(pn) or not os.path.isfile(pn) or not os.path.isfile(pt) or os.stat(pn).st_ino != os.stat(pt).st_ino:
+        err('after customize.sh libexec/%s is not a hardlink of libexec/%s' % (n, t))
 rt = os.path.join(mod, ALTDIR.lstrip('/'))
 libexec = os.path.join(rt, 'libexec')
 

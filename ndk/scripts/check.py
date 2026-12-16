@@ -62,6 +62,25 @@ def syntax(path):
 
 
 origin = SJ['origin']
+# etc/alt-links: "NAME TARGET" per line; customize.sh makes NAME a hardlink of TARGET in libexec. The ZIP ships TARGET
+# once and never NAME; TARGET is a program of libexec, not itself a listed name
+links = {}
+lf = os.path.join(RT, 'etc', 'alt-links')
+if not os.path.isfile(lf):
+    err('etc/alt-links missing')
+else:
+    for i, line in enumerate(open(lf).read().splitlines(), 1):
+        w = line.split()
+        if len(w) != 2 or any(not re.fullmatch(r'[A-Za-z0-9._+-]+', x) for x in w) or w[0] in links:
+            err('etc/alt-links line %d bad: %r' % (i, line))
+            continue
+        links[w[0]] = w[1]
+    for n, t in sorted(links.items()):
+        if os.path.lexists(os.path.join(LIBEXEC, n)):
+            err('linked name shipped as a file: libexec/%s (customize.sh links it to %s)' % (n, t))
+        if t in links or not os.path.isfile(os.path.join(LIBEXEC, t)) or os.path.islink(os.path.join(LIBEXEC, t)):
+            err('link target missing: libexec/%s for %s' % (t, n))
+res['links'] = links
 for f in sorted(os.listdir(LIBEXEC)):
     p = os.path.join(LIBEXEC, f)
     o = origin.get('libexec/' + f, '?')
@@ -143,7 +162,7 @@ for w in sorted(os.listdir(os.path.join(ST, 'system', 'bin'))):
         target_ok = True
     else:
         m = re.search(r'exec "\$ALTDIR/libexec/([^"]+)"', txt)
-        target_ok = bool(m) and os.path.isfile(os.path.join(LIBEXEC, m.group(1)))
+        target_ok = bool(m) and os.path.isfile(os.path.join(LIBEXEC, links.get(m.group(1), m.group(1))))
         if ('ALTDIR=' + ALTDIR + '\n') not in txt:
             err('wrapper ALTDIR wrong: ' + w)
     # customize.sh and phone-test.sh recognise this module's wrappers by the ALTDIR line in the
@@ -324,7 +343,11 @@ for tool, pat in checks:
         res['version_audit'][tool] = {'pattern': pat, 'status': 'not in module'}
         continue
     t = target_of[tool]
-    binp = os.path.join(LIBEXEC, t['libexec'])
+    binp = os.path.join(LIBEXEC, t.get('link', t['libexec']))
+    if not os.path.isfile(binp):
+        err('version pattern %r for %s: no program libexec/%s' % (pat, tool, os.path.basename(binp)))
+        res['version_audit'][tool] = {'pattern': pat, 'status': 'no program'}
+        continue
     rx = re.compile(pat, re.I)
     allstr = strings(binp)
     pver = re.sub(r'-r\d+$', '', t['version'])

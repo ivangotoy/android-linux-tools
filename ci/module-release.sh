@@ -177,7 +177,8 @@ s = open(path).read()
 lx = "system/etc/android-linux-tools/libexec/"
 packed = {i.filename[len(lx):]: i.file_size for i in zipfile.ZipFile(zipp).infolist()
           if i.filename.startswith(lx) and not i.is_dir()}
-prog = {t["tool"]: t["libexec"] for t in m["tools"] if t["tool"]}
+# a linked name (tools[].link) is not in the ZIP: its size is that of the program it is a hardlink of
+prog = {t["tool"]: t.get("link", t["libexec"]) for t in m["tools"] if t["tool"]}
 seen = set()
 def cell(mo):
     cmd = mo.group(2)

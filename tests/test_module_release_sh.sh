@@ -25,6 +25,7 @@ From `dist/MANIFEST-v2.json` of the v1.0-r1 build.
 |---|---|---|---|---|---|
 | `alttool` | altrecipe | 1.0 | static | 1 | MIT |
 | `altip-ng` | altrecipe | 1.0 | dynamic | 9 (=altip) | MIT |
+| `altlink` | altrecipe | 1.0 | static | 1 | MIT |
 | `alt-list` | (module script) | | | | MIT |
 ## History
 - v9.9-r1: test change.
@@ -49,6 +50,8 @@ with zipfile.ZipFile(z, "w") as f:
     f.writestr("system/etc/android-linux-tools/libexec/alttool", b"\0" * 3000)
     f.writestr("system/etc/android-linux-tools/libexec/altip", b"\0" * 5000)
 tools = [{"tool": "alttool", "libexec": "alttool"}, {"tool": "altip-ng", "libexec": "altip"}, {"tool": None, "libexec": "altip"}]
+# a linked name (not in the ZIP; customize.sh hardlinks it to alttool): its size cell is alttool's
+tools.append({"tool": "altlink", "libexec": "altlink", "link": "alttool"})
 if os.environ.get("ALT_EXTRA_TOOL"): tools.append({"tool": "altnew", "libexec": "altip"})
 # ALT_DROP_TOOL: a README row (altip-ng) whose command the build no longer has
 if os.environ.get("ALT_DROP_TOOL"): tools = [t for t in tools if t["tool"] != "altip-ng"]
@@ -646,8 +649,9 @@ case_size_cells() {
   if [ "$rc" = 0 ] && (cd "$h/repo" && "$REAL_GIT" show "$TAG:README.md") > "$h/readme" &&
      grep -qxF '| `alttool` | altrecipe | 1.0 | static | 2 | MIT |' "$h/readme" &&
      grep -qxF '| `altip-ng` | altrecipe | 1.0 | dynamic | 4 (=altip) | MIT |' "$h/readme" &&
+     grep -qxF "| \`altlink\` | altrecipe | 1.0 | static | 2 | MIT |" "$h/readme" &&
      grep -qxF '| `alt-list` | (module script) | | | | MIT |' "$h/readme"; then
-    ok "release commit: every per-command size cell from the packed program (2 KB, 4 KB with its (=altip) note)"
+    ok "release commit: every per-command size cell from the packed program (2 KB, 4 KB with its (=altip) note, a linked name 2 KB of its target)"
   else
     bad "release commit size cells: rc=$rc: $(grep '^| `alt' "$h/readme" 2>/dev/null | tr '\n' ' ')"
   fi

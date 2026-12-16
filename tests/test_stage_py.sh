@@ -2,7 +2,9 @@
 # a host ELF, one meta record per recipe, a fake NDK sysroot. The module must ship the NDK sysroot NOTICE (bionic,
 # linked into every program) with a licence row in NOTICE.txt and MANIFEST.json, and the licence of a library that
 # a tool links only through another library (jq -> alt-test-a -> alt-test-b; build.sh links every transitive
-# dependency). check.py and layout_test.py (real scripts) then run on the staged module (see below).
+# dependency). check.py and layout_test.py (real scripts) then run on the staged module (see below). The meta records
+# carry the install_link pairs of the multi-call programs (dump.f2fs -> fsck.f2fs, ...), with the old copies still
+# in /work/out/bin: the module ships each target once and lists the other names in etc/alt-links.
 . "$ALT_TESTS/lib.sh"
 ALT_TOOLS="$ALT_TOOLS readelf"
 h=$(alt_scratch) || exit 2
@@ -19,10 +21,14 @@ for line in open(tsv):
         bins.setdefault(recipe, []).append(binary)
         shutil.copyfile(elf, os.path.join(out, 'bin', binary))
 deps = {'jq': ['alt-test-a'], 'alt-test-a': ['alt-test-b'], 'alt-test-b': []}
+LINKS = {'dump.f2fs': 'fsck.f2fs', 'resize.f2fs': 'fsck.f2fs', 'sload.f2fs': 'fsck.f2fs', 'sqfstar': 'mksquashfs',
+         'sqfscat': 'unsquashfs', 'mount.nfs4': 'mount.nfs', 'umount.nfs': 'mount.nfs', 'umount.nfs4': 'mount.nfs',
+         'git-remote-https': 'git-remote-http'}
 for r in recipes | set(deps):
+    links = {n: t for n, t in LINKS.items() if n in bins.get(r, [])}
     json.dump({'recipe': r, 'version': '1.0', 'url': 'https://example.org/%s-1.0.tar.gz' % r, 'sha256': '0' * 64,
                'checksum_source': 'example', 'license': 'MIT', 'deps': deps.get(r, []), 'patches': [], 'bins': bins.get(r, []),
-               'recipe_hash': '0' * 16, 'linkage': 'static'}, open(os.path.join(out, 'meta', r + '.json'), 'w'))
+               'recipe_hash': '0' * 16, 'linkage': 'static', 'links': links}, open(os.path.join(out, 'meta', r + '.json'), 'w'))
 for r in ('alt-test-a', 'alt-test-b'):
     os.makedirs(os.path.join(out, 'licenses', r))
     open(os.path.join(out, 'licenses', r, 'COPYING'), 'w').write('example licence of %s\n' % r)
@@ -60,6 +66,36 @@ assert rows['alt-test-b']['license_files'] == ['share/licenses/ndk/alt-test-b/CO
 assert os.path.isfile(os.path.join(st, 'share/licenses/ndk/alt-test-b/COPYING'))
 assert any(l.startswith('alt-test-b ') for l in open(os.path.join(st, 'share/licenses/NOTICE.txt')))
 PY
+
+# multi-call programs: libexec holds each target once and none of its other names (the copies left in /work/out/bin
+# are not shipped); etc/alt-links lists the nine names; their wrappers exec "$ALTDIR/libexec/<name>" (the hardlink
+# customize.sh makes); MANIFEST.json names the linked program
+lx="$st/system/etc/android-linux-tools/libexec"
+lbad=
+for t in fsck.f2fs mksquashfs unsquashfs mount.nfs git-remote-http; do [ -f "$lx/$t" ] || lbad="$lbad missing:$t"; done
+for n in dump.f2fs resize.f2fs sload.f2fs sqfstar sqfscat mount.nfs4 umount.nfs umount.nfs4 git-remote-https; do
+  [ -e "$lx/$n" ] && lbad="$lbad shipped:$n"
+done
+want_links='dump.f2fs fsck.f2fs
+git-remote-https git-remote-http
+mount.nfs4 mount.nfs
+resize.f2fs fsck.f2fs
+sload.f2fs fsck.f2fs
+sqfscat unsquashfs
+sqfstar mksquashfs
+umount.nfs mount.nfs
+umount.nfs4 mount.nfs'
+[ "$(cat "$st/system/etc/android-linux-tools/etc/alt-links" 2>/dev/null)" = "$want_links" ] || lbad="$lbad alt-links:$(tr '\n' ',' < "$st/system/etc/android-linux-tools/etc/alt-links" 2>/dev/null)"
+for w in dump.f2fs-ng resize.f2fs sqfscat umount.nfs4; do
+  grep -q "^exec \"\$ALTDIR/libexec/${w%-ng}\" \"\$@\"\$" "$st/system/bin/$w" || lbad="$lbad wrapper:$w"
+done
+python3 -I - "$st/system/etc/android-linux-tools/share/android-linux-tools/MANIFEST.json" <<'PY' || lbad="$lbad manifest"
+import json, sys
+t = {r['libexec']: r for r in json.load(open(sys.argv[1]))['tools']}
+assert t['sqfstar'].get('link') == 'mksquashfs' and t['dump.f2fs'].get('link') == 'fsck.f2fs', t['sqfstar']
+assert 'link' not in t['mksquashfs'] and 'link' not in t['jq'], t['mksquashfs']
+PY
+if [ -z "$lbad" ]; then ok "multi-call programs: each target shipped once, nine names in etc/alt-links, wrappers exec the linked name"; else bad "multi-call programs:$lbad"; fi
 
 # terminfo: every entry of data/terminfo ships (not a list of names kept in stage.py)
 tmiss=
@@ -329,7 +365,7 @@ layout() {
   echo "rc=$?"
 }
 base_errs=$(check_errs)
-own=$(printf '%s\n' "$base_errs" | grep -E '^(wrapper|syntax|customize\.sh|module\.prop|module boot|runtime path|lib/|ELF files outside|dns-servers|phone-test|versionCode)')
+own=$(printf '%s\n' "$base_errs" | grep -E '^(wrapper|syntax|customize\.sh|module\.prop|module boot|runtime path|lib/|ELF files outside|dns-servers|phone-test|versionCode|link|linked|etc/alt-links)')
 if [ -n "$base_errs" ] && [ -z "$own" ]; then
   ok "check.py: no wrapper, script, customize.sh or module.prop error on the staged module ($(printf '%s\n' "$base_errs" | wc -l) host-ELF errors)"
 else
@@ -358,6 +394,35 @@ fi
 case "$out" in
   *"ERR wrapper jq: ALTDIR is not /system/etc/android-linux-tools"*rc=1) ok "layout_test.py: a wrapper without its ALTDIR line fails the install simulation" ;;
   *) bad "layout_test.py wrapper without ALTDIR: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
+esac
+
+# a linked name shipped as a file, and a link target missing from the ZIP: check.py names each; layout_test.py
+# refuses the ZIP with the extra file and the install that leaves a dead name
+cp "$lx/fsck.f2fs" "$lx/dump.f2fs"
+added=$(comm -13 <(printf '%s\n' "$base_errs") <(check_errs) | grep -v '^not aarch64\|^no Android ELF note\|^ndk static wrong\|^ndk dynamic')
+out=$(layout dup)
+rm "$lx/dump.f2fs"
+if [ "$added" = "linked name shipped as a file: libexec/dump.f2fs (customize.sh links it to fsck.f2fs)
+unknown origin for libexec/dump.f2fs" ]; then
+  ok "check.py: a linked name shipped as a file is an error"
+else
+  bad "check.py linked name shipped: $(echo "$added" | tr '\n' '|')"
+fi
+case "$out" in
+  *"ERR libexec/dump.f2fs is in the ZIP, but customize.sh makes it a link of fsck.f2fs"*rc=1) ok "layout_test.py: a linked name in the ZIP fails" ;;
+  *) bad "layout_test.py linked name in the ZIP: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
+esac
+mv "$lx/unsquashfs" "$h/unsquashfs.orig"
+added=$(comm -13 <(printf '%s\n' "$base_errs") <(check_errs))
+out=$(layout notarget)
+mv "$h/unsquashfs.orig" "$lx/unsquashfs"
+case "$added" in
+  *"link target missing: libexec/unsquashfs for sqfscat"*) ok "check.py: a link target missing from the module is an error" ;;
+  *) bad "check.py missing link target: $(echo "$added" | tr '\n' '|')" ;;
+esac
+case "$out" in
+  *"cannot link libexec/sqfscat to libexec/unsquashfs"*rc=1) ok "layout_test.py: the install stops when a link target is missing" ;;
+  *) bad "layout_test.py missing link target: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
 esac
 
 # a program the recipe's last build did not install (not in its meta bins) but still in /work/out/bin from an earlier

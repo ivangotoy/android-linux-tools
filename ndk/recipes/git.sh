@@ -32,8 +32,9 @@ build() {
   make -j"$JOBS" "${mk[@]}" all
   install_bin git git
   install_bin git-remote-http git-remote-http
-  # upstream installs git-remote-https as a link to git-remote-http
-  install_bin git-remote-http git-remote-https
+  # upstream installs git-remote-https as a link to git-remote-http: a hardlink made at install in libexec (git's
+  # exec path, where git looks for it by name)
+  install_link git-remote-http git-remote-https
   # runtime data: templates, script commands (sourced libraries by their full path), system gitconfig
   local t="$OUT/data/rt/git" s
   rm -rf "$t"

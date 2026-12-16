@@ -125,7 +125,7 @@ build_one() {
     log "build $n $VERSION ($h)"
     fetch
     extract
-    rm -f "$B/meta/$n.bins"
+    rm -f "$B/meta/$n.bins" "$B/meta/$n.links"
     mk_sysroot "$n"
     # stage.py packs every file under out/data/rt/<recipe>: a file the new build no longer writes must not stay
     rm -rf "$B/pkg/$n" "$OUT/data/rt/$n"
@@ -146,15 +146,18 @@ build_one() {
     if [ -d "/src/ndk/patches/$n" ]; then cp /src/ndk/patches/"$n"/*.patch "$lic/"; fi
     patches=$(ls "/src/ndk/patches/$n"/*.patch 2>/dev/null | xargs -r -n1 basename | sort | paste -sd, -) || true
     bins=$(cat "$B/meta/$n.bins" 2>/dev/null | sort -u | paste -sd, - || true)
+    # install_link pairs "NAME TARGET": the extra names customize.sh hardlinks to TARGET
+    links=$(cat "$B/meta/$n.links" 2>/dev/null | sort -u | paste -sd, - || true)
     # recipe values go to python as arguments, never into its source (quotes or backslashes in them stay as they are)
     python3 -I - "$OUT/meta/$n.json" "$n" "$VERSION" "$URL" "$SHA256" "$CHECKSUM_SOURCE" "$LICENSE" "$DEPS" \
-      "$patches" "$bins" "$h" "${LINKAGE:-static}" <<'PY'
+      "$patches" "$bins" "$h" "${LINKAGE:-static}" "$links" <<'PY'
 import json, sys
-out, n, version, url, sha256, checksum_source, lic, deps, patches, bins, h, linkage = sys.argv[1:13]
+out, n, version, url, sha256, checksum_source, lic, deps, patches, bins, h, linkage, links = sys.argv[1:14]
 json.dump({"recipe": n, "version": version, "url": url, "sha256": sha256,
            "checksum_source": checksum_source, "license": lic, "deps": deps.split(),
            "patches": [p for p in patches.split(",") if p], "bins": [b for b in bins.split(",") if b],
-           "recipe_hash": h, "linkage": linkage}, open(out, "w"), indent=1, sort_keys=True)
+           "recipe_hash": h, "linkage": linkage,
+           "links": dict(l.split(" ", 1) for l in links.split(",") if l)}, open(out, "w"), indent=1, sort_keys=True)
 PY
   )
   touch "$B/stamps/$n.$h"

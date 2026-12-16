@@ -40,6 +40,11 @@ manager mounts from its `system/` tree.
 - The installer stops (abort, nothing installed) when the root manager reports a device architecture (`ARCH`) other
   than `arm64` or an Android API level (`API`) that is not a number or is below 35, the level every program is built for (`ndk/lib/env.sh`;
   `ndk/scripts/stage.py` writes it into `customize.sh`). A check is skipped when the manager does not set its variable.
+- A program that picks its mode from the name it is run under (`fsck.f2fs` as `dump.f2fs`, `resize.f2fs`,
+  `sload.f2fs`; `mksquashfs` as `sqfstar`; `unsquashfs` as `sqfscat`; `mount.nfs` as `mount.nfs4`, `umount.nfs`,
+  `umount.nfs4`; `git-remote-http` as `git-remote-https`) is in the ZIP once. `customize.sh` makes each other name
+  a hardlink of it in `libexec/` (the list is `etc/alt-links`) before it sets owners, modes and labels, and stops the
+  install (abort, with `ln`'s error) when a link cannot be made.
 
 Root managers: KernelSU (with a metamodule such as NoMount or meta-overlayfs), Magisk and APatch; how each
 mounts the module's files is in `ndk/REFERENCES.md`, "Runtime layout".
@@ -52,7 +57,7 @@ runtime file is in the module's `system/` tree, which the root manager mounts ov
 | Module path | Device path | Contents |
 |---|---|---|
 | `system/bin/` | `/system/bin` | wrappers and `alt-list` (names after the `-ng` rule) |
-| `system/etc/android-linux-tools/libexec/` | `$ALTDIR/libexec` | every ELF program |
+| `system/etc/android-linux-tools/libexec/` | `$ALTDIR/libexec` | every ELF program (other names of a multi-call program: hardlinks `customize.sh` makes) |
 | `system/etc/android-linux-tools/share/terminfo/` | `$ALTDIR/share/terminfo` | terminfo (compiled-in default of ncurses) |
 | `system/etc/android-linux-tools/etc/ssl/cert.pem` | `$ALTDIR/etc/ssl/cert.pem` | Mozilla CA bundle (curl, OpenSSL default) |
 | `system/etc/android-linux-tools/etc/ssl/openssl.cnf` | `$ALTDIR/etc/ssl/openssl.cnf` | default configuration of the `openssl` CLI |
@@ -69,6 +74,7 @@ runtime file is in the module's `system/` tree, which the root manager mounts ov
 | `system/etc/android-linux-tools/share/arp-scan/` | `$ALTDIR/share/arp-scan` | arp-scan's IEEE OUI list (`ieee-oui.txt`) and `mac-vendor.txt` (compiled-in default of both) |
 | `system/etc/android-linux-tools/etc/netconfig` | `$ALTDIR/etc/netconfig` | libtirpc's transport database for `mount.nfs` |
 | `system/etc/android-linux-tools/etc/alt-tools.map` | `$ALTDIR/etc/alt-tools.map` | rename map written by `customize.sh`, read by `alt-list` |
+| `system/etc/android-linux-tools/etc/alt-links` | `$ALTDIR/etc/alt-links` | `NAME TARGET` lines: the other names `customize.sh` hardlinks in `libexec/` |
 | `system/etc/android-linux-tools/share/android-linux-tools/` | `$ALTSHARE` | `dns-servers`, `origins.txt`, `MANIFEST.json`, `phone-test.sh` |
 | `module.prop`, `customize.sh`, `uninstall.sh`, `META-INF/`, `share/licenses/` | `/data/adb/modules/android-linux-tools` | module metadata, install/removal scripts and licences only |
 
@@ -151,7 +157,8 @@ libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over eit
 
 ## Contents (v2.9-r12)
 
-287 commands plus `alt-list`, 263 ELF programs; there is no `lib/` directory. Sizes are of the stripped
+287 commands plus `alt-list`, 263 ELF programs in `libexec` after the install (254 files in the ZIP, 9 of the
+names are hardlinks `customize.sh` makes); there is no `lib/` directory. Sizes are of the stripped
 `$ALTDIR/libexec/` programs. Linkage `dynamic` = PIE against the system `libc.so`/`libm.so`/`libdl.so`
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`

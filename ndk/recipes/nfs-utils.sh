@@ -28,10 +28,10 @@ build() {
   make -j"$JOBS" -C support/reexport libreexport.a
   make -j"$JOBS" -C utils/mount mount.nfs LDFLAGS="$LT_LDFLAGS -L$PWD/compat"
   install_bin utils/mount/mount.nfs mount.nfs
-  # upstream installs these three names as links to mount.nfs (mode chosen by argv[0])
-  install_bin utils/mount/mount.nfs mount.nfs4
-  install_bin utils/mount/mount.nfs umount.nfs
-  install_bin utils/mount/mount.nfs umount.nfs4
+  # upstream installs these three names as links to mount.nfs (mode chosen by argv[0]): hardlinks made at install
+  install_link mount.nfs mount.nfs4
+  install_link mount.nfs umount.nfs
+  install_link mount.nfs umount.nfs4
   # libtirpc's netconfig database: $ALTDIR/etc/netconfig
   local t="$OUT/data/rt/nfs-utils/etc"
   rm -rf "$OUT/data/rt/nfs-utils"

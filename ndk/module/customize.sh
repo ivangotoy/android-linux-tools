@@ -97,6 +97,22 @@ done
 alt_err=$(mv -f "$ALT_MAP.new" "$ALT_MAP" 2>&1) || abort "! cannot write $ALT_MAP: $alt_err; not installing"
 ui_print "- $alt_renamed wrapper(s) renamed to avoid shadowing device binaries; run alt-list to see all"
 
+# multi-call programs ship once: their other names (the program picks its mode from argv[0]) become hardlinks of
+# it in libexec, listed as "NAME TARGET" in etc/alt-links; before set_perm_recursive, so they get its mode and
+# label. A name that cannot be made stops the install with ln's own error (its wrapper would fail).
+ALT_LINKS="$ALT_RT/etc/alt-links"
+if [ -e "$ALT_LINKS" ]; then
+  [ -f "$ALT_LINKS" ] && [ -r "$ALT_LINKS" ] || abort "! cannot read $ALT_LINKS; not installing"
+  alt_linked=0
+  while read -r alt_n alt_t; do
+    [ -n "$alt_n" ] || continue
+    alt_err=$(ln -f "$ALT_RT/libexec/$alt_t" "$ALT_RT/libexec/$alt_n" 2>&1) ||
+      abort "! cannot link libexec/$alt_n to libexec/$alt_t: $alt_err; not installing"
+    alt_linked=$((alt_linked + 1))
+  done < "$ALT_LINKS"
+  ui_print "- $alt_linked program name(s) linked in libexec"
+fi
+
 # root:root, system_file label; dirs, programs and scripts 0755, data 0644
 ALT_CTX=u:object_r:system_file:s0
 set_perm_recursive "$MODPATH" 0 0 0755 0644 "$ALT_CTX"
