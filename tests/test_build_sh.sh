@@ -329,7 +329,8 @@ PY2
 
 # install_link (ndk/lib/env.sh): the other name of a multi-call program lands in the recipe's meta bins and links
 # ("NAME TARGET" pairs stage.py turns into etc/alt-links), and a copy an earlier build left in /work/out/bin under
-# that name is removed; a link to a program the recipe did not install stops the build
+# that name is removed; a rebuild after the recipe dropped install_link records no links; a link to a program the
+# recipe did not install stops the build
 case_install_link() {
   local h sha; h=$(new_tree) || exit 2
   sha=$(tarball "$h" altln)
@@ -348,6 +349,20 @@ PY2
     ok "install_link: names in the meta bins and links, the old copy in /work/out/bin removed"
   else
     bad "install_link: meta $(cat "$h/work/out/meta/altln.json" | tr -d '\n '), out/bin: $(find "$h/work/out/bin" -type f -printf '%f ')"
+  fi
+  # shellcheck disable=SC2016
+  recipe "$h" altln file:///src/fx/altln-1.tar.gz "$sha" 'cp hello.txt "$OUT/bin/altln"; echo altln >> "$B/meta/$NAME.bins"'
+  if ! build "$h" altln > "$h/run1.txt" 2>&1; then
+    bad "install_link: rebuild without install_link failed: $(tail -n 3 "$h/run1.txt" | tr '\n' ' ')"
+  elif python3 -I - "$h/work/out/meta/altln.json" <<'PY2'
+import json, sys
+m = json.load(open(sys.argv[1]))
+assert m['bins'] == ['altln'] and m['links'] == {}, m
+PY2
+  then
+    ok "install_link: a rebuild whose recipe dropped install_link records no links"
+  else
+    bad "install_link: links of the earlier build kept: $(tr -d '\n ' < "$h/work/out/meta/altln.json")"
   fi
   recipe "$h" altln file:///src/fx/altln-1.tar.gz "$sha" 'install_link nothere altln-two'
   if build "$h" altln > "$h/run2.txt" 2>&1; then
