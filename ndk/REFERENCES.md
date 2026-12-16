@@ -276,7 +276,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 ### Source verification
 - Every recipe pins `SHA256` and records in `CHECKSUM_SOURCE` how that value was verified: a detached signature
   with the signer's key fingerprint, or an upstream-published checksum.
-- Where upstream publishes neither, the line says so and names the cross-check (ipset, mtr).
+- Where upstream publishes neither, the line says so and names the cross-check (ipset, mtr, libedit).
 - The fingerprints are repeated per tool below.
 
 ## Netfilter
