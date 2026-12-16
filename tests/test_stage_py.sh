@@ -371,6 +371,17 @@ if [ -n "$base_errs" ] && [ -z "$own" ]; then
 else
   bad "check.py on the staged module: $(printf '%s\n' "${own:-no errors at all (host ELFs must be reported)}" | head -n 5 | tr '\n' '|')"
 fi
+# the version audit of a linked name (sqfscat, which libexec holds only after customize.sh) reads its link target
+if python3 -I - "$h/work/stage/host_checks.json" <<'PY'
+import json, sys
+v = json.load(open(sys.argv[1]))['version_audit']['sqfscat']
+assert v['status'] != 'no program' and v.get('binary') == 'sqfscat', v
+PY
+then
+  ok "check.py: the version audit of a linked name (sqfscat) reads its link target"
+else
+  bad "check.py version audit of sqfscat: $(printf '%s\n' "$base_errs" | grep 'sqfscat' | tr '\n' '|')"
+fi
 cp "$st/system/bin/jq" "$st/system/bin/lsof"
 added=$(comm -13 <(printf '%s\n' "$base_errs") <(check_errs))
 rm "$st/system/bin/lsof"
@@ -424,9 +435,20 @@ case "$out" in
   *"cannot link libexec/sqfscat to libexec/unsquashfs"*rc=1) ok "layout_test.py: the install stops when a link target is missing" ;;
   *) bad "layout_test.py missing link target: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
 esac
+# a customize.sh that copies the target instead of linking it: layout_test.py names each name that is not a hardlink
+cp "$st/customize.sh" "$h/customize.orig"
+# shellcheck disable=SC2016
+sed -i 's/alt_err=$(ln -f /alt_err=$(cp /' "$st/customize.sh"
+out=$(layout copies)
+cp "$h/customize.orig" "$st/customize.sh"
+case "$out" in
+  *"ERR after customize.sh libexec/dump.f2fs is not a hardlink of libexec/fsck.f2fs"*rc=1) ok "layout_test.py: a linked name that is a copy, not a hardlink, fails" ;;
+  *) bad "layout_test.py copy instead of hardlink: $(echo "$out" | tail -n 5 | tr '\n' '|')" ;;
+esac
 
 # a program the recipe's last build did not install (not in its meta bins) but still in /work/out/bin from an earlier
 # build: stage.py stops and names it instead of shipping the old binary
+cp -a "$h/work/out/meta" "$h/meta.orig"
 python3 -I - "$h/work/out/meta/jq.json" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1]))
@@ -442,5 +464,34 @@ elif grep -q 'not installed by the last build of its recipe .*: jq (jq)' "$h/sta
 else
   bad "stage.py failed without naming the stale jq: $(tail -n 2 "$h/stage-stale.txt")"
 fi
+
+# install_link pairs stage.py refuses, each naming the link (the meta records as above, one recipe changed per case):
+#   bad-link: a link target the recipe's last build did not install (unsquashfs not in the squashfs-tools bins)
+#   dead: a target the recipe installed but no tools.tsv row ships (sqfscat -> alt-test-t), a dead name after the install
+for c in bad-link dead; do
+  rm -rf "$h/work/out/meta" && cp -a "$h/meta.orig" "$h/work/out/meta"
+  python3 -I - "$h/work/out/meta/squashfs-tools.json" "$c" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+if sys.argv[2] == 'bad-link':
+    m['bins'].remove('unsquashfs')
+else:
+    m['bins'].append('alt-test-t')
+    m['links']['sqfscat'] = 'alt-test-t'
+json.dump(m, open(sys.argv[1], 'w'))
+PY
+  cp "$h/work/out/bin/sqfscat" "$h/work/out/bin/alt-test-t"
+  if alt_bwrap "$h/root" "$ALT_TREE" "$h/work" --ro-bind "$h/sysroot" /opt/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot \
+       --setenv SYSROOT /opt/ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot --setenv NDK_RELEASE r30 --setenv API 35 \
+       python3 -I /src/ndk/scripts/stage.py > "$h/stage-$c.txt" 2>&1; then
+    bad "stage.py staged the module with the $c link"
+  else
+    case "$c" in
+      bad-link) want='bad link sqfscat -> unsquashfs (squashfs-tools)' ;;
+      dead) want='link target not shipped: sqfscat -> alt-test-t' ;;
+    esac
+    if grep -qF "$want" "$h/stage-$c.txt"; then ok "stage.py stops on a $c link: $want"; else bad "stage.py $c link: $(tail -n 2 "$h/stage-$c.txt")"; fi
+  fi
+done
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]
