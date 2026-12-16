@@ -112,6 +112,22 @@ case "$sub:${WF:-}" in
       HEAD:refs/heads/main) [ "${FORGE_MODE:-}" = push_main_fail ] && exit 1
                             # push_main_slow: the push hangs (the test signals the release script)
                             [ "${FORGE_MODE:-}" = push_main_slow ] && { echo $$ > "$STATE/slow"; exec sleep 15; }
+                            # main_race, main_race_conflict: a foreign commit (the conflict one edits update.json)
+                            # lands on the forge's main, in the clone $STATE/foreign, while the release is published,
+                            # so the first push is not a fast-forward; a later push must contain the forge's main
+                            case "${FORGE_MODE:-}" in main_race|main_race_conflict)
+                              if [ ! -e "$STATE/raced" ]; then
+                                touch "$STATE/raced"
+                                b=$(cat "$STATE/remote-main")
+                                "$REAL_GIT" clone -q --no-checkout . "$STATE/foreign" &&
+                                  (cd "$STATE/foreign" && "$REAL_GIT" checkout -q -B main "$b" &&
+                                   if [ "$FORGE_MODE" = main_race_conflict ]; then echo '{"foreign": 1}' > update.json; else echo foreign > foreign.txt; fi &&
+                                   "$REAL_GIT" add -A && "$REAL_GIT" -c user.name=f -c user.email=f@example.invalid commit -qm foreign) &&
+                                  "$REAL_GIT" -C "$STATE/foreign" rev-parse HEAD > "$STATE/remote-main"
+                                exit 1
+                              fi
+                              "$REAL_GIT" merge-base --is-ancestor "$(cat "$STATE/remote-main")" HEAD || exit 1 ;;
+                            esac
                             touch "$STATE/main-pushed"
                             "$REAL_GIT" rev-parse HEAD > "$STATE/remote-main" ;;
       refs/tags/*) [ "${FORGE_MODE:-}" = tag_push_fail ] && exit 1
@@ -131,6 +147,11 @@ case "$sub:${WF:-}" in
                     mv "$STATE/gh-tags.new" "$STATE/gh-tags" ;;
     esac
     exit 0 ;;
+  fetch:*)
+    # the forge's main: only the main_race modes have one to fetch (the clone $STATE/foreign)
+    echo "fetch $last auth=$auth" >> "$STATE/calls"
+    case "${FORGE_MODE:-}" in main_race|main_race_conflict) exec "$REAL_GIT" fetch -q "$STATE/foreign" "$last" ;; esac
+    exit 1 ;;
   clone:1)
     echo "clone auth=$auth" >> "$STATE/calls"
     mkdir -p "${a[-1]}/ci"
@@ -578,12 +599,40 @@ case_push_main_fail() {
   local h rc; h=$(new_fixture) || exit 2
   rc=$(run_release "$h" push_main_fail)
   if [ "$rc" = 1 ] && [ "$(draft "$h")" = False ] && ! grep -q '^DELETE' "$h/state/calls" &&
-    grep -q "release $TAG is published, but the push of main did not finish: .*push [0-9a-f]* to main by hand (fast-forward), then copy the release to the GitHub mirror from this clone" "$h/out.txt" &&
+    grep -q "release $TAG is published, but the push of main did not finish: .*push [0-9a-f]* to main by hand (if main moved, merge main of the forge into it first), then copy the release to the GitHub mirror from this clone" "$h/out.txt" &&
     grep -qF "SERVER_URL=https://forge.example.invalid REPOSITORY=o/r bash ci/github-copy.sh $TAG" "$h/out.txt" &&
     ! grep -q 'github\.com' "$h/state/calls"; then
     ok "main push rejected after publish: rc=1, release kept, error names both hand steps (main, then the GitHub copy)"
   else
     bad "main push rejected: rc=$rc, release $(draft "$h"): $(tail -n 1 "$h/out.txt")"
+  fi
+  rm -rf "$h"
+}
+
+# main moved while the release was published (a push landed after the check of main): the script fetches main, merges
+# it into the release commit and pushes again, so the forge's main has the foreign commit and the tag, and
+# update.json names the release; a foreign edit of update.json does not merge: rc=1 with the hand step
+case_main_race() {
+  local h rc m; m=$1; h=$(new_fixture) || exit 2
+  rc=$(run_release "$h" "$m")
+  local main rel; main=$(cat "$h/state/remote-main"); rel=$(cd "$h/repo" && "$REAL_GIT" rev-parse "$TAG^{commit}")
+  if [ "$m" = main_race ]; then
+    if [ "$rc" = 0 ] && [ "$(draft "$h")" = False ] && grep -q "pushed main $main" "$h/out.txt" &&
+       (cd "$h/repo" && "$REAL_GIT" merge-base --is-ancestor "$rel" "$main" && "$REAL_GIT" merge-base --is-ancestor "$(cd "$h/state/foreign" && "$REAL_GIT" rev-parse HEAD)" "$main" &&
+        "$REAL_GIT" show "$main:update.json" | grep -q "$TAG") &&
+       [ "$(grep -c '^push HEAD:refs/heads/main' "$h/state/calls")" = 2 ]; then
+      ok "main moved while publishing: fetched, merged, pushed again; main has the foreign commit, the tag and the new update.json"
+    else
+      bad "main race: rc=$rc, main $main: $(tail -n 3 "$h/out.txt" | tr '\n' ' ')"
+    fi
+  else
+    if [ "$rc" = 1 ] && [ "$(draft "$h")" = False ] && grep -q "does not merge with $rel" "$h/out.txt" &&
+       grep -q "release $TAG is published, but the push of main did not finish" "$h/out.txt" &&
+       [ -z "$(cd "$h/repo" && "$REAL_GIT" status --porcelain --untracked-files=no)" ]; then
+      ok "main moved with a conflicting update.json: rc=1, merge aborted, hand step named"
+    else
+      bad "main race conflict: rc=$rc: $(tail -n 3 "$h/out.txt" | tr '\n' ' ')"
+    fi
   fi
   rm -rf "$h"
 }
@@ -675,6 +724,8 @@ for m in upload_fail:deleted corrupt:deleted foreign_url:deleted main_moved:dele
 done
 case_rerun
 case_push_main_fail
+case_main_race main_race
+case_main_race main_race_conflict
 for m in ok upload_fail; do case_retry "$m"; done
 for m in ok corrupt; do case_bounded "$m"; done
 case_draft_request post_fail

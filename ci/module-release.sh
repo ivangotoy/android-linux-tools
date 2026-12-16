@@ -103,7 +103,7 @@ cleanup() {
     else
         local hand="from this clone, with GH_RELEASE_TOKEN set in the environment: SERVER_URL=$SERVER_URL REPOSITORY=$REPOSITORY bash ci/github-copy.sh $TAG"
         if [ "$MAIN_PUSHED" != 1 ]; then
-            log "release $TAG is published, but the push of main did not finish: if main on the forge is not $REL_SHA, update.json on main still names the previous version; push $REL_SHA to main by hand (fast-forward), then copy the release to the GitHub mirror $hand"
+            log "release $TAG is published, but the push of main did not finish: if main on the forge is not $REL_SHA, update.json on main still names the previous version; push $REL_SHA to main by hand (if main moved, merge main of the forge into it first), then copy the release to the GitHub mirror $hand"
         elif [ "$COPIED" != 1 ]; then
             log "release $TAG is published on Forgejo and main is pushed, but the copy to the GitHub mirror failed or did not finish: retry it $hand"
         fi
@@ -262,9 +262,23 @@ done
 api PATCH "/releases/$RELEASE_ID" -H 'Content-Type: application/json' -d '{"draft":false}' >/dev/null
 PUBLISHED=1
 log "published $TAG"
-gitauth push -q origin "HEAD:refs/heads/main" || die "push of main failed"
+# a push that lands on main after the check above (while publishing) makes this push a non-fast-forward: fetch
+# main, merge it into the release commit and push again (at most 3 pushes), so the tag stays an ancestor of main and
+# update.json names this release; a failed fetch or a conflicting merge stops with the hand step of cleanup
+n=1
+until gitauth push -q origin "HEAD:refs/heads/main"; do
+    [ "$n" -lt 3 ] || die "push of main failed"
+    n=$((n + 1))
+    gitauth fetch -q origin refs/heads/main || die "push of main failed, and fetching main from the forge failed"
+    if git merge-base --is-ancestor "$REL_SHA" FETCH_HEAD; then
+        log "main on the forge already contains $REL_SHA"
+        break
+    fi
+    log "main on the forge moved to $(git rev-parse FETCH_HEAD) while publishing: merging it"
+    git merge -q --no-edit FETCH_HEAD || { git merge --abort; die "push of main failed: main on the forge moved and does not merge with $REL_SHA"; }
+done
 MAIN_PUSHED=1
-log "pushed main $REL_SHA"
+log "pushed main $(git rev-parse HEAD)"
 log "done: $UPDATE_URL -> $TAG"
 
 # copy to the GitHub mirror: only now, so a GitHub failure can never hold back or undo the Forgejo release; the

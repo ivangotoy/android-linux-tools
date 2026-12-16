@@ -766,7 +766,9 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `./build-ndk.sh` on a persistent build cache, checks the ZIP, writes the release commit (Contents/size lines,
   every command's libexec size from the built ZIP, `update.json`) and the annotated tag, pushes the tag, creates a draft release with the ZIP and `.sha256` (both
   downloaded back and compared), publishes it and pushes main last, so `update.json` on main names a version only
-  once its release is published. A failure before publishing never moves main; it deletes the draft and then the
+  once its release is published; when a push lands on main while the release is being published, the script merges
+  that main into the release commit and pushes again (at most three pushes; a conflict stops it with the step to do
+  by hand). A failure before publishing never moves main; it deletes the draft and then the
   tag, so the same version can run again, unless the forge may hold a release for the tag (a draft request or
   publish whose reply was lost): then both are kept and named for a check by hand. It stops early if the tag exists.
   Last, `ci/github-copy.sh` waits until the push mirror has delivered the tag to GitHub and copies the release there
