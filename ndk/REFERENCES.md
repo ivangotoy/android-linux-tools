@@ -1257,8 +1257,11 @@ Why:
 - Extension loading needs dlopen, which a static binary cannot do.
 - Line editing (since v2.9-r12): shell.c supports readline, editline and linenoise. readline is GPL-3.0 and would
   make sqlite3 GPL; linenoise publishes no versioned releases. libedit (the libedit recipe below) is BSD-licensed,
-  and `HAVE_EDITLINE` also gives the shell its readline-style completion of keywords, tables and columns. History is
-  `~/.sqlite_history` as upstream has it; `--cmdline-edit off` turns editing off.
+  and `HAVE_EDITLINE` also gives the shell its readline-style completion of keywords, tables and columns.
+  `--cmdline-edit off` turns editing off. History: `$SQLITE_HISTORY`, else an existing
+  `$XDG_STATE_HOME/sqlite_history`, else `.sqlite_history` in the home directory, which shell.c takes from
+  `getpwuid()` before `$HOME`; bionic's entries for Android ids name `/`, so history is kept across sessions only
+  when `SQLITE_HISTORY` names a writable file.
 - DBSTAT is enabled as in AOSP. The survey also suggested `--enable-session`, which is not enabled.
 - Termux's ftruncate patch is not applied. The `__ANDROID__` guard in `robust_ftruncate()` stays, and per the
   survey it ignores truncation beyond 2 GiB (it matters for VACUUM/truncate of databases > 2 GiB).
@@ -1269,7 +1272,7 @@ Sources checked:
 | Source | Observed |
 |---|---|
 | Upstream | thrysoee.dk/editline: autotools port of NetBSD's libedit; no signature or checksum; scripted downloads get a browser check (HTTP 454) |
-| Termux packages/libedit | 20260512-3.1 from the upstream tarball (sha256 `432d5e7e...`), depends on ncurses; `CFLAGS+=" -D__STDC_ISO_10646__=201103L -DNBBY=CHAR_BIT"`, no patches |
+| Termux packages/libedit | 20260512-3.1 from the upstream tarball (sha256 `432d5e7e...`), depends on ncurses; `CFLAGS+=" -D__STDC_ISO_10646__=201103L -DNBBY=CHAR_BIT"`; src-readline.c.patch (`history_truncate_file` temp file under its prefix instead of `/tmp`, `username_completion_function` returns NULL on Android), src-vi.c.patch (vi-mode `v` temp file under its prefix) |
 | Debian libedit 3.1-20260512-1 | orig.tar.gz with the same sha256 (Ubuntu's listing) |
 | buildroot package/libedit | selects ncurses; needs wchar |
 
@@ -1281,6 +1284,9 @@ none upstream; the sha256 equals Termux's pin of the upstream tarball.
 
 Why:
 - bionic defines neither `__STDC_ISO_10646__` (chartype.h stops without it) nor `NBBY`; Termux adds both.
+- Termux's patches are not applied. They change run-time paths, not the build: sqlite3 calls neither
+  `history_truncate_file` nor user-name completion (its completion function sets `rl_attempted_completion_over`),
+  and vi mode's `v` (edit the line in `$EDITOR`) fails to make its `/tmp` file on Android instead of running.
 - bionic (API 35) has no `vis`, `unvis` or `reallocarr`, so libedit's own vis.c, unvis.c and reallocarr.c are
   compiled; it has `strlcpy`, `strlcat`, `getline` and `wcsdup`, so strlcpy.c, strlcat.c (ISC) and getline.c are not
   built and wcsdup.c compiles to nothing.
