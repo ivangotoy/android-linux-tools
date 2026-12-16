@@ -42,6 +42,7 @@ zstd
 xz
 lz4
 rsync
+libedit
 sqlite
 tree
 pv

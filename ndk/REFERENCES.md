@@ -251,6 +251,7 @@ outside `$ALTDIR/libexec`, or a v2.1 runtime path in the module root.
 | libevent | 5 | - | - |
 | libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
 | libtirpc | 48 | BSD-2-Clause | - |
+| libedit | 8 | BSD-2-Clause | - |
 | liburcu | 6 | LicenseRef-Boehm-GC | `LICENSES/LicenseRef-Boehm-GC.txt` as `LICENSE.LicenseRef-Boehm-GC.txt` |
 | libuv | 7 | BSD-2-Clause, ISC | - |
 | lldb-server | 14 | BSD-2-Clause, BSD-3-Clause, ISC, Unicode-DFS-2015 | - |
@@ -822,7 +823,7 @@ Why:
 
 ## Diagnostics
 
-### ncurses 6.6 (library for bash, bmon, gptfdisk, htop, iftop, less, mosh, mtr, nano, ncdu, nethogs, tmux, vim and zsh)
+### ncurses 6.6 (library for bash, bmon, gptfdisk, htop, iftop, less, libedit, mosh, mtr, nano, ncdu, nethogs, tmux, vim and zsh)
 Sources checked: no separate survey note. mtr.md records that Termux mtr depends on Termux's ncurses package, and
 that the NDK has no ncurses.
 
@@ -1244,20 +1245,50 @@ Sources checked:
 Chosen approach:
 - The amalgamation and CLI shell are compiled directly, with no configure: `$CC $CPPFLAGS $CFLAGS
   -DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_RTREE
-  -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_MATH_FUNCTIONS -DHAVE_USLEEP shell.c sqlite3.c $LDFLAGS -lm`.
-- Static, with no readline. No patches.
+  -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_MATH_FUNCTIONS -DHAVE_USLEEP -DHAVE_EDITLINE=1 shell.c sqlite3.c
+  $LDFLAGS -ledit -lncurses -lm`; `DEPS="libedit"`. sqldiff and sqlite3_rsync are built without libedit.
+- Static. No patches.
 - CHECKSUM_SOURCE: the SHA3-256 `b6ced585...` published on sqlite.org/download.html, verified at pin time. The
   pinned sha256 equals buildroot's and OpenWrt's.
 
 Why:
 - This is the survey's "simplest" option. It avoids the autosetup build and the differences between its option
   spellings and the legacy autoconf ones.
-- Extension loading needs dlopen, which a static binary cannot do. The NDK has no readline, so shell.c uses its
-  minimal line input.
+- Extension loading needs dlopen, which a static binary cannot do.
+- Line editing (since v2.9-r12): shell.c supports readline, editline and linenoise. readline is GPL-3.0 and would
+  make sqlite3 GPL; linenoise publishes no versioned releases. libedit (the libedit recipe below) is BSD-licensed,
+  and `HAVE_EDITLINE` also gives the shell its readline-style completion of keywords, tables and columns. History is
+  `~/.sqlite_history` as upstream has it; `--cmdline-edit off` turns editing off.
 - DBSTAT is enabled as in AOSP. The survey also suggested `--enable-session`, which is not enabled.
 - Termux's ftruncate patch is not applied. The `__ANDROID__` guard in `robust_ftruncate()` stays, and per the
   survey it ignores truncation beyond 2 GiB (it matters for VACUUM/truncate of databases > 2 GiB).
 - Temp files use `$TMPDIR`, which the wrapper sets to `/data/local/tmp` when it is unset.
+
+### libedit 20260512-3.1 (library for sqlite3)
+Sources checked:
+| Source | Observed |
+|---|---|
+| Upstream | thrysoee.dk/editline: autotools port of NetBSD's libedit; no signature or checksum; scripted downloads get a browser check (HTTP 454) |
+| Termux packages/libedit | 20260512-3.1 from the upstream tarball (sha256 `432d5e7e...`), depends on ncurses; `CFLAGS+=" -D__STDC_ISO_10646__=201103L -DNBBY=CHAR_BIT"`, no patches |
+| Debian libedit 3.1-20260512-1 | orig.tar.gz with the same sha256 (Ubuntu's listing) |
+| buildroot package/libedit | selects ncurses; needs wchar |
+
+Chosen approach: `configure_std --disable-examples` with Termux's two defines added to `CFLAGS`, `make -C src`,
+`install_lib -C src install` (`libedit.a`, `histedit.h`, `editline/readline.h`). `DEPS="ncurses"`. Static. No
+patches. URL: `https://snapshot.debian.org/file/b2ccdbec187a5ad4338ff6f75f8a190fdabe2c5f`, the Debian orig.tar.gz
+by its content address (as the Dockerfile fetches bc), saved as `libedit-20260512-3.1.tar.gz`. CHECKSUM_SOURCE:
+none upstream; the sha256 equals Termux's pin of the upstream tarball.
+
+Why:
+- bionic defines neither `__STDC_ISO_10646__` (chartype.h stops without it) nor `NBBY`; Termux adds both.
+- bionic (API 35) has no `vis`, `unvis` or `reallocarr`, so libedit's own vis.c, unvis.c and reallocarr.c are
+  compiled; it has `strlcpy`, `strlcat`, `getline` and `wcsdup`, so strlcpy.c, strlcat.c (ISC) and getline.c are not
+  built and wcsdup.c compiles to nothing.
+- Licence: COPYING is the BSD-3-Clause text of the University of California. The compiled files with other holders
+  (The NetBSD Foundation: chartype.c, eln.c, filecomplete.c, literal.c, readline.c, read.h, vis.c; Joerg
+  Sonnenberger: reallocarr.c; all BSD-2-Clause) go to `LICENSE.source-notices`.
+- `tgetent` comes from ncurses, so the shell reads the module's terminfo; with an unknown `TERM` libedit falls back
+  to dumb terminal settings, with a warning.
 
 ### zstd 1.6.0
 Pinned at 1.6.0 (2026-11-23; CVE-2026-124851: streaming decompression of crafted data could expose an internal

@@ -519,6 +519,8 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - rsync 3.5.2: `-X` (`--xattrs`; root copies every namespace except `system.*`, so SELinux labels too, other
   users only `user.*`) and zstd and lz4 compression (`-z --compress-choice=zstd` or `lz4`, libzstd and liblz4
   static). No ACLs (`-A`; bionic has no `<sys/acl.h>`). The default remote shell is `ssh`, the module's dbclient.
+- sqlite3 3.54.1: line editing, history (`~/.sqlite_history`) and completion of SQL keywords, tables and columns
+  with libedit 20260512-3.1 (static, BSD; it reads the module's terminfo). `sqlite3 --cmdline-edit off` turns it off.
 - bpftool: built without LLVM and libbfd, so there is no JIT disassembly and no skeleton features.
 - bpftrace tool scripts: run them with `bpftrace /system/etc/android-linux-tools/share/bpftrace/tools/<name>.bt`.
 - bpftrace: LLVM/clang 23.1.5 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf
