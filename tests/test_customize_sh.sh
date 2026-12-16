@@ -118,7 +118,8 @@ esac
 # multi-call programs: the ZIP ships fsck.f2fs once and lists its other names in etc/alt-links; customize.sh makes
 # each a hardlink of it in libexec (same inode) before set_perm_recursive (mode 0755 on every name), with the
 # managers' abort and with the fallback. A target that is missing or a libexec where ln fails (read-only) stops the
-# install with ln's own error in abort's message, never an install with a dead name.
+# install with ln's own error in abort's message, never an install with a dead name; so does an etc/alt-links that is
+# not a readable file.
 lx=system/etc/android-linux-tools/libexec
 link_tree() {
   mod_tree "$1"
@@ -157,6 +158,15 @@ resize.f2fs fsck.f2fs'
     *END*) bad "customize.sh ($mode) went on after a failed ln: $(echo "$out" | tr '\n' ' ')" ;;
     *"! cannot link libexec/dump.f2fs to libexec/fsck.f2fs: ln: "*"Read-only file system; not installing"*"rc=1") ok "customize.sh ($mode) stops the install when ln fails (read-only libexec, ln's error in the message)" ;;
     *) bad "customize.sh ($mode) failed ln: $(echo "$out" | tr '\n' ' ')" ;;
+  esac
+  link_tree "$h/ln-dir-$mode" 'dump.f2fs fsck.f2fs'
+  rm "$h/ln-dir-$mode/system/etc/android-linux-tools/etc/alt-links" && mkdir "$h/ln-dir-$mode/system/etc/android-linux-tools/etc/alt-links"
+  out=$(alt_drun "ln-dir-$mode" --network none -e ALT_OWNER="$(id -u):$(id -g)" -v "$h/run.sh:/run.sh:ro" \
+    -v "$h/ln-dir-$mode:/mod" "$ALT_IMAGE" sh /run.sh "$mode" 2>&1; echo "rc=$?")
+  case "$out" in
+    *END*) bad "customize.sh ($mode) went on with etc/alt-links a directory: $(echo "$out" | tr '\n' ' ')" ;;
+    *"! cannot read "*"/etc/alt-links; not installing"*"rc=1") ok "customize.sh ($mode) stops the install when etc/alt-links is not a readable file (a directory)" ;;
+    *) bad "customize.sh ($mode) etc/alt-links a directory: $(echo "$out" | tr '\n' ' ')" ;;
   esac
 done
 
