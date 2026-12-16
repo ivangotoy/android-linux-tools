@@ -290,9 +290,9 @@ linked name in README Contents from its target.
 ### Source verification
 - Every recipe pins `SHA256` and records in `CHECKSUM_SOURCE` how that value was verified: a detached signature
   with the signer's key fingerprint, or an upstream-published checksum.
-- Where upstream publishes neither, the line says so and names what the pin rests on: the GitHub release asset
-  digest, a signed git tag or commit, a distribution's pin of the same file (a Debian `.dsc`, Alpine, buildroot,
-  Termux), or only the sha256 recorded at download.
+- Where upstream publishes neither, the line says so and names what the pin rests on, for example the GitHub
+  release asset digest, a signed git tag or commit, the Go checksum database, a distribution's pin of the same file
+  (a Debian `.dsc`, Alpine, buildroot, Termux), or only the sha256 recorded at download.
 - The fingerprints are repeated per tool below.
 
 ## Netfilter
