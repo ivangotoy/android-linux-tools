@@ -1431,8 +1431,8 @@ Sources checked (nmap, nping and NSE surveyed on 2026-11-09):
 | Zackptg5 | nmap 7.93 |
 
 Chosen approach:
-- `LINKAGE=dynamic`, `DEPS="libpcap openssl"`. ncat is built as in v2.3 from a copy of the patched tree:
-  `configure_std --with-libpcap=$DEPROOT --without-openssl --without-liblua --without-libssh2 --without-libz
+- `LINKAGE=dynamic`, `DEPS="libpcap openssl"`. ncat is built from a copy of the patched tree:
+  `configure_std --with-libpcap=$DEPROOT --with-openssl=$DEPROOT --without-liblua --without-libssh2 --without-libz
   --without-zenmap --without-ndiff --without-nping --without-nmap-update --with-libpcre=included`, `make build-ncat`.
 - nmap and nping: `configure_std --datadir=/system/etc/android-linux-tools/share --with-libpcap=$DEPROOT
   --with-openssl=$DEPROOT --with-liblua=included --with-libz --without-libssh2 --with-libpcre=included
@@ -1461,7 +1461,13 @@ Why:
 - libssh2 is left out (only the ssh-* brute/auth NSE scripts need it).
 - Android has no `/bin/sh` and no `/tmp` (ncat), libdnet and nping do not compile against bionic/libc++ unpatched,
   and there is no resolv.conf for mass_dns. Termux points mass_dns at its own resolv.conf instead.
-- ncat keeps its v2.3 configuration (no OpenSSL), so the nmap change does not alter it.
+- ncat links the static OpenSSL too (since v2.9-r12; before, it kept its v2.3 configuration without OpenSSL):
+  `--ssl`, `--ssl-verify`, `--ssl-cert`/`--ssl-key` and HTTP Digest proxy authentication. `--with-openssl=DIR`
+  skips ncat's header and library probes (`ncat/configure.ac:66`), so a missing OpenSSL fails the link instead
+  of building without it. `ssl_load_default_ca_certs()` loads OpenSSL's default verify paths (the module's
+  `$ALTDIR/etc/ssl/cert.pem`) and then tries ncat's own `ca-bundle.crt` under `NCAT_DATADIR`; that bundle is
+  not shipped (as OpenWrt's 030-ncat-drop-ca-bundle), and its caller ignores the failed second load
+  (`ncat/ncat_connect.c:166`). Lua (`--lua-exec`) stays off.
 
 ### iftop 1.0pre4 (dynamic)
 Sources checked:

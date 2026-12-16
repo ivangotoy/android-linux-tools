@@ -488,14 +488,16 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - TLS/CA: curl uses mbedTLS 3.6 LTS with the Mozilla bundle from curl.se (pinned by sha256) as
   `$ALTDIR/etc/ssl/cert.pem`; the wrapper also passes `--capath /system/etc/security/cacerts` (or the conscrypt
   apex store) when present. mbedTLS loads every file of the directory, which works with Android's old-style
-  hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, socat (`OPENSSL:host:port`, `OPENSSL-LISTEN:port`)
-  and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the default CA file
-  (`dig +tls`; `openssl s_client` and socat's `OPENSSL:` address verify against it by default)
-  and `$ALTDIR/etc/ssl/openssl.cnf` as the default configuration (`OPENSSL_CONF` overrides it).
+  hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
+  `OPENSSL-LISTEN:port`) and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the
+  default CA file (`dig +tls`, `ncat --ssl-verify`; `openssl s_client` and socat's `OPENSSL:` address verify
+  against it by default) and `$ALTDIR/etc/ssl/openssl.cnf` as the default configuration (`OPENSSL_CONF` overrides
+  it).
 - nmap: built with NSE (nmap's bundled Lua), OpenSSL and zlib, without libssh2. Its data directory is compiled in
   as `$ALTDIR/share/nmap`, so no `--datadir` is needed. Host names resolve through netd; nmap's own reverse-DNS
   resolver uses the active network's DNS servers (`ALT_DNS_SERVERS`, exported by the wrapper as for dig/host)
-  because Android has no resolv.conf. `ncat` is built as before, without OpenSSL and Lua.
+  because Android has no resolv.conf. `ncat` has OpenSSL (`--ssl`, `--ssl-verify` against `$ALTDIR/etc/ssl/cert.pem`,
+  HTTP Digest proxy authentication) and no Lua (`--lua-exec`).
 - dropbear: nothing starts it. Host keys, the pid file and `authorized_keys` (for every user) are in `/data/local/dropbear/`; as root without `-r` the `dropbear` wrapper creates that directory (mode 700) and passes `-R`, so host keys are generated on the first connection.
   Only public-key authentication is built in (no password login: Android has no shadow/crypt); the login shell
   is `/system/bin/sh` and the session `PATH` is bionic's default (`/product/bin:...:/system/bin:...`).

@@ -16,12 +16,13 @@ build() {
   cp liblinear/COPYRIGHT LICENSE.liblinear-COPYRIGHT
   cp docs/licenses/Lua-license.txt LICENSE.liblua-Lua-license.txt
   cp docs/3rd-party-licenses.txt LICENSE.3rd-party-licenses.txt
-  # ncat as in v2.3: its own copy of the tree, configured without OpenSSL and Lua
+  # ncat: its own copy of the tree, configured with the OpenSSL of the openssl recipe (--ssl, --ssl-verify against
+  # OpenSSL's default CA file, the module's cert.pem; HTTP Digest proxy authentication) and without Lua
   rm -rf "../nmap-ncat-$VERSION"
   cp -a . "../nmap-ncat-$VERSION"
   (
     cd "../nmap-ncat-$VERSION"
-    configure_std --with-libpcap="$DEPROOT" --without-openssl --without-liblua --without-libssh2 --without-libz \
+    configure_std --with-libpcap="$DEPROOT" --with-openssl="$DEPROOT" --without-liblua --without-libssh2 --without-libz \
       --without-zenmap --without-ndiff --without-nping --without-nmap-update --with-libpcre=included
     make -j"$JOBS" build-ncat
     install_bin ncat/ncat ncat

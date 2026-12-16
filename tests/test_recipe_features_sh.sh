@@ -6,12 +6,14 @@
 h=$(alt_scratch) || exit 2
 mkdir -p "$h/bin"
 # stub programs: log "<name> <args>" (cargo also the PCRE2_SYS_STATIC it sees); cargo tree prints $ALT_CRATES as
-# cargo tree --format '{p}|{l}' does; rustc --print sysroot prints $ALT_SYSROOT
+# cargo tree --format '{p}|{l}' does; rustc --print sysroot prints $ALT_SYSROOT; make DESTDIR=X makes X$ALT_MKDIR
 for c in make cargo rustc autoreconf; do
   cat > "$h/bin/$c" <<'EOF'
 #!/bin/sh
 n=$(basename "$0")
 echo "$n $* PCRE2_SYS_STATIC=${PCRE2_SYS_STATIC-unset}" >> "$ALT_CALLS"
+# make install into DESTDIR=X: create X$ALT_MKDIR, the directory build() copies out of the install
+for a in "$@"; do case "$a" in DESTDIR=*) [ -z "${ALT_MKDIR:-}" ] || mkdir -p "${a#DESTDIR=}$ALT_MKDIR" ;; esac; done
 case "$n $1" in
   "cargo tree") for c in $ALT_CRATES; do echo "$c|MIT"; done ;;
   "rustc --print") echo "$ALT_SYSROOT" ;;
@@ -77,6 +79,23 @@ for c in with without; do
     *) bad "socat ($c): $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps socat)" ;;
   esac
 done
+
+# ncat: --ssl with the openssl recipe. nmap.sh configures twice (ncat in a copy of the tree, then nmap and nping,
+# which already had OpenSSL): the ncat call is the one with --without-nping
+d=$h/nmap; mkdir -p "$d/src/libpcre" "$d/src/libdnet-stripped" "$d/src/liblinear" "$d/src/docs/licenses"
+for f in libpcre/LICENCE.md libdnet-stripped/LICENSE liblinear/COPYRIGHT docs/licenses/Lua-license.txt docs/3rd-party-licenses.txt; do
+  echo text > "$d/src/$f"
+done
+out=$(ALT_MKDIR=/system/etc/android-linux-tools/share/nmap frun nmap "$d")
+cfg=$(grep '^configure_std .*--without-nping' "$d/calls" 2>/dev/null || :)
+case "$out|$cfg" in
+  *rc=0\|*--with-openssl=/deproot\ *)
+    case "$cfg" in
+      *--without-openssl*) bad "ncat: configure also gets --without-openssl: $cfg" ;;
+      *) ok "ncat: its configure takes OpenSSL from the private sysroot (--with-openssl=DIR)" ;;
+    esac ;;
+  *) bad "ncat: no OpenSSL: $(echo "$out" | tail -n 2 | tr '\n' ' ') ncat configure: $cfg" ;;
+esac
 
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]
