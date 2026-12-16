@@ -2,6 +2,17 @@
 
 Newest release first. Releases before v2.9-r1: README.md, section History.
 
+- v2.9-r12: same programs as v2.9-r11; 22 recipes rebuilt (strace, socat, nmap, rsync, ripgrep, sqlite, the new
+  libedit library, ncurses and its dependants). strace has `-k` (stack traces, libdw and libelf of elfutils); socat
+  has TLS (`OPENSSL:`, `OPENSSL-LISTEN:`) and ncat `--ssl`/`--ssl-verify`, both with the OpenSSL of the openssl
+  recipe; `share/terminfo` adds alacritty, foot, kitty, ghostty, st-256color, konsole-256color, gnome-256color,
+  putty-256color, iterm2, wezterm, tmux-direct and screen.xterm-256color and drops rxvt-unicode and
+  rxvt-unicode-256color, which ncurses 6.6 never had, and the ncurses build stops on a listed entry tic did not
+  write; rsync has xattrs (`-X`) and zstd/lz4 compression; ripgrep has the PCRE2 engine (`-P`, PCRE2 10.46 bundled
+  by pcre2-sys, its notices in `LICENSE.pcre2-source-notices`); the sqlite3 shell has line editing, history and
+  completion with libedit 20260512-3.1 (static, BSD, with ncurses); the release script merges a main that moved
+  while the release was being published and pushes again; `tests/run.sh [TREE] NAME...` runs only the named test
+  files.
 - v2.9-r11: same programs as v2.9-r10, all rebuilt: `ndk/build.sh`, which every recipe's build depends on, names
   all nine licence file patterns it looks for in its "NO LICENCE FILE" message; the `ndk/tools.tsv` note on the
   `dnsenv` flag names nslookup, delv and nsupdate too; the README Files list names `ndk/lib/api-site.py` and the

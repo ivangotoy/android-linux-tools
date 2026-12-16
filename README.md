@@ -916,6 +916,17 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   `ndk/REFERENCES.md` names every recipe that uses ncurses, OpenSSL, libelf, liblzma, libcap, libzstd, liblz4 and
   libuuid; tests of the vimrc's full-path swap file names, of a release whose `.sha256` file does not match the
   ZIP, and of the licence message.
+- v2.9-r12: same programs as v2.9-r11; 22 recipes rebuilt (strace, socat, nmap, rsync, ripgrep, sqlite, the new
+  libedit library, ncurses and its dependants). strace has `-k` (stack traces, libdw and libelf of elfutils); socat
+  has TLS (`OPENSSL:`, `OPENSSL-LISTEN:`) and ncat `--ssl`/`--ssl-verify`, both with the OpenSSL of the openssl
+  recipe; `share/terminfo` adds alacritty, foot, kitty, ghostty, st-256color, konsole-256color, gnome-256color,
+  putty-256color, iterm2, wezterm, tmux-direct and screen.xterm-256color and drops rxvt-unicode and
+  rxvt-unicode-256color, which ncurses 6.6 never had, and the ncurses build stops on a listed entry tic did not
+  write; rsync has xattrs (`-X`) and zstd/lz4 compression; ripgrep has the PCRE2 engine (`-P`, PCRE2 10.46 bundled
+  by pcre2-sys, its notices in `LICENSE.pcre2-source-notices`); the sqlite3 shell has line editing, history and
+  completion with libedit 20260512-3.1 (static, BSD, with ncurses); the release script merges a main that moved
+  while the release was being published and pushes again; `tests/run.sh [TREE] NAME...` runs only the named test
+  files.
 
 ## Licences
 
