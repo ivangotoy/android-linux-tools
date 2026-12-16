@@ -12,9 +12,10 @@ build() {
   # the LGPL text (COPYING points to this file, whose name ndk/build.sh does not collect)
   cp LGPL-2.1-or-later LICENSE.LGPL-2.1-or-later
   # -k/--stack-trace with libdw: libdw.a and its headers are in libdw/ of the elfutils package (only perf and strace
-  # name it); the static link also needs libelf (in lib/) and zlib
+  # name it); the static link also needs libelf (in lib/) and zlib. --with-libdw=DIR puts -L DIR/lib only into
+  # strace_LDFLAGS, while the disable_ptrace* programs link strace_LDADD (with -ldw) without it: LDFLAGS for all
   configure_std --enable-mpers=no --disable-gcc-Werror --with-libdw="$DEPROOT/libdw" libdw_LIBS="-lelf -lz" \
-    --without-libunwind --without-libiberty
+    LDFLAGS="$LDFLAGS -L$DEPROOT/libdw/lib" --without-libunwind --without-libiberty
   make -j"$JOBS"
   install_bin src/strace strace
 }

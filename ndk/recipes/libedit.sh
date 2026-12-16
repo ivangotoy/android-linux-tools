@@ -13,8 +13,10 @@ build() {
   # licence notices that exist only in the headers of compiled files (REFERENCES.md), into LICENSE.source-notices
   alt_source_notices LICENSE.source-notices src/chartype.c src/eln.c src/filecomplete.c src/literal.c src/readline.c \
     src/read.h src/reallocarr.c src/vis.c
-  # as Termux: bionic does not define __STDC_ISO_10646__ (chartype.h requires it) or NBBY
-  CFLAGS="$CFLAGS -D__STDC_ISO_10646__=201103L -DNBBY=CHAR_BIT" configure_std --disable-examples
+  # as Termux: bionic does not define __STDC_ISO_10646__ (chartype.h requires it) or NBBY. HAVE_WCSDUP: wcsdup.c
+  # tests it before it includes config.h, so it would define a second wcsdup next to bionic's (libc.a: duplicate
+  # symbol in the static sqlite3 link)
+  configure_std --disable-examples CFLAGS="$CFLAGS -D__STDC_ISO_10646__=201103L -DNBBY=CHAR_BIT -DHAVE_WCSDUP=1"
   make -j"$JOBS" -C src
   # libedit.a, histedit.h and editline/readline.h for dependants (sqlite)
   install_lib -C src install

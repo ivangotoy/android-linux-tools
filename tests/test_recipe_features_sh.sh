@@ -54,10 +54,10 @@ d=$h/strace; mkdir -p "$d/src"; : > "$d/src/LGPL-2.1-or-later"
 out=$(frun strace "$d")
 cfg=$(grep '^configure_std ' "$d/calls" 2>/dev/null || :)
 case "$out|$cfg|$(deps strace)" in
-  *rc=0\|*--with-libdw=/deproot/libdw\ *"libdw_LIBS=-lelf -lz"*\|*" elfutils "*)
+  *rc=0\|*--with-libdw=/deproot/libdw\ *"libdw_LIBS=-lelf -lz"*"LDFLAGS= -L/deproot/libdw/lib"*\|*" elfutils "*)
     case "$cfg" in
       *--without-libdw*) bad "strace: configure gets --without-libdw as well: $cfg" ;;
-      *) ok "strace: configure asks for libdw from the elfutils package (libdw/, with -lelf -lz); DEPS has elfutils" ;;
+      *) ok "strace: configure asks for libdw from the elfutils package (libdw/, with -lelf -lz, -L for every link); DEPS has elfutils" ;;
     esac ;;
   *) bad "strace: no libdw stack tracing: $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps strace)" ;;
 esac
@@ -189,6 +189,16 @@ case "$out|$shell|$(deps sqlite)" in
       *) ok "sqlite: the sqlite3 shell is built with libedit (DEPS libedit), sqldiff and sqlite3_rsync without" ;;
     esac ;;
   *) bad "sqlite: $(echo "$out" | tail -n 2 | tr '\n' ' ') shell: $shell DEPS:$(deps sqlite)" ;;
+esac
+
+# libedit: configure gets HAVE_WCSDUP (wcsdup.c tests it before including config.h: a second wcsdup next to bionic's)
+d=$h/libedit; mkdir -p "$d/src/src"
+for f in chartype.c eln.c filecomplete.c literal.c readline.c read.h reallocarr.c vis.c; do : > "$d/src/src/$f"; done
+out=$(ALT_MKDIR=/usr/lib frun libedit "$d")
+cfg=$(grep '^configure_std ' "$d/calls" 2>/dev/null || :)
+case "$out|$cfg|$(deps libedit)" in
+  *rc=0\|*CFLAGS=*-DHAVE_WCSDUP=1*\|*" ncurses "*) ok "libedit: configure gets -DHAVE_WCSDUP=1 (no second wcsdup); DEPS ncurses" ;;
+  *) bad "libedit: $(echo "$out" | tail -n 2 | tr '\n' ' ') configure: $cfg DEPS:$(deps libedit)" ;;
 esac
 
 rm -rf "$h"

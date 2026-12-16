@@ -944,7 +944,9 @@ Sources checked:
 | GitHub search "strace android ndk static" | no results |
 
 Chosen approach: `configure_std --enable-mpers=no --disable-gcc-Werror --with-libdw="$DEPROOT/libdw"
-libdw_LIBS="-lelf -lz" --without-libunwind --without-libiberty`, then `make`; `DEPS="elfutils"`. Static, since strace does no DNS. Patch
+libdw_LIBS="-lelf -lz" LDFLAGS="$LDFLAGS -L$DEPROOT/libdw/lib" --without-libunwind --without-libiberty`, then
+`make`; `DEPS="elfutils"` (`--with-libdw=DIR` adds `-L DIR/lib` only to `strace_LDFLAGS`, but the
+`disable_ptrace*` programs link the same `-ldw` without it, so LDFLAGS carries it). Static, since strace does no DNS. Patch
 `0001-bundled-uapi-in-h-bionic-from-termux.patch`: Termux `bundled-linux-include-uapi-linux-in.h.patch` at
 bcea3c14, unchanged. It makes the bundled `<linux/in.h>` use bionic's `<bits/in_addr.h>`; without it,
 `<arpa/inet.h>` fails with "unknown type name in_addr_t". CHECKSUM_SOURCE: GitHub release `.asc`, Dmitry V. Levin
@@ -1276,7 +1278,7 @@ Sources checked:
 | Debian libedit 3.1-20260512-1 | orig.tar.gz with the same sha256 (Ubuntu's listing) |
 | buildroot package/libedit | selects ncurses; needs wchar |
 
-Chosen approach: `configure_std --disable-examples` with Termux's two defines added to `CFLAGS`, `make -C src`,
+Chosen approach: `configure_std --disable-examples` with Termux's two defines and `-DHAVE_WCSDUP=1` added to `CFLAGS`, `make -C src`,
 `install_lib -C src install` (`libedit.a`, `histedit.h`, `editline/readline.h`). `DEPS="ncurses"`. Static. No
 patches. URL: `https://snapshot.debian.org/file/b2ccdbec187a5ad4338ff6f75f8a190fdabe2c5f`, the Debian orig.tar.gz
 by its content address (as the Dockerfile fetches bc), saved as `libedit-20260512-3.1.tar.gz`. CHECKSUM_SOURCE:
@@ -1284,12 +1286,15 @@ none upstream; the sha256 equals Termux's pin of the upstream tarball.
 
 Why:
 - bionic defines neither `__STDC_ISO_10646__` (chartype.h stops without it) nor `NBBY`; Termux adds both.
+- `HAVE_WCSDUP`: wcsdup.c tests it before it includes config.h, so configure's result never reaches it and it
+  defines `wcsdup` next to bionic's; the static sqlite3 link then fails with a duplicate symbol (seen in the first
+  v2.9-r12 run). Termux links libedit as a shared library, where the copy goes unnoticed.
 - Termux's patches are not applied. They change run-time paths, not the build: sqlite3 calls neither
   `history_truncate_file` nor user-name completion (its completion function sets `rl_attempted_completion_over`),
   and vi mode's `v` (edit the line in `$EDITOR`) fails to make its `/tmp` file on Android instead of running.
 - bionic (API 35) has no `vis`, `unvis` or `reallocarr`, so libedit's own vis.c, unvis.c and reallocarr.c are
   compiled; it has `strlcpy`, `strlcat`, `getline` and `wcsdup`, so strlcpy.c, strlcat.c (ISC) and getline.c are not
-  built and wcsdup.c compiles to nothing.
+  built and wcsdup.c compiles to nothing (with `-DHAVE_WCSDUP=1`, below).
 - Licence: COPYING is the BSD-3-Clause text of the University of California. The compiled files with other holders
   (The NetBSD Foundation: chartype.c, eln.c, filecomplete.c, literal.c, readline.c, read.h, vis.c; Joerg
   Sonnenberger: reallocarr.c; all BSD-2-Clause) go to `LICENSE.source-notices`.
