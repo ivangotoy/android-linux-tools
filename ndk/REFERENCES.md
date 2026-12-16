@@ -1288,7 +1288,7 @@ Why:
 - bionic defines neither `__STDC_ISO_10646__` (chartype.h stops without it) nor `NBBY`; Termux adds both.
 - `HAVE_WCSDUP`: wcsdup.c tests it before it includes config.h, so configure's result never reaches it and it
   defines `wcsdup` next to bionic's; the static sqlite3 link then fails with a duplicate symbol (seen in the first
-  v2.9-r12 run). Termux links libedit as a shared library, where the copy goes unnoticed.
+  v2.9-r12 run).
 - Termux's patches are not applied. They change run-time paths, not the build: sqlite3 calls neither
   `history_truncate_file` nor user-name completion (its completion function sets `rl_attempted_completion_over`),
   and vi mode's `v` (edit the line in `$EDITOR`) fails to make its `/tmp` file on Android instead of running.
