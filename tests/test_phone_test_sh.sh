@@ -245,7 +245,7 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
   + [(t, '-V', '%s (erofs-utils) 1.9.4' % t, 0) for t in ('mkfs.erofs', 'fsck.erofs', 'dump.erofs')] + [
     ('mksquashfs', '-version', 'mksquashfs version 4.7.5 (2026/03/01)', 0),
     ('unsquashfs', '-version', 'unsquashfs version 4.7.5 (2026/03/01)', 0),
-    ('fatrace', '-h', 'Usage: fatrace [options...] ', 0),
+    ('fatrace', '-h', 'Usage: fatrace [options...] [--] [DIR...]', 0),
     ('ecapture', '--version', 'ecapture version:\tecap_android_arm64:v2.10.0:6.18.62', 0),
     ('zip', '-h', 'Copyright (c) 1990-2008 Info-ZIP - Type \'zip "-L"\' for software license.\nZip 3.0 (July 5th 2008). Usage:', 0),
     ('unzip', '', 'UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by C. Spieler.  Send', 0),

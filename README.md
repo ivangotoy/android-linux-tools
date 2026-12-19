@@ -272,7 +272,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `dump.erofs` | erofs-utils | 1.9.4 | static | 896 | MIT AND (GPL-2.0-or-later OR MIT) |
 | `mksquashfs` | squashfs-tools | 4.7.5 | static | 1271 | GPL-2.0-or-later |
 | `unsquashfs` | squashfs-tools | 4.7.5 | static | 1092 | GPL-2.0-or-later |
-| `fatrace` | fatrace | 0.19.1 | static | 321 | GPL-3.0-or-later |
+| `fatrace` | fatrace | 0.20.0 | static | 321 | GPL-3.0-or-later |
 | `ecapture` | ecapture | 2.10.0 | static | 19181 | Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND MPL-2.0 AND LicenseRef-ecapture_decryptor |
 | `nsenter-ng` | util-linux | 2.42.4 | static | 318 (=nsenter) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `unshare-ng` | util-linux | 2.42.4 | static | 330 (=unshare) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
@@ -558,7 +558,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   file to `$HOME` first, so where `HOME` is not writable (root's is often `/`) pass `-recovery-path DIR`. bionic has
   no thread cancellation: when an append is interrupted twice or fails, the restore of the original image can hang;
   `mksquashfs dummy IMAGE -recover RECOVERY-FILE` restores it from the recovery file. dtc 1.8.1 with `fdtdump`, `fdtget`, `fdtput`,
-  `fdtoverlay` (no YAML output). fatrace 0.19.1 reports file access events system-wide (fanotify, root).
+  `fdtoverlay` (no YAML output). fatrace 0.20.0 reports file access events system-wide (fanotify, root).
 - exFAT and FAT: exfatprogs 1.4.5 (`mkfs.exfat`, `fsck.exfat`, `tune.exfat`, `exfatlabel`, `dump.exfat`; mkfs.exfat
   looks for an existing filesystem or partition table with util-linux's libblkid) and dosfstools 4.2 (`mkfs.fat`,
   `fsck.fat`, `fatlabel`, and `mkfs.vfat`, `mkfs.msdos`, `fsck.vfat` as the same programs under their legacy

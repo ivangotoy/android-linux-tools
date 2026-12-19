@@ -2154,9 +2154,9 @@ interrupted append cancels busy workers, a thread can end while holding a lock a
 signature (tag `4.7.5` is an unsigned tag object, commit `708c59ae80853b0845017c33b42e56061cc546cd`); the sha256
 equals the GitHub release asset digest.
 
-### fatrace 0.19.1 (static)
-Chosen approach: GitHub tag archive (tag object `febf47e0570108dff0894661ae8c39a8db97ad25` with a GitHub-verified
-signature, commit `62bd8e6d7ad7f112b37a8d5fe3dbb88c13b34844`). bionic has no `<sys/fanotify.h>`: the recipe writes
+### fatrace 0.20.0 (static)
+Chosen approach: GitHub tag archive (tag object `35430b795e952aa2877f56838aecc8fbee254de5` with a GitHub-verified
+signature, commit `793b81894ee442d5b1c8fdeb1270ecd4e41b32c4`). bionic has no `<sys/fanotify.h>`: the recipe writes
 `compat/sys/fanotify.h` (the uapi `<linux/fanotify.h>`, syscall wrappers for `fanotify_init`, `fanotify_mark` and
 `open_by_handle_at`, and glibc's `struct file_handle`), `make CC CFLAGS="... -I$PWD/compat -Wall" LDFLAGS fatrace`
 (upstream's `-Werror` dropped). No patches.

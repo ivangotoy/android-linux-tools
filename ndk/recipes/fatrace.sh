@@ -1,9 +1,9 @@
 # fatrace: system-wide file access events (fanotify)
-VERSION=0.19.1
+VERSION=0.20.0
 URL=https://github.com/martinpitt/fatrace/archive/refs/tags/$VERSION.tar.gz
 TARBALL=fatrace-$VERSION.tar.gz
-SHA256=fd8f143f4e162d36c8ae29c51b32d315415447829c81091e3bb86b326051c77c
-CHECKSUM_SOURCE="tag $VERSION (tag object febf47e0570108dff0894661ae8c39a8db97ad25, GitHub-verified signature) -> commit 62bd8e6d7ad7f112b37a8d5fe3dbb88c13b34844; GitHub tag archive, sha256 recorded at pin time"
+SHA256=242d17dbb7695b1011d97bd856f0756043e6ad73470d38aa0ae69a1df7a490eb
+CHECKSUM_SOURCE="tag $VERSION (tag object 35430b795e952aa2877f56838aecc8fbee254de5, GitHub-verified signature) -> commit 793b81894ee442d5b1c8fdeb1270ecd4e41b32c4; GitHub tag archive, sha256 recorded at pin time"
 LICENSE=GPL-3.0-or-later
 build() {
   # bionic has no <sys/fanotify.h>: the uapi header plus syscall wrappers for fanotify_init, fanotify_mark and
