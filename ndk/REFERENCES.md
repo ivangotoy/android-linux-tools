@@ -1353,7 +1353,7 @@ Why:
   `libzstd.pc` into the build prefix (`install-static install-includes install-pc`), used by android-tools,
   erofs-utils, perf, rsync (since v2.9-r12), squashfs-tools and trace-cmd; the program is unchanged.
 
-### xz 5.8.4 (xz, unxz, xzcat)
+### xz 5.8.5 (xz, unxz, xzcat)
 Sources checked:
 | Source | Observed |
 |---|---|

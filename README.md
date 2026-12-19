@@ -209,9 +209,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `zstd` | zstd | 1.6.0 | static | 898 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `unzstd` | zstd | 1.6.0 | static | 898 (=zstd `-d`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `zstdcat` | zstd | 1.6.0 | static | 898 (=zstd `-dcf`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
-| `xz` | xz | 5.8.4 | static | 803 | 0BSD AND GPL-2.0-or-later |
-| `unxz` | xz | 5.8.4 | static | 803 (=xz `-d`) | 0BSD AND GPL-2.0-or-later |
-| `xzcat` | xz | 5.8.4 | static | 803 (=xz `-dc`) | 0BSD AND GPL-2.0-or-later |
+| `xz` | xz | 5.8.5 | static | 803 | 0BSD AND GPL-2.0-or-later |
+| `unxz` | xz | 5.8.5 | static | 803 (=xz `-d`) | 0BSD AND GPL-2.0-or-later |
+| `xzcat` | xz | 5.8.5 | static | 803 (=xz `-dc`) | 0BSD AND GPL-2.0-or-later |
 | `lz4` | lz4 | 1.11.1 | static | 450 | BSD-2-Clause AND GPL-2.0-or-later |
 | `unlz4` | lz4 | 1.11.1 | static | 450 (=lz4 `-d`) | BSD-2-Clause AND GPL-2.0-or-later |
 | `lz4cat` | lz4 | 1.11.1 | static | 450 (=lz4 `-dc`) | BSD-2-Clause AND GPL-2.0-or-later |
