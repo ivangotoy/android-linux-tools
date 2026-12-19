@@ -201,9 +201,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `mtr` | mtr | 0.97 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |
 | `socat` | socat | 1.8.1.3 | dynamic | 4551 | GPL-2.0-only WITH OpenSSL-Exception |
 | `htop` | htop | 3.5.3 | static | 1093 | GPL-2.0-or-later |
-| `iostat` | sysstat | 12.8.0 | static | 359 | GPL-2.0-or-later |
-| `pidstat` | sysstat | 12.8.0 | static | 405 | GPL-2.0-or-later |
-| `mpstat` | sysstat | 12.8.0 | static | 345 | GPL-2.0-or-later |
+| `iostat` | sysstat | 12.8.1 | static | 359 | GPL-2.0-or-later |
+| `pidstat` | sysstat | 12.8.1 | static | 405 | GPL-2.0-or-later |
+| `mpstat` | sysstat | 12.8.1 | static | 345 | GPL-2.0-or-later |
 | `sqlite3` | sqlite | 3.55.0 | static | 2714 | blessing |
 | `rsync` | rsync | 3.5.2 | dynamic | 992 | GPL-3.0-or-later AND MIT AND PostgreSQL AND Zlib |
 | `zstd` | zstd | 1.6.0 | static | 898 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
@@ -324,7 +324,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `eu-elfclassify` | elfutils | 0.197 | static | 402 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
 | `sqldiff` | sqlite | 3.55.0 | static | 1376 | blessing |
 | `sqlite3_rsync` | sqlite | 3.55.0 | static | 1375 | blessing |
-| `sar` | sysstat | 12.8.0 | static | 448 | GPL-2.0-or-later |
+| `sar` | sysstat | 12.8.1 | static | 448 | GPL-2.0-or-later |
 | `sqfstar` | squashfs-tools | 4.7.5 | static | 1271 | GPL-2.0-or-later |
 | `sqfscat` | squashfs-tools | 4.7.5 | static | 1092 | GPL-2.0-or-later |
 | `procan` | socat | 1.8.1.3 | dynamic | 36 | GPL-2.0-only WITH OpenSSL-Exception |

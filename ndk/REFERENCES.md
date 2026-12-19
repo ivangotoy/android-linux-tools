@@ -1630,7 +1630,7 @@ Why:
   `system = 'android'` is safe.
 - ping is not built, since Android ships its own. clockdiff is not built either.
 
-### sysstat 12.8.0 (iostat, pidstat, mpstat)
+### sysstat 12.8.1 (iostat, pidstat, mpstat)
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -1644,9 +1644,9 @@ Chosen approach:
 - `configure_std --disable-sensors --disable-pcp --disable-documentation --disable-stripping --disable-file-attr
   sa_lib_dir=/system/etc/android-linux-tools/libexec sa_dir=/data/local/var/log/sa conf_dir=/data/local/etc/sysconfig`,
   then `make iostat pidstat mpstat sar sadc` (sar and sadc since v2.6). Static. No patches.
-- The source is the `.tar.gz` (the survey listed the `.tar.xz`). CHECKSUM_SOURCE: the SHA1
-  `bf343509a2a5a8019e72191ed6858659b868af6e` published on sysstat.github.io/versions.html. It matches the
-  `.tar.gz`, and was verified at pin time.
+- The source is the `.tar.xz`. CHECKSUM_SOURCE: the SHA1 `a8edd9b13faac4c03cc30186b50ef379eab553cd`
+  published on sysstat.github.io/versions.html. It matches the `.tar.xz` (for 12.8.1 no published checksum covers
+  the `.tar.gz`), and was verified at pin time.
 
 Why:
 - A grep for bionic-missing functions found none.
@@ -1654,7 +1654,7 @@ Why:
   (`sa_lib_dir`, where sar finds `sadc`) without a patch.
 - iostat, mpstat and pidstat need no daemon. sar and sadc need collected data and were not built before v2.6 (see
   "More programs of recipes that already existed").
-- The `.tar.gz` is the file the only published checksum verifies.
+- The `.tar.xz` is the file the only published checksum verifies.
 
 ### e2fsprogs 1.47.4 (e2fsck-ng, mke2fs-ng, tune2fs-ng, resize2fs-ng)
 Sources checked:
@@ -2288,7 +2288,7 @@ and `ndk/tools.tsv` rows are new, except where noted.
   `1f452f4ec87773effe57e6cb21a437383b90837d4ad68873de3cecca3c193f0f` on sqlite.org/download.html, verified at pin
   time). Compiled as `main.mk` does: the tool source with the amalgamation (`RSYNC_OPT` for sqlite3_rsync). The
   zip's `LICENSE.md` (public-domain dedication) is shipped as the licence text; the autoconf tarball has none.
-- sysstat 12.8.0: `sar` and its collector `sadc`. sar starts `SADC_PATH` = `sa_lib_dir/sadc`; `sa_lib_dir` is now
+- sysstat 12.8.1: `sar` and its collector `sadc`. sar starts `SADC_PATH` = `sa_lib_dir/sadc`; `sa_lib_dir` is now
   `/system/etc/android-linux-tools/libexec`, and `sadc` is a libexec-only row.
 - squashfs-tools 4.7.5: `sqfstar`, `sqfscat` (upstream installs them as links to mksquashfs/unsquashfs; mode
   by `argv[0]`; hardlinks made at install). socat 1.8.1.3: `procan`, `filan`.

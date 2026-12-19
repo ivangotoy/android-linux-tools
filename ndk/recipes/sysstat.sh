@@ -1,7 +1,7 @@
-VERSION=12.8.0
-URL=https://sysstat.github.io/sysstat-packages/sysstat-$VERSION.tar.gz
-SHA256=4625dfddb04b357bb98341a4a4897c0d939c48ee1b67ae519dcc50a951b62c70
-CHECKSUM_SOURCE="SHA1 bf343509a2a5a8019e72191ed6858659b868af6e published on sysstat.github.io/versions.html (verified at pin time; it is the .tar.gz)"
+VERSION=12.8.1
+URL=https://sysstat.github.io/sysstat-packages/sysstat-$VERSION.tar.xz
+SHA256=d068da50bca2c7aa866d03d4d468dd902c2abb1292832ce3ed4e11366058ba57
+CHECKSUM_SOURCE="SHA1 a8edd9b13faac4c03cc30186b50ef379eab553cd published on sysstat.github.io/versions.html (verified at pin time; it is the .tar.xz)"
 LICENSE=GPL-2.0-or-later
 build() {
   configure_std --disable-sensors --disable-pcp --disable-documentation --disable-stripping --disable-file-attr \
