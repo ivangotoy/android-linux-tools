@@ -654,19 +654,19 @@ Why:
 - The survey suggested setting `MBEDTLS_THREADING_C/PTHREAD` as Termux and buildroot do. The recipe keeps the
   default config, since curl does not share an mbedTLS context across threads [I].
 
-### cacert 2026-11-05 (Mozilla CA bundle)
+### cacert 2026-12-03 (Mozilla CA bundle)
 Sources checked:
 | Source | Observed |
 |---|---|
-| curl.se/ca/cacert.pem | "Certificate data from Mozilla as of: Thu Nov 5 04:12:01 2026 GMT"; `cacert.pem.sha256` published |
+| curl.se/ca/cacert.pem | "Certificate data from Mozilla as of: Thu Dec  3 04:12:02 2026 GMT"; `cacert.pem.sha256` published |
 | Termux packages/ca-certificates (e14ba437) | 1:2026.11.05 from https://curl.se/ca/cacert-2026-11-05.pem, same sha256 |
 | AOSP platform/system/ca-certificates (45c7f199, 2025-02-10) | Android's own store, 149 `subject_hash_old` files |
 | AOSP external/conscrypt apex/ca-certificates | `cacerts_apex`; Conscrypt prefers /apex/com.android.conscrypt/cacerts |
 
-Chosen approach: download the immutable dated copy https://curl.se/ca/cacert-2026-11-05.pem (sha256
-`427c0642...97285`) and install it as `data/cacert.pem`. stage.py places it at `$ALTDIR/etc/ssl/cert.pem`
+Chosen approach: download the immutable dated copy https://curl.se/ca/cacert-2026-12-03.pem (sha256
+`e356a521...f2f12`) and install it as `data/cacert.pem`. stage.py places it at `$ALTDIR/etc/ssl/cert.pem`
 (module `system/etc/android-linux-tools/etc/ssl/cert.pem`).
-CHECKSUM_SOURCE: https://curl.se/ca/cacert.pem.sha256 (the same file as cacert.pem on 2026-11-05).
+CHECKSUM_SOURCE: https://curl.se/ca/cacert.pem.sha256 (the same file as cacert.pem on 2026-12-19).
 Licence text: the bundle has no licence file, so the recipe fetches the MPL-2.0 text from SPDX license-list-data
 by commit (tag v3.29.0 = 31ba1a50e5397e00a304dbadc76531740e89ee48, `text/MPL-2.0.txt`, sha256 `66a3107d...d5172`
 recorded at pin time; mozilla.org's index.txt is the same text except trailing spaces but is not versioned) and
