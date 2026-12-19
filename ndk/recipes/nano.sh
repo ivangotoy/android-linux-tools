@@ -1,6 +1,6 @@
-VERSION=9.3
+VERSION=9.4
 URL=https://www.nano-editor.org/dist/v9/nano-$VERSION.tar.xz
-SHA256=a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d
+SHA256=f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be
 CHECKSUM_SOURCE="detached signature $URL.asc, Benno Schulenberg key 168E6F4297BFD7A79AFD4496514BBE2EB8E1961F"
 LICENSE=GPL-3.0-or-later
 DEPS="ncurses"

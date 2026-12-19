@@ -1194,7 +1194,7 @@ Why:
 - libevent uses the autotools tarball rather than Termux's CMake build. epoll, eventfd, pipe2 and arc4random are
   all in bionic.
 
-### nano 9.3
+### nano 9.4
 Sources checked:
 | Source | Observed |
 |---|---|
