@@ -411,12 +411,12 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `rz-run` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-run`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
 | `rz-sign` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-sign`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
 | `rz-ar` | rizin | 0.9.1 | static | 53170 (=rizin `--blob-main=rz-ar`) | LGPL-3.0-only AND GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT AND NCSA AND CC0-1.0 AND ISC AND Zlib AND CC-PDDC |
-| `adb` | android-tools | 37.0.0p1 | dynamic | 5148 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `fastboot` | android-tools | 37.0.0p1 | dynamic | 1230 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `simg2img` | android-tools | 37.0.0p1 | dynamic | 67 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `img2simg` | android-tools | 37.0.0p1 | dynamic | 68 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `lpunpack` | android-tools | 37.0.0p1 | dynamic | 344 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `lpmake` | android-tools | 37.0.0p1 | dynamic | 389 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `adb` | android-tools | 37.0.1 | dynamic | 5148 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `fastboot` | android-tools | 37.0.1 | dynamic | 1230 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `simg2img` | android-tools | 37.0.1 | dynamic | 67 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `img2simg` | android-tools | 37.0.1 | dynamic | 68 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `lpunpack` | android-tools | 37.0.1 | dynamic | 344 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
+| `lpmake` | android-tools | 37.0.1 | dynamic | 389 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
 | `mkfs.exfat` | exfatprogs | 1.4.5 | static | 834 | GPL-2.0-or-later |
 | `fsck.exfat` | exfatprogs | 1.4.5 | static | 359 | GPL-2.0-or-later |
 | `tune.exfat` | exfatprogs | 1.4.5 | static | 314 | GPL-2.0-or-later |
@@ -656,7 +656,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - rizin 0.9.1: upstream's Android configuration, one static program with the bundled capstone, tree-sitter and
   compression libraries; `rz-bin`, `rz-asm`, `rz-hash`, `rz-diff`, `rz-find`, `rz-gg`, `rz-ax`, `rz-run`, `rz-sign`
   and `rz-ar` are commands that start it as that program. Data files are in `$ALTDIR/share/rizin`.
-- android-tools 37.0.0p1: `adb`, `fastboot`, `simg2img`, `img2simg`, `lpunpack`, `lpmake` from the AOSP sources in
+- android-tools 37.0.1: `adb`, `fastboot`, `simg2img`, `img2simg`, `lpunpack`, `lpmake` from the AOSP sources in
   the nmeum/android-tools CMake packaging, with its bundled libusb (usbfs, no udev), fmt and BoringSSL, and
   protobuf 3.21.12, brotli, PCRE2, lz4 and zstd from this tree. `adb` keeps its key pair in `$HOME/.android`. When
   `HOME` is unset or not writable, the wrapper sets `HOME=/data/local/android-linux-tools` (created 0700) for root

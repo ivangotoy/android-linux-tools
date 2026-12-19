@@ -2370,11 +2370,11 @@ NFSv4 mounting, which is the kernel's), `--disable-gss --disable-uuid --disable-
   (one copy per name before).
 - Dynamic: the server name is resolved with `getaddrinfo()`.
 
-### android-tools 37.0.0p1 (adb, fastboot, simg2img, img2simg, lpunpack, lpmake; dynamic)
+### android-tools 37.0.1 (adb, fastboot, simg2img, img2simg, lpunpack, lpmake; dynamic)
 | Source | Observed |
 |---|---|
 | nmeum/android-tools | CMake packaging of the AOSP platform-tools sources; the release tarball contains the vendored AOSP trees (already patched), BoringSSL, fmt and libusb; needs protobuf (with protoc), brotli, lz4, zstd, PCRE2 and `gtest/gtest_prod.h`; options `ANDROID_TOOLS_USE_BUNDLED_LIBUSB`, `ANDROID_TOOLS_USE_BUNDLED_FMT`, `ANDROID_TOOLS_ADB_ENABLE_MDNS` (Rust, default off) |
-| Termux packages/android-tools | the same 37.0.0p1 tarball (same sha256), `-DANDROID_TOOLS_USE_BUNDLED_LIBUSB=ON`, system abseil/protobuf/fmt, about 30 patches: `#undef __ANDROID__` or `#if 0` around platform-only code (liblog, libbase properties, liblp, libziparchive), lowered `__INTRODUCED_IN` levels in the vendored `android/log.h`, and a termux-usb device path in the USB code |
+| Termux packages/android-tools | the same 37.0.1 tarball (same sha256), `-DANDROID_TOOLS_USE_BUNDLED_LIBUSB=ON`, system abseil/protobuf/fmt, about 30 patches: `#undef __ANDROID__` or `#if 0` around platform-only code (liblog, libbase properties, liblp, libziparchive), lowered `__INTRODUCED_IN` levels in the vendored `android/log.h`, and a termux-usb device path in the USB code |
 | aports community/android-tools | 37.0.0_p1, system libusb, `-DANDROID_TOOLS_ADB_ENABLE_MDNS=ON` |
 | buildroot package/android-tools | the 4.2.2 Debian source, not comparable |
 
@@ -2384,13 +2384,18 @@ Chosen approach: the release tarball, the six programs as ninja targets, bundled
   same version is built with the builder's g++ and passed as `Protobuf_PROTOC_EXECUTABLE`. On Android protobuf logs
   through liblog; the two `__ANDROID__` blocks in `stubs/common.cc` and the `log` link line are disabled so that no
   `liblog.so` dependency appears. brotli 1.2.1 and PCRE2 10.50 (`brotli.sh`, `pcre2.sh`), lz4 and zstd from the
-  tree. googletest 1.17.0 is an extra source for the one header.
-- The AOSP sources treat `__ANDROID__` as "part of the platform image". Two patches select the host code paths
+  tree. googletest 1.18.0 is an extra source for the one header.
+- The AOSP sources treat `__ANDROID__` as "part of the platform image". Three patches select the host code paths
   where the platform variant cannot work in a stand-alone tool: 0001 liblog (default logger stderr instead of
   logd/pmsg, and the vendored header's API-37 annotation on a function that the static liblog itself defines; from
-  the Termux patches), 0002 libutils (`vndksupport/linker.h`) and liblp (`android_get_control_file`).
+  the Termux patches), 0002 libutils (`vndksupport/linker.h`) and liblp (`android_get_control_file`), 0003 adb
+  `transport.cpp` (since 37.0.1 it includes the platform adbd's generated aconfig header `com_android_adbd_flags.h`,
+  which is not in the tarball, under `__ANDROID__`; `&& !ADB_HOST` keeps the host adb, built with `ADB_HOST=1`, on
+  the path of every other host build; the same change as Termux's `vendor_adb_transport.cpp.patch`).
   `-DINCFS_SUPPORT_DISABLED=1`: libziparchive's incremental-fs signal handling needs the platform's incfs library.
   The Termux USB patches (for termux-usb) are not used: libusb opens the usbfs nodes directly.
+- Since 37.0.1 adb also links `vendor/libprocinfo`, which has no NOTICE or LICENSE file (Apache-2.0 headers
+  only); Apache-2.0 is already in the licence field and its text is in `adb/NOTICE`.
 - No `liblog.so`: the programs need `libc.so`, `libm.so`, `libdl.so` and `libz.so`. Dynamic because adb resolves
   host names (`adb connect`).
 - adb's key pair is in `$HOME/.android`; root's home directory is `/`. When `HOME` is unset or not writable the

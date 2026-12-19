@@ -1,12 +1,12 @@
 # android-tools: adb, fastboot, simg2img, img2simg, lpunpack, lpmake from the AOSP platform-tools sources in the
 # CMake packaging of nmeum/android-tools (vendored AOSP trees, BoringSSL, fmt and libusb in the release tarball)
-VERSION=37.0.0p1
+VERSION=37.0.1
 URL=https://github.com/nmeum/android-tools/releases/download/$VERSION/android-tools-$VERSION.tar.xz
-SHA256=2c6de1abe16b211c7d9f59276217e14fd9e0e18b20e331d3c84358f5dffd576e
+SHA256=bf9647dd9cdfebf9540765c075c002b4a562bae911d226ef47be4db38a37cc03
 # googletest: only the header gtest/gtest_prod.h (FRIEND_TEST declarations in AOSP headers); nothing is linked
-GTEST_VERSION=1.17.0
-EXTRA_SRCS=("https://github.com/google/googletest/releases/download/v$GTEST_VERSION/googletest-$GTEST_VERSION.tar.gz 65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c")
-CHECKSUM_SOURCE="no upstream signature; sha256 equals the GitHub release asset digest (tag $VERSION -> commit fc6d1ecca7fb40746f58699c566b25dac902f44c) and the pin of termux-packages packages/android-tools/build.sh; googletest $GTEST_VERSION: GitHub release asset, no upstream signature, sha256 recorded at pin time"
+GTEST_VERSION=1.18.0
+EXTRA_SRCS=("https://github.com/google/googletest/releases/download/v$GTEST_VERSION/googletest-$GTEST_VERSION.tar.gz 6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5")
+CHECKSUM_SOURCE="no upstream signature; sha256 equals the GitHub release asset digest (tag $VERSION -> commit 376103af28f505d73b3a7fceec21d3c3af549c43) and the pin of termux-packages packages/android-tools/build.sh; googletest $GTEST_VERSION: GitHub release asset, no upstream signature, sha256 equals the GitHub release asset digest"
 LICENSE="Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later"
 DEPS="protobuf brotli pcre2 lz4 zstd"
 # adb resolves host names (adb connect): system libc for netd DNS; every third-party library is linked statically,
