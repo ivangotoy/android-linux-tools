@@ -196,8 +196,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `findmnt` | util-linux | 2.42.4 | static | 1081 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `lscpu` | util-linux | 2.42.4 | static | 781 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `curl` | curl | 8.24.0 | dynamic | 1415 | curl AND ISC |
-| `dig` | bind | 9.20.30 | dynamic | 8165 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
-| `host` | bind | 9.20.30 | dynamic | 8133 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `dig` | bind | 9.20.32 | dynamic | 8165 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `host` | bind | 9.20.32 | dynamic | 8133 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `mtr` | mtr | 0.96 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |
 | `socat` | socat | 1.8.1.3 | dynamic | 4551 | GPL-2.0-only WITH OpenSSL-Exception |
 | `htop` | htop | 3.5.3 | static | 1093 | GPL-2.0-or-later |
@@ -308,9 +308,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `genl` | iproute2 | 7.3.0 | dynamic | 27 | GPL-2.0-or-later AND MIT |
 | `devlink` | iproute2 | 7.3.0 | dynamic | 166 | GPL-2.0-or-later AND MIT |
 | `rtmon` | iproute2 | 7.3.0 | dynamic | 14 | GPL-2.0-or-later AND MIT |
-| `nslookup` | bind | 9.20.30 | dynamic | 8135 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
-| `delv` | bind | 9.20.30 | dynamic | 8329 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
-| `nsupdate` | bind | 9.20.30 | dynamic | 8104 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `nslookup` | bind | 9.20.32 | dynamic | 8135 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `delv` | bind | 9.20.32 | dynamic | 8329 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
+| `nsupdate` | bind | 9.20.32 | dynamic | 8104 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `objcopy` | binutils | 2.47 | static | 1725 | GPL-3.0-or-later AND LGPL-2.1-or-later AND MIPS |
 | `strip` | binutils | 2.47 | static | 1524 | GPL-3.0-or-later AND LGPL-2.1-or-later AND MIPS |
 | `size` | binutils | 2.47 | static | 1496 | GPL-3.0-or-later AND LGPL-2.1-or-later AND MIPS |

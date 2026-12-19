@@ -1,7 +1,7 @@
 # BIND 9 dig, host, nslookup, delv and nsupdate (no named, no DoH)
-VERSION=9.20.30
+VERSION=9.20.32
 URL=https://downloads.isc.org/isc/bind9/$VERSION/bind-$VERSION.tar.xz
-SHA256=9e1443a40a72a30272cbc3196d020a6b2e26937111c83e59e101e82e1e3b4fef
+SHA256=309b1acdd82cf7da0d43c2d4b6d995a41f8764dec9df7f214acdd741199bbf3c
 CHECKSUM_SOURCE="detached signature $URL.asc, ISC code-signing key (Michal Nowak) D99CCEAF879747014F038D63182E23579462EFAA"
 LICENSE="MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause"
 DEPS="libuv liburcu openssl libcap"

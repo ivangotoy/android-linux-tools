@@ -800,7 +800,7 @@ verification) and `openssl.cnf` there the default configuration. The CLI is dyna
 and friends resolve host names. v2.3 used `no-apps no-ui-console`; the CLI needs the apps, and `ui-console` gives
 it passphrase prompts on the terminal.
 
-### BIND 9.20.30 (dig, host)
+### BIND 9.20.32 (dig, host)
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -810,7 +810,7 @@ Sources checked:
 | OpenWrt packages net/bind | 9.20.30 `--disable-geoip --with-openssl --without-lmdb --without-readline`, doh/jemalloc/gssapi toggles; deps libuv, liburcu |
 | Nix pkgs/by-name/bi/bind | 9.20.30 `--without-lmdb --enable-dnstap --with-libidn2`; dont-keep-configure-flags.patch |
 | Alpine main/bind | 9.20.30, shared (v1 bind-tools); APKBUILD not re-read (HTTP 403) |
-| ISC GitLab bind9 tag v9.20.30 | configure.ac, bin/dig/dighost.c, lib/dns/resconf.c read |
+| ISC GitLab bind9 tag v9.20.32 | configure.ac, bin/dig/dighost.c, lib/dns/resconf.c read |
 
 Chosen approach:
 - Deps: libuv, liburcu, openssl, libcap (static archives; configure requires libcap on `*-linux*`; the libcap
@@ -2266,7 +2266,7 @@ and `ndk/tools.tsv` rows are new, except where noted.
   `/data/local/android-linux-tools/tmp` (left unset if that directory cannot be made or used, never
   `/data/local/tmp`), for other users to the upstream file name under `$TMPDIR`. `ifstat -x`/`--extended` keeps one
   history file per statistics type upstream, so its wrapper leaves `IFSTAT_HISTORY` unset then.
-- BIND 9.20.30: `nslookup`, `delv`, `nsupdate`. `delv` needs the generated `bind.keys.h` (`make bind.keys.h` in the
+- BIND 9.20.32: `nslookup`, `delv`, `nsupdate`. `delv` needs the generated `bind.keys.h` (`make bind.keys.h` in the
   top directory). nslookup shares dighost.c with dig and uses `ALT_DNS_SERVERS` through patch 0002. delv and nsupdate
   read resolv.conf through `irs_resconf_load()` (lib/dns/resconf.c), which falls back to `::1`/`127.0.0.1`; patch
   0003 makes that fallback take the servers of `ALT_DNS_SERVERS` first. All three rows have the `dnsenv` flag.
