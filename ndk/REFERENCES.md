@@ -263,7 +263,7 @@ linked name in README Contents from its target.
 | iw | 1 | - | - |
 | ldns | 8 | ISC, BSD-2-Clause | - |
 | libevent | 5 | - | - |
-| libpcap | 62 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
+| libpcap | 63 | BSD-2-Clause, BSD-4-Clause, BSD-4-Clause-UC, BSD-4-Clause-Shortened | - |
 | libtirpc | 48 | BSD-2-Clause | - |
 | libedit | 8 | BSD-2-Clause | - |
 | liburcu | 6 | LicenseRef-Boehm-GC | `LICENSES/LicenseRef-Boehm-GC.txt` as `LICENSE.LicenseRef-Boehm-GC.txt` |
