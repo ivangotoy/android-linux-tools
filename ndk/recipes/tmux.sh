@@ -1,6 +1,6 @@
-VERSION=3.8
+VERSION=3.8a
 URL=https://github.com/tmux/tmux/releases/download/$VERSION/tmux-$VERSION.tar.gz
-SHA256=e79c699c7e949dccd0a4a125e17b8d1261e311b16979dbc8eb34542f3966d82e
+SHA256=fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9
 CHECKSUM_SOURCE="no upstream checksum or signature; sha256 equals the GitHub release asset digest"
 LICENSE="ISC AND BSD-2-Clause AND BSD-3-Clause"
 DEPS="libevent ncurses"

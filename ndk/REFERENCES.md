@@ -1159,7 +1159,7 @@ Why:
 - `-rdynamic` (Makefile.am) is left in. The survey judged it harmless with `-static` [I].
 - The survey's ncurses with built-in fallbacks was not used. See the phase-1 ncurses section.
 
-### libevent 2.1.13 and tmux 3.8
+### libevent 2.1.13 and tmux 3.8a
 Sources checked:
 | Source | Observed |
 |---|---|

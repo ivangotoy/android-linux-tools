@@ -224,7 +224,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `traceroute-ng` | traceroute | 2.1.6 | dynamic | 62 (=traceroute) | GPL-2.0-or-later |
 | `arping-ng` | iputils | 20250605 | dynamic | 17 (=arping) | BSD-3-Clause AND GPL-2.0-or-later |
 | `tracepath-ng` | iputils | 20250605 | dynamic | 13 (=tracepath) | BSD-3-Clause AND GPL-2.0-or-later |
-| `tmux` | tmux | 3.8 | static | 2014 | ISC AND BSD-2-Clause AND BSD-3-Clause |
+| `tmux` | tmux | 3.8a | static | 2014 | ISC AND BSD-2-Clause AND BSD-3-Clause |
 | `nano` | nano | 9.4 | static | 1330 | GPL-3.0-or-later |
 | `less` | less | 710 | static | 619 | GPL-3.0-or-later OR BSD-2-Clause |
 | `jq` | jq | 1.8.2 | static | 1144 | MIT |

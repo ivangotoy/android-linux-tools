@@ -27,7 +27,7 @@ PY
 cat > "$h/bin/tmux.stub" <<'SH'
 #!/bin/sh
 # tmux stand-in: -L NAME new-session creates the socket in $TMUX_TMPDIR/tmux-UID like tmux, kill-server removes it
-[ "$1" = -V ] && { echo "tmux 3.8"; exit 0; }
+[ "$1" = -V ] && { echo "tmux 3.8a"; exit 0; }
 [ "$1" = -L ] || exit 1
 d="$TMUX_TMPDIR/tmux-$(id -u)"; s="$d/$2"
 # like tmux (tmux.c make_label): create the socket directory, refuse a symlink or a directory of another uid
@@ -96,7 +96,7 @@ done
 mkdir -p "$h/sig"
 cat > "$h/sig/tmux.stub" <<'SH'
 #!/bin/sh
-[ "$1" = -V ] && { echo "tmux 3.8"; exit 0; }
+[ "$1" = -V ] && { echo "tmux 3.8a"; exit 0; }
 [ "$1" = -L ] || exit 1
 d="$TMUX_TMPDIR/tmux-$(id -u)"; s="$d/$2"
 # like tmux (tmux.c make_label): create the socket directory, refuse a symlink or a directory of another uid
