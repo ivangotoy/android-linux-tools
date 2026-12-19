@@ -447,7 +447,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
 | `perf` | perf | 6.18.67 | static | 5790 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT) |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1103 | GPL-2.0-only AND LGPL-2.1-only |
-| `stress-ng` | stress-ng | 0.22.02 | static | 3408 | GPL-2.0-or-later |
+| `stress-ng` | stress-ng | 0.22.03 | static | 3408 | GPL-2.0-or-later |
 | `arp-scan` | arp-scan | 1.10.0 | dynamic | 313 | GPL-3.0-or-later AND BSD-3-Clause |
 | `ngrep` | ngrep | 1.49.0 | dynamic | 582 | LicenseRef-ngrep |
 | `nethogs` | nethogs | 0.9.0 | static | 1423 | GPL-2.0-or-later |
@@ -620,7 +620,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `/var/run` pid file (Android has no `/var`). No libtraceevent plugins are shipped; trace-cmd looks for them in
   `$TRACEEVENT_PLUGIN_DIR` and `$HOME/.local/lib/traceevent/plugins` (`trace-cmd report -N` loads none). No
   libaudit (`trace-cmd profile` prints system call numbers) and no python bindings.
-- stress-ng 0.22.02 (`stress-ng`, static): upstream's static build. 73 stressors are built as stubs:
+- stress-ng 0.22.03 (`stress-ng`, static): upstream's static build. 73 stressors are built as stubs:
   `stress-ng --<name> 1` skips them with "stressor will be skipped, it is not implemented on this system" and the
   reason they were built without. stress-ng's probes for librt and pthread support fail on bionic (no `pthread_cancel()`, POSIX
   AIO or message queues); the reason of 30 stubs names librt or pthread support: `bad-ioctl`, `clock`, `close`,

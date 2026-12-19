@@ -2987,7 +2987,7 @@ Why:
 - No audit (no libaudit recipe; `trace-cmd profile` uses it to print system call names instead of numbers), no
   python bindings.
 
-### stress-ng 0.22.02 (static)
+### stress-ng 0.22.03 (static)
 | Source | Observed |
 |---|---|
 | AOSP | absent (the repository index has no stress-ng) |
@@ -2999,15 +2999,16 @@ Why:
 | buildroot package/stress-ng | 0.21.02, `PRESERVE_CFLAGS=1` |
 | nixpkgs stress-ng | 0.22.02, plain make |
 
-Chosen approach: the GitHub tag archive of the signed tag `V0.22.02` (tag object
-`e8e8443c56e7ea4054e4f12cbdff0ee195fd6120`, commit `e1a93515da37db1e1b0d07f6ed932c83b7cefd3d`, Colin Ian King key
+Chosen approach: the GitHub tag archive of the signed tag `V0.22.03` (tag object
+`38dc7ca1e261518c2413b7ba9b41356d83a00e3e`, commit `a1730eb8ba7b64485869684912a95b582f9ff376`, Colin Ian King key
 `7062DAA4F001B9C6616700CF68C287DFC6A80226`); the archive's files equal `git archive` of the tag. `make stress-ng
 STATIC=1 KERNEL=Linux PRESERVE_CFLAGS=1` with the NDK clang and the flags of `ndk/lib/env.sh` (`KERNEL` is pinned
 instead of the build host's `uname -s`; `SOURCE_DATE_EPOCH` replaces the build time). No dependencies: of the
 optional libraries that `Makefile.config` probes by linking, only the NDK's zlib (and libatomic) are found.
-- Patch 0001: on bionic, `struct ioctl_termios` of `stress-pty.c` and `stress-dev.c` is `struct termios`, which
-  bionic takes from the kernel's `asm/termbits.h` itself (the upstream rename of that header's struct would leave
-  one of the two names undefined).
+- Patch 0001: on bionic, `struct ioctl_termios` of `stress-dev.c` is `struct termios`, which bionic takes from
+  the kernel's `asm/termbits.h` itself (the upstream rename of that header's struct would leave `ioctl_termios`
+  undefined). `stress-pty.c` needed the same until 0.22.03 moved its termios ioctls to `core-ioctl.c` (upstream
+  commit 93b4efe3).
 - Patch 0002: the AF_UNIX socket names of the socket stressors (`core-net.c`; `sockfd`, and `sock`, `udp`, `dccp`
   with the unix domain) and of the syscall stressor's client socket are made in the temp-path instead of `/tmp`;
   a name longer than `sun_path` fails the socket stressors with a message (the syscall stressor's measurement of
