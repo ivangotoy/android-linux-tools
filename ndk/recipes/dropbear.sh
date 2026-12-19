@@ -1,7 +1,7 @@
 # dropbear (server, never started by the module), dbclient (also as ssh), dropbearkey, dropbearconvert, scp
-VERSION=2026.94
+VERSION=2026.95
 URL=https://matt.ucc.asn.au/dropbear/releases/dropbear-$VERSION.tar.bz2
-SHA256=e098034a843699200c8c977a991fff73159735bf795d5f72ef672c41a6b1ae81
+SHA256=931b8ed5e8f5493951af656bf0e52164e7cc49a073f8942fabb580472680ad36
 CHECKSUM_SOURCE="detached signature $URL.asc, Dropbear SSH Release Signing key F7347EF2EE2E07A267628CA944931494F29C6773"
 LICENSE="MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain"
 # dbclient and the server resolve host names (getaddrinfo/getnameinfo): link against the system libc for netd DNS

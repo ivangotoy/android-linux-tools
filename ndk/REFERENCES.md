@@ -1934,7 +1934,7 @@ used by the DFS cldap ping in `resolve_host`), not patched out. Many Android ker
 
 ## v2.4 additions
 
-### dropbear 2026.94 (dropbear, dbclient/ssh, scp, dropbearkey, dropbearconvert; dynamic)
+### dropbear 2026.95 (dropbear, dbclient/ssh, scp, dropbearkey, dropbearconvert; dynamic)
 Sources checked (2026-11-09):
 | Source | Observed |
 |---|---|
@@ -1957,7 +1957,8 @@ Chosen approach:
   dropbearkey dropbearconvert scp"`; separate programs, not the multi-call binary.
 - Patch `dropbear/0001-android-paths-shell-and-client-keys.patch` (written for this module, header lists each change):
   `authorized_keys` directory default (`-D`) `/data/local/dropbear` for every user; permission check of the file and
-  its directory only (`/data` is owned by system); login shell `/system/bin/sh` without /etc/shells; dbclient
+  its directory only (`/data` is owned by system; since 2026.95 upstream starts the check at failure, so the
+  Android block sets success first); login shell `/system/bin/sh` without /etc/shells; dbclient
   known_hosts and `id_dropbear` in `$HOME/.ssh`, or `/data/local/dropbear` when HOME is unset, `/` or not
   writable; a `getpass()` for bionic (client password and keyboard-interactive auth).
 - No gensignkey patch (Termux's gensignkey.c.patch at 4e132cc7, a `rename()` in place of `link()`, was applied

@@ -5,7 +5,8 @@ Why: Android has no home directories for its users (bionic's getpwnam() gives "/
 so upstream's checks of ~/.ssh/authorized_keys and of the login shell reject every login.
 - svr-runopts.c: the default authorized_keys directory (-D) is /data/local/dropbear for every user.
 - svr-authpubkey.c: check the authorized_keys file and its directory (owned by the user or root, not
-  group/other writable), not every path component up to "/".
+  group/other writable), not every path component up to "/". The 2026.95 rewrite of checkpubkeyperms() starts
+  ret at failure, so the Android block sets success first.
 - common-session.c, svr-auth.c: the login shell is /system/bin/sh and is accepted without /etc/shells.
 - dbutil.c, cli-kex.c, cli-runopts.c: dbclient keeps known_hosts and the default identity id_dropbear in
   $HOME/.ssh, or in /data/local/dropbear when HOME is unset, "/" or not writable.
@@ -51,7 +52,7 @@ upstream's ~/.ssh paths and uses termux-auth instead of getpass()/crypt().
  	if (!homedir) {
 --- a/src/cli-runopts.c
 +++ b/src/cli-runopts.c
-@@ -551,7 +551,17 @@
+@@ -556,7 +556,17 @@
  	   -i argument for multihop, so handle it later. */
  #if (DROPBEAR_CLI_PUBKEY_AUTH)
  	{
@@ -71,7 +72,7 @@ upstream's ~/.ssh paths and uses termux-auth instead of getpass()/crypt().
  }
 --- a/src/common-session.c
 +++ b/src/common-session.c
-@@ -672,7 +672,11 @@
+@@ -668,7 +668,11 @@
  	ses.authstate.pw_gid = pw->pw_gid;
  	ses.authstate.pw_name = m_strdup(pw->pw_name);
  	ses.authstate.pw_dir = m_strdup(pw->pw_dir);
@@ -185,13 +186,14 @@ upstream's ~/.ssh paths and uses termux-auth instead of getpass()/crypt().
  		TRACE(("test shell is '%s'", listshell))
 --- a/src/svr-authpubkey.c
 +++ b/src/svr-authpubkey.c
-@@ -581,6 +581,21 @@
+@@ -542,6 +542,22 @@
  
  	TRACE(("enter checkpubkeyperms"))
  
 +#ifdef __ANDROID__
 +	/* /data is owned by system (uid 1000), not root: check the authorized_keys file
 +	 * and the directory that contains it, not every path component */
++	ret = DROPBEAR_SUCCESS;
 +	if (checkfileperm(path) != DROPBEAR_SUCCESS) {
 +		ret = DROPBEAR_FAILURE;
 +	}
@@ -206,10 +208,10 @@ upstream's ~/.ssh paths and uses termux-auth instead of getpass()/crypt().
 +#endif
  	/* Walk back up path checking permissions, stopping at either homedir,
  	 * or root if the path is outside of the homedir. */
- 	while ((sep = strrchr(path, '/')) != NULL) {
+ 	while (1) {
 --- a/src/svr-runopts.c
 +++ b/src/svr-runopts.c
-@@ -183,7 +183,11 @@
+@@ -175,7 +175,11 @@
  	svr_opts.hostkey = NULL;
  	svr_opts.delay_hostkey = 0;
  	svr_opts.pidfile = expand_homedir_path(DROPBEAR_PIDFILE);

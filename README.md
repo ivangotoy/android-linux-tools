@@ -241,12 +241,12 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `nmap` | nmap | 7.993 | dynamic | 9382 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
 | `nping` | nmap | 7.993 | dynamic | 4994 | LicenseRef-NPSL AND BSD-3-Clause WITH PCRE2-exception AND BSD-3-Clause AND MIT AND BSD-4-Clause-UC |
 | `openssl` | openssl | 3.5.10 | dynamic | 5419 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause |
-| `dropbear` | dropbear | 2026.94 | dynamic | 287 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
-| `dbclient` | dropbear | 2026.94 | dynamic | 270 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
-| `ssh` | dropbear | 2026.94 | dynamic | 270 (=dbclient) | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
-| `scp` | dropbear | 2026.94 | dynamic | 26 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
-| `dropbearkey` | dropbear | 2026.94 | dynamic | 110 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
-| `dropbearconvert` | dropbear | 2026.94 | dynamic | 105 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `dropbear` | dropbear | 2026.95 | dynamic | 287 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `dbclient` | dropbear | 2026.95 | dynamic | 270 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `ssh` | dropbear | 2026.95 | dynamic | 270 (=dbclient) | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `scp` | dropbear | 2026.95 | dynamic | 26 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `dropbearkey` | dropbear | 2026.95 | dynamic | 110 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
+| `dropbearconvert` | dropbear | 2026.95 | dynamic | 105 | MIT AND BSD-3-Clause AND BSD-2-Clause AND Unlicense AND LicenseRef-PublicDomain |
 | `iw` | iw | 6.17 | static | 587 | ISC |
 | `gdbserver` | gdbserver | 18.1 | dynamic | 611 | GPL-3.0-or-later AND LGPL-2.1-or-later AND MIT |
 | `ltrace` | ltrace | 0.8.1 | dynamic | 415 | GPL-2.0-or-later |
