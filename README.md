@@ -417,11 +417,11 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `img2simg` | android-tools | 37.0.0p1 | dynamic | 68 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
 | `lpunpack` | android-tools | 37.0.0p1 | dynamic | 344 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
 | `lpmake` | android-tools | 37.0.0p1 | dynamic | 389 | Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT AND OpenSSL AND LGPL-2.1-or-later |
-| `mkfs.exfat` | exfatprogs | 1.4.4 | static | 834 | GPL-2.0-or-later |
-| `fsck.exfat` | exfatprogs | 1.4.4 | static | 359 | GPL-2.0-or-later |
-| `tune.exfat` | exfatprogs | 1.4.4 | static | 314 | GPL-2.0-or-later |
-| `exfatlabel` | exfatprogs | 1.4.4 | static | 311 | GPL-2.0-or-later |
-| `dump.exfat` | exfatprogs | 1.4.4 | static | 315 | GPL-2.0-or-later |
+| `mkfs.exfat` | exfatprogs | 1.4.5 | static | 834 | GPL-2.0-or-later |
+| `fsck.exfat` | exfatprogs | 1.4.5 | static | 359 | GPL-2.0-or-later |
+| `tune.exfat` | exfatprogs | 1.4.5 | static | 314 | GPL-2.0-or-later |
+| `exfatlabel` | exfatprogs | 1.4.5 | static | 311 | GPL-2.0-or-later |
+| `dump.exfat` | exfatprogs | 1.4.5 | static | 315 | GPL-2.0-or-later |
 | `mkfs.fat` | dosfstools | 4.2 | static | 338 | GPL-3.0-or-later |
 | `mkfs.vfat` | dosfstools | 4.2 | static | 338 (=mkfs.fat) | GPL-3.0-or-later |
 | `mkfs.msdos` | dosfstools | 4.2 | static | 338 (=mkfs.fat) | GPL-3.0-or-later |
@@ -559,7 +559,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   no thread cancellation: when an append is interrupted twice or fails, the restore of the original image can hang;
   `mksquashfs dummy IMAGE -recover RECOVERY-FILE` restores it from the recovery file. dtc 1.8.1 with `fdtdump`, `fdtget`, `fdtput`,
   `fdtoverlay` (no YAML output). fatrace 0.19.1 reports file access events system-wide (fanotify, root).
-- exFAT and FAT: exfatprogs 1.4.4 (`mkfs.exfat`, `fsck.exfat`, `tune.exfat`, `exfatlabel`, `dump.exfat`; mkfs.exfat
+- exFAT and FAT: exfatprogs 1.4.5 (`mkfs.exfat`, `fsck.exfat`, `tune.exfat`, `exfatlabel`, `dump.exfat`; mkfs.exfat
   looks for an existing filesystem or partition table with util-linux's libblkid) and dosfstools 4.2 (`mkfs.fat`,
   `fsck.fat`, `fatlabel`, and `mkfs.vfat`, `mkfs.msdos`, `fsck.vfat` as the same programs under their legacy
   names; FAT names and labels use dosfstools' built-in CP850 table). Devices that ship `mkfs.exfat` or

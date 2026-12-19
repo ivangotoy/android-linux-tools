@@ -1,7 +1,7 @@
 # exfatprogs: exFAT filesystem tools (mkfs.exfat, fsck.exfat, tune.exfat, exfatlabel, dump.exfat)
-VERSION=1.4.4
+VERSION=1.4.5
 URL=https://github.com/exfatprogs/exfatprogs/releases/download/$VERSION/exfatprogs-$VERSION.tar.xz
-SHA256=102bbdfd934776c12c6d83743a31ec648f8c2f1ddfa1832b6e13b6efd09412cb
+SHA256=68464a07d90e9fda5475df68800b88eac2bc76076d157fd13cd8d936e0c369b0
 CHECKSUM_SOURCE="detached signature $URL.asc, Hyunchul Lee key D58529CC5376E36D6E1E6F6234F230FAF78E48D3; sha256 equals $URL.sha256"
 LICENSE=GPL-2.0-or-later
 # mkfs.exfat looks for an existing filesystem or partition table with util-linux's libblkid

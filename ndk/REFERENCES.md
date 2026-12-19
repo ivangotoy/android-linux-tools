@@ -2514,7 +2514,7 @@ and `ndk/scripts/check.py` fails on a `lib/` directory, the resolv.conf overlay,
 Sources surveyed on 2026-11-17: AOSP `platform/external/*` (main), Termux packages (commit
 `a5fd2b5dc5673ab1c61a05030661834938f73bf1`), Alpine aports (master), buildroot (master), OpenWrt packages (master).
 
-### exfatprogs 1.4.4 (mkfs.exfat, fsck.exfat, tune.exfat, exfatlabel, dump.exfat; static)
+### exfatprogs 1.4.5 (mkfs.exfat, fsck.exfat, tune.exfat, exfatlabel, dump.exfat; static)
 | Source | Observed |
 |---|---|
 | AOSP external/exfatprogs | 1.2.1 (METADATA, upgraded 2023-09-13), Soong `Android.bp`; `mkfs.exfat` links `libext2_blkid` (e2fsprogs' blkid), for which `mkfs/mkfs.c` has a code path without util-linux |

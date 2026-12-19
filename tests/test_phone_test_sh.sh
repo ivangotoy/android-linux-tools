@@ -254,7 +254,7 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
     ('zsh', '--version', 'zsh 5.9.2 (aarch64-unknown-linux-android)', 0),
     ('mosh-server', '--version', 'mosh-server (mosh 1.4.0) [build mosh 1.4.0]', 0),
     ('mosh-client', '--version', 'mosh-client (mosh 1.4.0) [build mosh 1.4.0]', 0),
-] + [(t, '-V', '>exfatprogs version : 1.4.4 (2026-01-01)', 1 if t == 'mkfs.exfat' else 0)
+] + [(t, '-V', 'exfatprogs version : 1.4.5 (2026-11-18)', 1 if t == 'mkfs.exfat' else 0)
      for t in ('mkfs.exfat', 'fsck.exfat', 'tune.exfat', 'exfatlabel', 'dump.exfat')] + [
     ('mkfs.fat', '--help', 'mkfs.fat 4.2 (2021-01-31)\n>Usage: mkfs.fat [OPTIONS] TARGET [BLOCKS]', 1),
     ('fsck.fat', '--help', '>Usage: %s/fsck.fat [OPTIONS] DEVICE' % L, 0),
