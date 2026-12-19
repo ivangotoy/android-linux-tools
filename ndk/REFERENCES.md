@@ -2382,7 +2382,7 @@ Chosen approach: the release tarball, the six programs as ninja targets, bundled
 - protobuf 3.21.12 (`protobuf.sh`): the last release line without the abseil dependency; a native `protoc` of the
   same version is built with the builder's g++ and passed as `Protobuf_PROTOC_EXECUTABLE`. On Android protobuf logs
   through liblog; the two `__ANDROID__` blocks in `stubs/common.cc` and the `log` link line are disabled so that no
-  `liblog.so` dependency appears. brotli 1.2.1 and PCRE2 10.49 (`brotli.sh`, `pcre2.sh`), lz4 and zstd from the
+  `liblog.so` dependency appears. brotli 1.2.1 and PCRE2 10.50 (`brotli.sh`, `pcre2.sh`), lz4 and zstd from the
   tree. googletest 1.17.0 is an extra source for the one header.
 - The AOSP sources treat `__ANDROID__` as "part of the platform image". Two patches select the host code paths
   where the platform variant cannot work in a stand-alone tool: 0001 liblog (default logger stderr instead of

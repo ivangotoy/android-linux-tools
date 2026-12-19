@@ -1,7 +1,7 @@
 # PCRE2 8-bit library for android-tools (libselinux file contexts)
-VERSION=10.49
+VERSION=10.50
 URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-$VERSION/pcre2-$VERSION.tar.bz2
-SHA256=53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384
+SHA256=7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d
 CHECKSUM_SOURCE="detached signature $URL.sig, Nicholas Wilson key A95536204A3BB489715231282A98E77EB6F24CA8 (signing subkey BACF71F10404D5761C09D392021DE40BFB63B406)"
 LICENSE="BSD-3-Clause WITH PCRE2-exception"
 build() {
