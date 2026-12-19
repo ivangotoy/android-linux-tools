@@ -1,9 +1,9 @@
 # ripgrep (rg): Rust, built with cargo against Cargo.lock; the linker is the NDK clang at API $API
-VERSION=15.2.0
+VERSION=16.0.0
 URL=https://github.com/BurntSushi/ripgrep/archive/refs/tags/$VERSION.tar.gz
 TARBALL=ripgrep-$VERSION.tar.gz
-SHA256=7605249d3eb0d5f170e3414498e3344e26b1e7a147aec518b57090b80036a562
-CHECKSUM_SOURCE="tag $VERSION -> commit e89fff89ac9af12e8d4ce9d5fd07beb408ca730f (GitHub-verified signature on the tag object); GitHub tag archive, sha256 recorded at pin time; crates verified by cargo against the checksums in Cargo.lock"
+SHA256=17e7a1a0db80ed9618a0963c7ae4aecb8fce25c70cf7ebed514daf2b38a0d153
+CHECKSUM_SOURCE="tag $VERSION -> commit 669cb4c755db20b26c3af3d923c042ae224c7496 (GitHub-verified signature on the tag object); GitHub tag archive, sha256 recorded at pin time; crates verified by cargo against the checksums in Cargo.lock"
 LICENSE="(Unlicense OR MIT) AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception"
 # PIE against the system libc/libm/libdl (Rust's std for aarch64-linux-android); every crate is linked statically
 LINKAGE=dynamic
@@ -16,8 +16,12 @@ build() {
   export CARGO_HOME="$DL/cargo-home" CARGO_TARGET_DIR="$PWD/target" CARGO_INCREMENTAL=0 CARGO_TERM_COLOR=never
   export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CC" CC_aarch64_linux_android="$CC" AR_aarch64_linux_android="$AR"
   export RUSTFLAGS="--remap-path-prefix=$CARGO_HOME=/cargo --remap-path-prefix=$PWD=/usr/src/$NAME -C link-arg=-Wl,--build-id=sha1 -C strip=none"
-  env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cargo fetch --locked --offline --target aarch64-linux-android ||
-    env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS cargo fetch --locked --target aarch64-linux-android
+  # the builder's host target too: alt_crate_licenses runs `cargo tree --offline`, which also resolves the host
+  # platform's dependencies (Cargo.lock has x86-only ones, e.g. core_detect for encoding_rs)
+  env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS \
+    cargo fetch --locked --offline --target aarch64-linux-android --target x86_64-unknown-linux-gnu ||
+    env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS \
+      cargo fetch --locked --target aarch64-linux-android --target x86_64-unknown-linux-gnu
   # CFLAGS/LDFLAGS of env.sh are for the NDK clang; build scripts run on the builder: not passed to cargo
   # -P/--pcre2: the pcre2 feature; PCRE2_SYS_STATIC=1 makes pcre2-sys compile its bundled PCRE2 (C, through
   # CC_aarch64_linux_android; no JIT for this target) instead of probing pkg-config

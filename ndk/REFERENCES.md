@@ -2429,7 +2429,7 @@ NO_RUST NO_INSTALL_HARDLINKS`, `PTHREAD_LIBS=` (pthreads are in bionic's libc), 
 - Not built: Perl/Python/Tcl parts, `git-http-push` (expat), the ftp helper names, gettext. Built but not
   shipped: `git-imap-send`, `git-daemon`, `git-shell`.
 
-### ripgrep 15.2.0 (rg) and fd 10.5.2 (dynamic)
+### ripgrep 16.0.0 (rg) and fd 10.5.2 (dynamic)
 | Source | Observed |
 |---|---|
 | Termux packages/ripgrep, packages/fd | the same versions from the GitHub tag archives, `cargo build --release` for the Android target; ripgrep with `--features pcre2` |
@@ -2443,7 +2443,10 @@ linker `aarch64-linux-android35-clang` (`CARGO_TARGET_AARCH64_LINUX_ANDROID_LINK
   `cargo fetch --locked --offline --target aarch64-linux-android` runs first; only if crates are missing it runs
   again without `--offline`, which downloads them from crates.io (the sparse index and static.crates.io) and
   checks each against the SHA-256 recorded in the package's `Cargo.lock`. The build itself runs with `--offline`,
-  so a rebuild with that cache needs no network. `--locked` refuses any change to `Cargo.lock`.
+  so a rebuild with that cache needs no network. `--locked` refuses any change to `Cargo.lock`. ripgrep fetches for
+  `--target x86_64-unknown-linux-gnu` (the builder) as well: `cargo tree --offline` in `alt_crate_licenses` also
+  resolves the host platform's dependencies, and ripgrep 16.0.0's `Cargo.lock` has an x86-only one (`core_detect`,
+  for encoding_rs).
 - `--remap-path-prefix` for the crate cache and the source directory (no build paths in the programs), build-id
   from the linker, stripping by `install_bin`. `CFLAGS`/`LDFLAGS` of `env.sh` are not passed to cargo (build scripts
   run on the builder).
