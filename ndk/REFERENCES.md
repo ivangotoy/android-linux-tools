@@ -1076,23 +1076,24 @@ Why:
   `USE_GPERF` are forced off so auto-detection on the build host cannot change the build.
 - `SHARED=no LIBCSTATIC=yes` makes progs/Makefile link `--static`. Without `LIBCSTATIC`, libc stays dynamic.
 
-### libcap-ng 0.9.6 and util-linux 2.42.4 (setpriv, lsblk, blkid, findmnt, lscpu)
+### libcap-ng 1.0 and util-linux 2.42.4 (setpriv, lsblk, blkid, findmnt, lscpu)
 Sources checked:
 | Source | Observed |
 |---|---|
 | AOSP platform/external/util-linux | absent (HTTP 404). platform/external/libcap-ng 8dd5e09d (2024-07-31), 0.8.5 |
 | Termux packages/util-linux | 2.42.4, 16 patches. Bionic-relevant: versionsort.patch (strverscmp/versionsort in libmount tab_parse.c), sys-utils-irq-common.patch, schedutils-sched_attr.h.patch, lib-sysfs.c.patch (`/dev/block/` names), SysV IPC stubs, nsenter; cache vars include `ac_cv_type_struct_fanotify_event_info_header=no`; links libandroid-glob/libandroid-posix-semaphore. versionsort.patch at commit 433f5e9e9d6de387f7e37ba41ce9e81356861531 |
 | Termux packages/libcap-ng | 0.9.6, `--without-python --without-python3` |
-| people.redhat.com (libcap-ng) | lists only up to 0.8.5; 0.9.6 is on github.com/stevegrubb/libcap-ng |
+| people.redhat.com (libcap-ng) | lists only up to 0.8.5; 1.0 is on github.com/stevegrubb/libcap-ng |
 | Alpine main/util-linux | 2.42.4, musl patches |
 | buildroot | 2.41.5, 3 patches (mount API, uuid.pc, loopdev) |
 | OpenWrt package/utils/util-linux | 2.42.2, no patches |
 
 Chosen approach:
-- libcap-ng: GitHub tag archive v0.9.6, `./autogen.sh`, `configure_std --without-python --without-python3
+- libcap-ng: GitHub tag archive v1.0, `./autogen.sh`, `configure_std --without-python --without-python3
   --disable-cap-audit`, then `make -C src libcap-ng.la` and install, and since v2.6
   `make -C utils` (`pscap`, `netcap`, `filecap`). CHECKSUM_SOURCE: GitHub tag archive. Upstream
-  publishes no checksum or signature for 0.9.x.
+  publishes no checksum or signature for 1.0; the sha256 equals the termux-packages pin and the sha512 equals Arch
+  Linux's PKGBUILD 1.0-1.
 - util-linux: `ac_cv_type_struct_fanotify_event_info_header=no configure_std --without-python --without-systemd
   --without-udev --without-ncursesw --without-ncurses --without-tinfo --without-readline --without-libmagic
   --without-selinux --without-audit --without-cryptsetup --without-btrfs --without-econf
@@ -1120,7 +1121,7 @@ Why:
 - Most other Termux patches touch programs not built here (ipcs/ipcmk/ipcrm, irq tools, lsfd; nsenter, built since
   v2.6 as `nsenter-ng`, has a patch of its own) or its prefix. The optional lib-sysfs.c.patch is not applied, so lsblk may print `/dev/<name>` instead of the
   `/dev/block/` path [I, survey].
-- setpriv needs libcap-ng, so libcap-ng 0.9.6 is built for it.
+- setpriv needs libcap-ng, so libcap-ng 1.0 is built for it.
 - setpriv (v2.2): bionic `getpwuid()` returns NULL `pw_passwd`/`pw_gecos` for Android IDs; upstream `passwd_copy()`
   `xstrdup()`s every field and aborts (xalloc.h assertion) on any `--reuid`/`--regid`. Patch 0002 copies NULL
   fields as NULL.
@@ -2253,7 +2254,7 @@ and `ndk/tools.tsv` rows are new, except where noted.
     refuses wrappers with names of its static list. The other names are renamed by the installer only where the
     device has the command.
   - The recipe also installs libuuid (header and static library) for nfs-utils (and gptfdisk since v2.9).
-- libcap 2.78: `getcap`, `setcap`. libcap-ng 0.9.6: `pscap`, `netcap`, `filecap` (`make -C utils` with
+- libcap 2.78: `getcap`, `setcap`. libcap-ng 1.0: `pscap`, `netcap`, `filecap` (`make -C utils` with
   `-all-static`).
 - e2fsprogs 1.47.4: `debugfs`, `dumpe2fs`, `e2image`, `filefrag`. f2fs-tools 1.17.0: `mkfs.f2fs`, `f2fs_io`, and
   `resize.f2fs`/`sload.f2fs`, which are the fsck.f2fs program under another name (upstream installs links; the mode

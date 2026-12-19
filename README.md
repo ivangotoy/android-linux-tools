@@ -291,9 +291,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `script` | util-linux | 2.42.4 | static | 320 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `getcap` | libcap | 2.78 | static | 917 | BSD-3-Clause OR GPL-2.0-only |
 | `setcap` | libcap | 2.78 | static | 897 | BSD-3-Clause OR GPL-2.0-only |
-| `pscap` | libcap-ng | 0.9.6 | static | 309 | LGPL-2.1-or-later AND GPL-2.0-or-later |
-| `netcap` | libcap-ng | 0.9.6 | static | 351 | LGPL-2.1-or-later AND GPL-2.0-or-later |
-| `filecap` | libcap-ng | 0.9.6 | static | 304 | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| `pscap` | libcap-ng | 1.0 | static | 309 | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| `netcap` | libcap-ng | 1.0 | static | 351 | LGPL-2.1-or-later AND GPL-2.0-or-later |
+| `filecap` | libcap-ng | 1.0 | static | 304 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `debugfs` | e2fsprogs | 1.47.4 | static | 811 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |
 | `dumpe2fs` | e2fsprogs | 1.47.4 | static | 542 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |
 | `e2image` | e2fsprogs | 1.47.4 | static | 534 | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |
