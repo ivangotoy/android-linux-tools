@@ -1,10 +1,10 @@
 # age: file encryption (age, age-keygen; Go). Linked like the fzf recipe: Go with cgo, external link by the NDK
 # clang, fully static against bionic.
-VERSION=1.3.2
+VERSION=1.4.0
 URL=https://github.com/FiloSottile/age/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=age-$VERSION.tar.gz
-SHA256=b07c28c6c4bdafa272073a310b75bc22c49da8904585a89c30e5ca4233e63843
-CHECKSUM_SOURCE="tag v$VERSION -> commit b74dce4cdbe35b5e5f66c06d9612b72f89028758 (unsigned); GitHub tag archive whose files hash to the Go checksum database's filippo.io/age v$VERSION h1:r6RSZLFSMm6rzKepZ7ZAYkKCu14f3/Me8c7uKYh7C8c= (sum.golang.org); same file as Alpine aports community/age (sha512); Go modules verified against go.sum (and sum.golang.org when fetched)"
+SHA256=9f0d15f26b5cc6c8f5770ba7442c3d42196eb8a10f9ac136c8dae06408a74a72
+CHECKSUM_SOURCE="tag v$VERSION -> commit 27282b6f4feedd127d810e21e119d1ca61fcbadb (unsigned); GitHub tag archive whose files hash to the Go checksum database's filippo.io/age v$VERSION h1:1WiolPTPrUqRHJEnqIBkUs31omwmDJTLFwVln7MHorI= (sum.golang.org); same file as Alpine aports community/age (sha512); Go modules verified against go.sum (and sum.golang.org when fetched)"
 LICENSE=BSD-3-Clause
 build() {
   local top=$PWD

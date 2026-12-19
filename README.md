@@ -456,8 +456,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `sgdisk` | gptfdisk | 1.0.10 | static | 816 | GPL-2.0-only AND GPL-2.0-or-later |
 | `cgdisk` | gptfdisk | 1.0.10 | static | 1208 | GPL-2.0-only AND GPL-2.0-or-later |
 | `fixparts` | gptfdisk | 1.0.10 | static | 618 | GPL-2.0-only AND GPL-2.0-or-later |
-| `age` | age | 1.3.2 | static | 4431 | BSD-3-Clause |
-| `age-keygen` | age | 1.3.2 | static | 2664 | BSD-3-Clause |
+| `age` | age | 1.4.0 | static | 4431 | BSD-3-Clause |
+| `age-keygen` | age | 1.4.0 | static | 2664 | BSD-3-Clause |
 | `alt-list` | (module script) | | | | MIT |
 
 `$ALTSHARE/MANIFEST.json` (and `dist/MANIFEST-v2.json`) records per tool the recipe, upstream version, source
@@ -698,7 +698,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - GPT fdisk 1.0.10 (static, C++): `gdisk` (interactive), `sgdisk` (command line; popt 1.19), `cgdisk` (curses;
   ncursesw) and `fixparts` (MBR repair), with util-linux's libuuid for new GUIDs. Devices that ship `sgdisk` (AOSP
   builds it in `external/gptfdisk`) get `sgdisk-ng` from the installer.
-- age 1.3.2 (`age`, `age-keygen`; Go, static): file encryption with X25519, passphrase (scrypt), SSH and
+- age 1.4.0 (`age`, `age-keygen`; Go, static): file encryption with X25519, passphrase (scrypt), SSH and
   post-quantum hybrid (`age-keygen -pq`) recipients. `age-inspect` and the `age-plugin-batchpass` plugin are not
   shipped; plugin recipients run `age-plugin-<name>` from `PATH`.
 - Per-tool sources surveyed, patches and the reasons for each recipe's approach: `ndk/REFERENCES.md`.

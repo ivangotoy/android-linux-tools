@@ -3169,7 +3169,7 @@ Why:
   on upstream master only. Neither sgdisk nor popt's own config reading calls `poptStuffArgs` or
   `poptConfigFileToString`, so CVE-2026-18739 and CVE-2026-18743 do not apply.
 
-### age 1.3.2 (age, age-keygen; static)
+### age 1.4.0 (age, age-keygen; static)
 | Source | Observed |
 |---|---|
 | AOSP | no `platform/external/age` |
@@ -3178,12 +3178,12 @@ Why:
 | buildroot, OpenWrt packages | no `package/age`, no `utils/age` |
 | nixpkgs age | 1.3.2, BSD-3-Clause |
 | Debian age | 1.3.2-1 (sid) |
-| Go checksum database | `filippo.io/age v1.3.2 h1:r6RSZLFSMm6rzKepZ7ZAYkKCu14f3/Me8c7uKYh7C8c=`; the files of the pinned archive hash to that value (module dirhash) |
+| Go checksum database | `filippo.io/age v1.4.0 h1:1WiolPTPrUqRHJEnqIBkUs31omwmDJTLFwVln7MHorI=`; the files of the pinned archive hash to that value (module dirhash) |
 
-Chosen approach: the GitHub tag archive of `v1.3.2`, built like the fzf recipe: Go 1.27.3 of the builder image with
+Chosen approach: the GitHub tag archive of `v1.4.0`, built like the fzf recipe: Go 1.27.3 of the builder image with
 cgo, external link by the NDK clang, fully static against bionic (`-tags netgo,osusergo`; `-trimpath` as upstream's
 release workflow `.github/workflows/build.yml`, which takes the version from the VCS build info; `-X
-main.Version=v1.3.2`, upstream's link-time override for a build without that info). Modules pinned by `go.sum` in `$DL/go-mod`; `go mod verify`.
+main.Version=v1.4.0`, upstream's link-time override for a build without that info). Modules pinned by `go.sum` in `$DL/go-mod`; `go mod verify`.
 Only `./cmd/age` and `./cmd/age-keygen` are built.
 - Licences: age `LICENSE` (BSD-3-Clause), the licence file of every linked Go module (filippo.io/edwards25519,
   filippo.io/hpke, filippo.io/nistec, golang.org/x/crypto, golang.org/x/sys, golang.org/x/term; all BSD-3-Clause)
