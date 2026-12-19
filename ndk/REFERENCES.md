@@ -1374,7 +1374,7 @@ Why:
   kernels the sandbox would be a no-op anyway.
 - `--disable-scripts`: xzdiff/xzgrep need `/bin/sh` paths.
 
-### lz4 1.11.0 (lz4, unlz4, lz4cat)
+### lz4 1.11.1 (lz4, unlz4, lz4cat)
 Sources checked:
 | Source | Observed |
 |---|---|

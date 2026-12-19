@@ -212,9 +212,9 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `xz` | xz | 5.8.4 | static | 803 | 0BSD AND GPL-2.0-or-later |
 | `unxz` | xz | 5.8.4 | static | 803 (=xz `-d`) | 0BSD AND GPL-2.0-or-later |
 | `xzcat` | xz | 5.8.4 | static | 803 (=xz `-dc`) | 0BSD AND GPL-2.0-or-later |
-| `lz4` | lz4 | 1.11.0 | static | 450 | BSD-2-Clause AND GPL-2.0-or-later |
-| `unlz4` | lz4 | 1.11.0 | static | 450 (=lz4 `-d`) | BSD-2-Clause AND GPL-2.0-or-later |
-| `lz4cat` | lz4 | 1.11.0 | static | 450 (=lz4 `-dc`) | BSD-2-Clause AND GPL-2.0-or-later |
+| `lz4` | lz4 | 1.11.1 | static | 450 | BSD-2-Clause AND GPL-2.0-or-later |
+| `unlz4` | lz4 | 1.11.1 | static | 450 (=lz4 `-d`) | BSD-2-Clause AND GPL-2.0-or-later |
+| `lz4cat` | lz4 | 1.11.1 | static | 450 (=lz4 `-dc`) | BSD-2-Clause AND GPL-2.0-or-later |
 | `e2fsck-ng` | e2fsprogs | 1.47.4 | static | 887 (=e2fsck) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |
 | `mke2fs-ng` | e2fsprogs | 1.47.4 | static | 715 (=mke2fs) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |
 | `tune2fs-ng` | e2fsprogs | 1.47.4 | static | 707 (=tune2fs) | GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT AND Kazlib |

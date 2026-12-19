@@ -1,6 +1,6 @@
-VERSION=1.11.0
+VERSION=1.11.1
 URL=https://github.com/lz4/lz4/releases/download/v$VERSION/lz4-$VERSION.tar.gz
-SHA256=247e5fa64da5f7b75ee3dd3bed484076396c9ebe8254d9ccf693eb62800c5e26
+SHA256=683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7
 CHECKSUM_SOURCE="$URL.sha256 published in the GitHub release"
 LICENSE="BSD-2-Clause AND GPL-2.0-or-later"
 build() {
