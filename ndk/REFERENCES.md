@@ -582,7 +582,7 @@ Why:
 
 ## Packet capture
 
-### libpcap 1.10.7
+### libpcap 1.11.1
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -594,13 +594,19 @@ Sources checked:
 | GitHub alvisisme/android-tcpdump, eakteam/tcpdump-android | stale (2022, 2018), not used |
 
 Chosen approach: `configure_std --with-pcap=linux --without-libnl --disable-dbus --disable-rdma --disable-bluetooth
---disable-usb --disable-netmap --without-dpdk --disable-remote`, then `install_lib`. bison and flex come from the
-container. No patches. CHECKSUM_SOURCE: tcpdump.org `.sig`, The Tcpdump Group key
-`1F166A5742ABB9E0249A8D30E089DEF1D9C15D0D`. tcpdump.org publishes no sha256; the pinned value matches OpenWrt's.
+--disable-usb --disable-netmap --disable-remote`, then `install_lib` (1.11 removed the DPDK backend and its
+`--without-dpdk` option). bison and flex come from the container. No patches. CHECKSUM_SOURCE: tcpdump.org `.sig`,
+The Tcpdump Group key `1F166A5742ABB9E0249A8D30E089DEF1D9C15D0D`. tcpdump.org publishes no sha256. The notice
+list follows 1.11: `arcnet.h`, `atmuni31.h`, `nlpid.h` and `sunatmpos.h` were folded into `gencode.c`/`gencode.h`;
+`no_sanitize.h` is new; `pcap-new.c` is now always compiled (with `--disable-remote` it defines stub `pcap_open`,
+`pcap_findalldevs_ex` and `pcap_setsampling`) and includes `pcap-rpcap.h`, `rpcap-protocol.h` and `sockutils.h`.
+tcpdump's configure finds those stubs, so its remote-capture options exist and fail at run time with "pcap_open()
+is not supported".
 
-Why: 1.10.7 is the "stable" release on tcpdump.org (2026-09-05, security fixes). 1.11.0 (2026-09-13) is labelled
-"testing" there, even though Termux, Alpine and buildroot already ship it. AOSP builds unmodified upstream 1.10.x
-at API 29. Termux's ethers path patch is prefix-only.
+Why: 1.11.1 is the "stable" release on tcpdump.org (2026-11-24), and 1.11.x is the only maintained series there;
+1.10.x became unmaintained in November 2026. Termux, Alpine and buildroot already shipped 1.11.0. The public API
+change from 1.10.x is additive for Linux. AOSP builds unmodified upstream 1.10.x at API 29. Termux's ethers path
+patch is prefix-only.
 
 ### tcpdump 4.99.7
 Sources checked:
