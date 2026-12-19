@@ -2453,12 +2453,12 @@ linker `aarch64-linux-android35-clang` (`CARGO_TARGET_AARCH64_LINUX_ANDROID_LINK
   `LICENSE.crate-<name>-<version>-<file>` and a list in `LICENSE.crates.txt`, and the notice of Rust's standard
   library with the MIT and Apache-2.0 texts from the builder's toolchain (`LICENSE.rust-std-*`).
 
-### fzf 0.75.0 (static)
+### fzf 0.76.0 (static)
 Sources: upstream `Makefile` (`go build -a -ldflags "-s -w -X main.version=... -X main.revision=..." -trimpath`);
 Termux packages/fzf (0.75.0, `go build`); aports community/fzf (`go build -ldflags "-X main.version=... -X main.revision=..."`). Chosen approach: the pinned Go toolchain of the
 eCapture recipe and the same link (cgo, external link by the NDK clang, `-static`, the `libpthread`/`liblog` stubs),
 modules from `go.sum` in `.work/ndk/dl/go-mod` (offline when cached), upstream's version and revision strings
-(`c7bf2b8`, the tag's commit). Licences of the linked modules and of Go are collected as for eCapture.
+(`96b2a98`, the tag's commit). Licences of the linked modules and of Go are collected as for eCapture.
 
 ### ncdu 1.22 (static)
 Sources: buildroot package/ncdu and OpenWrt utils/ncdu (1.22 from dev.yorhel.nl, ncurses); Termux packages/ncdu

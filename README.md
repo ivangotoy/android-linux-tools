@@ -389,7 +389,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `lldb-server` | lldb-server | 23.1.5 | static | 12731 | Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND ISC AND Unicode-DFS-2015 |
 | `rg` | ripgrep | 15.2.0 | dynamic | 4696 | (Unlicense OR MIT) AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception |
 | `fd` | fd | 10.5.2 | dynamic | 2940 | MIT OR Apache-2.0 |
-| `fzf` | fzf | 0.75.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
+| `fzf` | fzf | 0.76.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
 | `ncdu` | ncdu | 1.22 | static | 866 | MIT AND Zlib |
 | `picocom` | picocom | 2024-07 | static | 333 | GPL-2.0-or-later AND BSD-2-Clause |
 | `mount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
@@ -671,7 +671,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   commands for serving a repository over ssh.
 - ripgrep 15.2.0 (`rg`) and fd 10.5.2: built with cargo from their `Cargo.lock`; fd uses the system allocator
   (no bundled jemalloc). ripgrep has the PCRE2 engine (`rg -P`/`--pcre2`: look-around, backreferences; PCRE2 10.46
-  bundled by the pcre2-sys crate, without JIT on this target). fzf 0.75.0 (Go, static). ncdu 1.22
+  bundled by the pcre2-sys crate, without JIT on this target). fzf 0.76.0 (Go, static). ncdu 1.22
   (the C line) with the module's terminfo. picocom 2024-07 (serial terminal; custom baud rates, flock locking).
 - mount.nfs (nfs-utils 2.9.2, libtirpc 1.3.8): the NFS mount helper under its four upstream names (`mount.nfs`,
   `mount.nfs4`, `umount.nfs`, `umount.nfs4`), for kernels with the NFS client. NFSv4: `mount.nfs4 server:/export

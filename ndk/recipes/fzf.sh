@@ -1,11 +1,11 @@
 # fzf: command-line fuzzy finder (Go). Linked like the ecapture recipe: Go with cgo, external link by the NDK
 # clang, fully static against bionic.
-VERSION=0.75.0
+VERSION=0.76.0
 URL=https://github.com/junegunn/fzf/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=fzf-$VERSION.tar.gz
-SHA256=165f6e0c1b9ba082346233681e3f1d1374e37f9fd3c1d7b6dfe09659ab893faa
-REVISION=c7bf2b8
-CHECKSUM_SOURCE="tag v$VERSION -> commit c7bf2b8eea25952dd257a466c0afa72faae206fb (GitHub-verified signature on the tag object); GitHub tag archive, sha256 recorded at pin time; Go modules verified against go.sum (and sum.golang.org when fetched)"
+SHA256=9e2d0314b6c580c56a64c23cafa652a61df43ca6682b8dcdc8f03187f452a811
+REVISION=96b2a98
+CHECKSUM_SOURCE="tag v$VERSION -> commit 96b2a98076a60bfd837fff21ffa57ca4c671c3ef (GitHub-verified signature on the tag object); GitHub tag archive, sha256 recorded at pin time; Go modules verified against go.sum (and sum.golang.org when fetched)"
 LICENSE="MIT AND BSD-3-Clause AND Apache-2.0"
 build() {
   local top=$PWD
