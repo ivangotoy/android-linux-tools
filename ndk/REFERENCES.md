@@ -2168,8 +2168,8 @@ signature, commit `793b81894ee442d5b1c8fdeb1270ecd4e41b32c4`). bionic has no `<s
 `open_by_handle_at`, and glibc's `struct file_handle`), `make CC CFLAGS="... -I$PWD/compat -Wall" LDFLAGS fatrace`
 (upstream's `-Werror` dropped). No patches.
 
-### eCapture 2.10.0 (ecapture; static)
-Sources checked: upstream v2.10.0 (`Makefile`, `variables.mk`, `functions.mk`, `builder/Makefile.release`,
+### eCapture 2.12.2 (ecapture; static)
+Sources checked: upstream v2.12.2 (`Makefile`, `variables.mk`, `functions.mk`, `builder/Makefile.release`,
 `docs/compilation.md`, `docs/agent/build-test.md`, `.github/workflows/release.yml`). Termux, AOSP: absent.
 - docs/compilation.md, "Build an arm64 Android non-CO-RE artifact on Linux": `KERN_HEADERS=<configured kernel source>
   ANDROID=1 TARGET_ARCH=arm64 make nocore`. The release workflow builds the Android tarball with `make` (CO-RE and
@@ -2184,12 +2184,12 @@ Chosen approach (as upstream's Android release: CO-RE and non-CO-RE objects in o
   `go mod download` runs with `GOPROXY=off` first; only if modules are missing it runs again with
   `GOPROXY=https://proxy.golang.org`, which checks every module against go.sum and the checksum database; then
   `go mod verify`. All later Go commands run with `GOPROXY=off`, so a rebuild with that cache is offline.
-- Kernel headers: linux 6.18.62 (`EXTRA_SRCS`, kernel.org `linux-6.18.62.tar.sign` over the uncompressed tar, Greg
+- Kernel headers: linux 6.18.69 (`EXTRA_SRCS`, kernel.org `linux-6.18.69.tar.sign` over the uncompressed tar, Greg
   Kroah-Hartman key `647F28654894E3BD457199BE38DBBDC86092693E`), `make ARCH=arm64 LLVM=1 HOSTCC=gcc defconfig` and
   `prepare` with the NDK's clang/lld/llvm tools.
-- `make ANDROID=1 TARGET_ARCH=arm64 KERN_HEADERS=... KERNEL_HEADER_GEN=true KERN_RELEASE=6.18.62
+- `make ANDROID=1 TARGET_ARCH=arm64 KERN_HEADERS=... KERNEL_HEADER_GEN=true KERN_RELEASE=6.18.69
   CMD_CLANG=ecap-clang CMD_LLC=<shim> CMD_STRIP=llvm-strip CMD_BPFTOOL=true CMD_CC=$CC CMD_AR=llvm-ar CLANG_VERSION=21
-  SNAPSHOT_VERSION=v2.10.0 IGNORE_LESS52="-ignore '.*_less52\.o' -modtime $SOURCE_DATE_EPOCH" assets`: 26 CO-RE
+  SNAPSHOT_VERSION=v2.12.2 IGNORE_LESS52="-ignore '.*_less52\.o' -modtime $SOURCE_DATE_EPOCH" assets`: 26 CO-RE
   objects (`-target bpfel` with `kern/bpf/arm64/vmlinux.h` from the source) and 26 non-CO-RE objects (against the
   kernel headers), both in one go-bindata asset. go-bindata (shuLhan v4.0.0) stores each object's mtime in the asset
   (`release.go:257`), compiled into the program as constants; `-modtime` (`release.go:267-268`), passed through the
@@ -2203,7 +2203,7 @@ Chosen approach (as upstream's Android release: CO-RE and non-CO-RE objects in o
 - libpcap from the libpcap recipe (`DEPS="libpcap"`) is copied to `.build/ecap_android-arm64/libpcap/libpcap.a`, so
   the Makefile's submodule build (lib/libpcap is not in the tag archive) is skipped.
 - The program: upstream's gobuild command for the `build` target (`-trimpath -mod=readonly -tags
-  'ecap_android,netgo,ebpfassets,dynamic'`, `GitVersion=ecap_android_arm64:v2.10.0:6.18.62` (upstream puts the build
+  'ecap_android,netgo,ebpfassets,dynamic'`, `GitVersion=ecap_android_arm64:v2.12.2:6.18.69` (upstream puts the build
   host's `uname -r` there; here the release of the kernel headers), `ByteCodeFiles=all`, `-linkmode=external`) with `GOOS=linux GOARCH=arm64`, `CC` = the NDK clang for API 35,
   `-buildmode=exe` and `-extldflags "$LDFLAGS"` (`-static`) instead of a static PIE. Go's runtime/cgo links
   `-lpthread` (an empty `libpthread.a`) and, for `__ANDROID__`, calls `__android_log_vprint` on a fatal cgo error;
@@ -2211,14 +2211,14 @@ Chosen approach (as upstream's Android release: CO-RE and non-CO-RE objects in o
 - Licences: eCapture's `LICENSE` (Apache-2.0), the licence files of every linked Go module (`go list -deps`, copied
   as `LICENSE.go-<module>-<file>`), Go's `LICENSE` (`LICENSE.golang-toolchain`) and the kernel's `COPYING` with the two texts it
   points to, `LICENSES/preferred/GPL-2.0` and `LICENSES/exceptions/Linux-syscall-note` (the BPF objects are built
-  from its headers and declare `Dual MIT/GPL`). `github.com/gojue/ecapture_decryptor` v1.4.0 is
+  from its headers and declare `Dual MIT/GPL`). `github.com/gojue/ecapture_decryptor` v1.4.7 is
   proprietary with an "eCapture Integration Exception" that allows compiling, linking and redistributing it as part
   of eCapture binaries if its notices are kept (its `LICENSE`, `LICENSE-BINARY` and `COPYRIGHT` are shipped);
   `github.com/jschwinger233/elibpcap` v1.1.0 declares no licence: no licence file and no licence notice in the
   module or in its repository at tag `v1.1.0` (commit `ff7fa218d831353f09f04aa019af00d417586361`, read 2026-11-24);
   `LICENSE.go-github.com_jschwinger233_elibpcap-NO-LICENCE-DECLARED.txt` says so in the module. Any other linked Go
   module without a licence file stops the build.
-- CHECKSUM_SOURCE: tag `v2.10.0` = commit `eb363adcaeb094eb82c943f60297a2629d14420f` (GitHub-verified signature);
+- CHECKSUM_SOURCE: tag `v2.12.2` = commit `144c1fc5dd955aa515de861592760a506d1617b7` (GitHub-verified signature);
   GitHub tag archive, sha256 recorded at pin time.
 
 - Run-time selection (upstream, unchanged): with the default `--btf=0` (auto), `internal/probe/bytecode/selector.go`

@@ -5,15 +5,15 @@
 # (--btf=0, the default) internal/probe/bytecode/selector.go picks CO-RE when the kernel has BTF, else non-CO-RE.
 # Differences: cgo and the BPF objects use the NDK clang, and the program is linked fully static against bionic
 # (upstream: glibc static PIE).
-VERSION=2.10.0
+VERSION=2.12.2
 URL=https://github.com/gojue/ecapture/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=ecapture-$VERSION.tar.gz
-SHA256=9c6213d37cd7961a454fa7b011695a85080df38cc5c395212aff68072fed9895
+SHA256=1e7bef4c507e9c2ac49682b9bdc3d8dad41b2b4ac3290957a978b09e2dfaab38
 # kernel source for the headers of the non-CO-RE BPF objects (configured with the arm64 defconfig)
-LINUX_VERSION=6.18.62
-EXTRA_SRCS=("https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$LINUX_VERSION.tar.xz 490a7aedf1b355c565d3a6c05333ccccb5da82064eca46b590448a7099d7d651")
-CHECKSUM_SOURCE="tag v$VERSION -> commit eb363adcaeb094eb82c943f60297a2629d14420f (GitHub-verified signature); GitHub tag archive, sha256 recorded at pin time; Go modules verified against go.sum (and sum.golang.org when fetched); linux-$LINUX_VERSION.tar.xz: kernel.org detached signature linux-$LINUX_VERSION.tar.sign (over the uncompressed tar), Greg Kroah-Hartman key 647F28654894E3BD457199BE38DBBDC86092693E"
-LICENSE="Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND MPL-2.0 AND LicenseRef-ecapture_decryptor"
+LINUX_VERSION=6.18.69
+EXTRA_SRCS=("https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$LINUX_VERSION.tar.xz c69bc4aeda5eb41d8b150b2a019b9fdddffb6286c772ff6631a88c1f42c93a04")
+CHECKSUM_SOURCE="tag v$VERSION -> commit 144c1fc5dd955aa515de861592760a506d1617b7 (GitHub-verified signature); GitHub tag archive, sha256 recorded at pin time; Go modules verified against go.sum (and sum.golang.org when fetched); linux-$LINUX_VERSION.tar.xz: kernel.org detached signature linux-$LINUX_VERSION.tar.sign (over the uncompressed tar), Greg Kroah-Hartman key 647F28654894E3BD457199BE38DBBDC86092693E"
+LICENSE="Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND LicenseRef-ecapture_decryptor"
 DEPS="libpcap"
 build() {
   local top=$PWD
@@ -48,7 +48,7 @@ build() {
   # CO-RE and non-CO-RE BPF objects for the Android target set and their go-bindata asset (upstream's `assets`). CLANG_VERSION: the NDK clang
   # banner does not parse in variables.mk; KERNEL_HEADER_GEN: the headers are prepared above; bpftool is not used
   # for arm64 (kern/bpf/arm64/vmlinux.h is in the source).
-  # IGNORE_LESS52: upstream's arm64 value (variables.mk:105) plus -modtime. go-bindata (shuLhan v4.0.0, go.mod:12)
+  # IGNORE_LESS52: upstream's arm64 value (variables.mk:105) plus -modtime. go-bindata (shuLhan v4.0.0, go.mod:13)
   # records each object's mtime in the generated asset (release.go:257 fi.ModTime(); -modtime overrides it at
   # :267-268), and Makefile:225 passes $(IGNORE_LESS52) to it; without -modtime every build embeds its own times.
   make ANDROID=1 TARGET_ARCH=arm64 KERN_HEADERS="$top/alt-linux" KERNEL_HEADER_GEN=true KERN_RELEASE="$LINUX_VERSION" \

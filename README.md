@@ -273,7 +273,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `mksquashfs` | squashfs-tools | 4.7.5 | static | 1271 | GPL-2.0-or-later |
 | `unsquashfs` | squashfs-tools | 4.7.5 | static | 1092 | GPL-2.0-or-later |
 | `fatrace` | fatrace | 0.20.0 | static | 321 | GPL-3.0-or-later |
-| `ecapture` | ecapture | 2.10.0 | static | 19181 | Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND MPL-2.0 AND LicenseRef-ecapture_decryptor |
+| `ecapture` | ecapture | 2.12.2 | static | 19181 | Apache-2.0 AND (MIT OR GPL-2.0-only) AND BSD-3-Clause AND MIT AND LicenseRef-ecapture_decryptor |
 | `nsenter-ng` | util-linux | 2.42.4 | static | 318 (=nsenter) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `unshare-ng` | util-linux | 2.42.4 | static | 330 (=unshare) | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
 | `lsns` | util-linux | 2.42.4 | static | 1037 | GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-or-later AND LGPL-2.1-or-later AND BSD-4-Clause-UC AND BSD-3-Clause AND BSD-2-Clause AND ISC AND MIT AND GPL-3.0-or-later WITH Bison-exception-2.2 AND LicenseRef-PublicDomain |
@@ -544,7 +544,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
     `system()` and other destructive builtins, so the wrapper does not add it.
   - Without `CONFIG_FTRACE_SYSCALLS` there is no `tracepoint:syscalls:*`; `tracepoint:raw_syscalls:sys_enter`
     and `sys_exit` (the syscall number is `args.id`) still work.
-- eCapture 2.10.0 (`ecapture`): as upstream's Android release, the BPF objects of the Android modules (`tls` for
+- eCapture 2.12.2 (`ecapture`): as upstream's Android release, the BPF objects of the Android modules (`tls` for
   OpenSSL/BoringSSL, `gotls`, `bash`) twice: CO-RE (used when the kernel has BTF) and non-CO-RE, compiled against
   arm64 kernel headers (used otherwise; `--btf=1`/`--btf=2` force one set); Go and cgo with the NDK clang, libpcap from the libpcap recipe,
   linked fully static. It needs root.

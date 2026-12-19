@@ -246,7 +246,7 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
     ('mksquashfs', '-version', 'mksquashfs version 4.7.5 (2026/03/01)', 0),
     ('unsquashfs', '-version', 'unsquashfs version 4.7.5 (2026/03/01)', 0),
     ('fatrace', '-h', 'Usage: fatrace [options...] [--] [DIR...]', 0),
-    ('ecapture', '--version', 'ecapture version:\tecap_android_arm64:v2.10.0:6.18.62', 0),
+    ('ecapture', '--version', 'ecapture version:\tecap_android_arm64:v2.12.2:6.18.69', 0),
     ('zip', '-h', 'Copyright (c) 1990-2008 Info-ZIP - Type \'zip "-L"\' for software license.\nZip 3.0 (July 5th 2008). Usage:', 0),
     ('unzip', '', 'UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by C. Spieler.  Send', 0),
     ('7zz', '', '\n7-Zip (z) 26.06 (arm64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06', 0),
