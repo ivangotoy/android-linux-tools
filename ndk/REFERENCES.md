@@ -2698,7 +2698,7 @@ Why:
   sourced when no user vimrc is found). viminfo needs nothing: with no `~/.viminfo` and no way to create one,
   `write_viminfo()` gives up without a message (`src/viminfo.c`).
 
-### zsh 5.9.2 (static)
+### zsh 5.9.3 (static)
 | Source | Observed |
 |---|---|
 | AOSP | absent (external/zsh 404) |
@@ -2708,7 +2708,10 @@ Why:
 | buildroot package/zsh | 5.9 release tarball, gdbm, cap and pcre per configuration |
 | OpenWrt packages utils/zsh | 5.9.2 from SourceForge, dynamic modules (cross answers for the dynamic-loading tests) |
 
-Chosen approach: `zsh-5.9.2.tar.xz` from zsh.org (`.asc`, key `7CA7ECAAF06216B90F894146ACF8146CAE8CBBC4`).
+Chosen approach: `zsh-5.9.3.tar.xz` from zsh.org (`.asc`, Oliver Kiddle's key
+`9F4EC7A0A204BF615341F1560EE22DA76A334BEAC2C2BBF3E883D5EC4E9C91F4`, whose only published copy is
+`zsh.org/pub/zsh-keyring.asc`; the sha256 also equals zsh.org's `SHA256SUM` and the SourceForge release file, and the
+tarball's files equal `git archive` of the tag `zsh-5.9.3` apart from generated ones).
 `configure_std --disable-dynamic --enable-multibyte --with-term-lib=ncursesw --disable-gdbm --disable-pcre
 --disable-cap --enable-function-subdirs --enable-site-fndir=no --enable-fndir=$ALTDIR/share/zsh/functions
 --enable-scriptdir=$ALTDIR/share/zsh/scripts` with answers for configure's run tests (the recipe checks `config.h`
@@ -2731,8 +2734,9 @@ Why:
 - Termux's glob, setresuid/setresgid, TIOCSETD and module-path patches were not taken: fdsan is off (the glob
   change works around descriptors closed behind a DIR*), setresuid/setresgid exist in bionic and are only reached
   for setuid use, `NTTYDISC` is not defined on Linux, and nothing is loaded dynamically.
-- Licences: `LICENCE` (MIT-Modern-Variant); four completion functions are GPL (`_darcs` GPL-2.0-or-later, `_qdbus`,
-  `_zypper`, `_osc` "GPLv2"). zsh has no GPL text, so the GPL-2.0 text of SPDX license-list-data v3.29.0 (commit
+- Licences: `LICENCE` (MIT-Modern-Variant); three completion functions are GPL (`_qdbus`, `_zypper`, `_osc`
+  "GPLv2"). `_darcs` (GPL-2.0-or-later) is in the git tag but not in the 5.9.3 tarball, which was made with
+  `tar --exclude-vcs` (it drops every entry named `_darcs`). zsh has no GPL text, so the GPL-2.0 text of SPDX license-list-data v3.29.0 (commit
   `31ba1a50e5397e00a304dbadc76531740e89ee48`, as cacert's MPL-2.0) is fetched by sha256 and shipped as
   `LICENSE.GPL-2.0.txt`. `LICENSE.source-notices`: the header notices of the linked files with other copyright holders
   (zsh-style terms, the BSD code in `Src/compat.c`, which bionic builds compile out while the file is linked, and

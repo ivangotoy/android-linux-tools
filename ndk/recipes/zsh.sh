@@ -1,16 +1,17 @@
 # zsh: the shell with its modules linked in (no dynamic module loading) and its function library in
 # $ALTDIR/share/zsh (compiled-in fpath). /system/bin/sh stays the default shell for everything.
-VERSION=5.9.2
+VERSION=5.9.3
 URL=https://www.zsh.org/pub/zsh-$VERSION.tar.xz
-SHA256=36fa734374b44783582cec09bcd67822e2f992c779ec1624ab5596df078d2f81
-# the GPL-2.0 text for the four GPL completion functions (zsh has no copy): SPDX license-list-data, tag v3.29.0 =
+SHA256=460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26
+# the GPL-2.0 text for the three GPL completion functions (zsh has no copy): SPDX license-list-data, tag v3.29.0 =
 # commit 31ba1a50e5397e00a304dbadc76531740e89ee48 (as cacert's MPL-2.0), fetched by commit so the bytes cannot change
 SPDX_COMMIT=31ba1a50e5397e00a304dbadc76531740e89ee48
 EXTRA_SRCS=("https://raw.githubusercontent.com/spdx/license-list-data/$SPDX_COMMIT/text/GPL-2.0-only.txt aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3")
-CHECKSUM_SOURCE="detached signature $URL.asc, dana key 7CA7ECAAF06216B90F894146ACF8146CAE8CBBC4; GPL-2.0-only.txt: no upstream checksum, SPDX license-list-data tag v3.29.0 (commit $SPDX_COMMIT), sha256 recorded at pin time"
+CHECKSUM_SOURCE="detached signature $URL.asc, Oliver Kiddle key 9F4EC7A0A204BF615341F1560EE22DA76A334BEAC2C2BBF3E883D5EC4E9C91F4 (zsh.org/pub/zsh-keyring.asc); GPL-2.0-only.txt: no upstream checksum, SPDX license-list-data tag v3.29.0 (commit $SPDX_COMMIT), sha256 recorded at pin time"
 # the shell and its core functions: zsh's LICENCE (MIT-Modern-Variant); some completion functions are GPL:
-# Completion/Unix/Command/_darcs (2.0 or later), Linux/Command/_qdbus, openSUSE/Command/_zypper and _osc (GPLv2)
-LICENSE="MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only AND Spencer-86"
+# Linux/Command/_qdbus, openSUSE/Command/_zypper and _osc (GPLv2). Completion/Unix/Command/_darcs (GPL-2.0-or-later)
+# is not in the 5.9.3 tarball (made with tar --exclude-vcs, which drops every entry named _darcs)
+LICENSE="MIT-Modern-Variant AND GPL-2.0-only AND Spencer-86"
 DEPS="ncurses"
 build() {
   local alt=/system/etc/android-linux-tools m

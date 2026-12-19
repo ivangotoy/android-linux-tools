@@ -251,7 +251,7 @@ table = [  # tool | arguments | banner (\n separates lines; > prefix: stderr) | 
     ('unzip', '', 'UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by C. Spieler.  Send', 0),
     ('7zz', '', '\n7-Zip (z) 26.06 (arm64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06', 0),
     ('vim', '--version', 'VIM - Vi IMproved 9.2 (2026 Feb 14)', 0),
-    ('zsh', '--version', 'zsh 5.9.2 (aarch64-unknown-linux-android)', 0),
+    ('zsh', '--version', 'zsh 5.9.3 (aarch64-unknown-linux-android)', 0),
     ('mosh-server', '--version', 'mosh-server (mosh 1.4.0) [build mosh 1.4.0]', 0),
     ('mosh-client', '--version', 'mosh-client (mosh 1.4.0) [build mosh 1.4.0]', 0),
 ] + [(t, '-V', 'exfatprogs version : 1.4.5 (2026-11-18)', 1 if t == 'mkfs.exfat' else 0)
