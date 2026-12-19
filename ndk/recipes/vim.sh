@@ -1,8 +1,8 @@
 # Vim (huge features, terminal UI only): runtime files in $ALTDIR/share/vim, the compiled-in $VIM and $VIMRUNTIME
-VERSION=9.2.1355
+VERSION=9.2.1559
 URL=https://github.com/vim/vim/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=vim-$VERSION.tar.gz
-SHA256=4290f6ca08613564329d8e384ab2406d75ba5dca3971b824238967c4e0090665
+SHA256=4b56eb773002eb1c0b80505fecf21e1505880dceb03817572f0b33b578a20403
 CHECKSUM_SOURCE="no upstream signature (Vim tags every patch); GitHub tag archive of v$VERSION, sha256 recorded at pin time"
 LICENSE="Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86"
 DEPS="ncurses"

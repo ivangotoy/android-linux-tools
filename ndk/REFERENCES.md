@@ -2656,7 +2656,7 @@ Why:
   no Perl, and its wrappers can only start programs in `$ALTDIR/libexec` (stage.py, check.py), so a shell front end
   would need new machinery there. Usage without it is in the README.
 
-### Vim 9.2.1355 (vim, vimdiff, view, rvim, rview; dynamic)
+### Vim 9.2.1559 (vim, vimdiff, view, rvim, rview; dynamic)
 | Source | Observed |
 |---|---|
 | AOSP | absent (external/vim 404) |
@@ -2665,7 +2665,7 @@ Why:
 | buildroot package/vim | 9.2.0943 from the GitHub tag, cross answers like Termux's (plus `vim_cv_tty_mode=0620`) |
 | OpenWrt packages utils/vim | 9.2.1014 from git, three builds (`--with-features=tiny`, `normal`, `huge`) |
 
-Chosen approach: the GitHub tag archive `v9.2.1355`, `configure_std --datadir=/system/etc/android-linux-tools/share
+Chosen approach: the GitHub tag archive `v9.2.1559`, `configure_std --datadir=/system/etc/android-linux-tools/share
 --with-features=huge --enable-gui=no --without-x --disable-netbeans --with-tlib=ncursesw --disable-libsodium
 --disable-canberra --enable-fail-if-missing --with-compiledby=android-linux-tools`, Termux's cross answers and
 `vim_cv_uname_output=Linux vim_cv_uname_r_output= vim_cv_uname_m_output=aarch64`. Make variables `VIMRTDIR=` and

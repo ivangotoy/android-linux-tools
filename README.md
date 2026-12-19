@@ -438,11 +438,11 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `7zz` | 7zip | 26.06 | static | 2905 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
 | `mosh-server` | mosh | 1.4.0 | static | 4663 | GPL-3.0-or-later |
 | `mosh-client` | mosh | 1.4.0 | static | 4676 | GPL-3.0-or-later |
-| `vim` | vim | 9.2.1355 | dynamic | 3667 | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `vimdiff` | vim | 9.2.1355 | dynamic | 3667 (=vim `-d`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `view` | vim | 9.2.1355 | dynamic | 3667 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `rvim` | vim | 9.2.1355 | dynamic | 3667 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `rview` | vim | 9.2.1355 | dynamic | 3667 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `vim` | vim | 9.2.1559 | dynamic | 3667 | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `vimdiff` | vim | 9.2.1559 | dynamic | 3667 (=vim `-d`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `view` | vim | 9.2.1559 | dynamic | 3667 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `rvim` | vim | 9.2.1559 | dynamic | 3667 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `rview` | vim | 9.2.1559 | dynamic | 3667 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
 | `zsh` | zsh | 5.9.2 | static | 2292 | MIT-Modern-Variant AND GPL-2.0-or-later AND GPL-2.0-only AND Spencer-86 |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
 | `perf` | perf | 6.18.67 | static | 5790 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT) |
@@ -579,7 +579,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   To use the phone as the client, start `mosh-server new` on the remote host (for example over `ssh`), then run
   `MOSH_KEY=<key> mosh-client <IP> <port>` with the key and port of its `MOSH CONNECT <port> <key>` line; mosh-client
   takes a numeric IP address. bionic's locale is UTF-8, which mosh-server requires.
-- Vim 9.2.1355 (`vim`; `vimdiff`, `view`, `rvim` and `rview` are vim with `-d`, `-R`, `-Z`, `-RZ`): huge feature set,
+- Vim 9.2.1559 (`vim`; `vimdiff`, `view`, `rvim` and `rview` are vim with `-d`, `-R`, `-Z`, `-RZ`): huge feature set,
   terminal only (no GUI, no X, no Perl/Python/Lua/Ruby/Tcl interfaces, no NetBeans), ncursesw with the module's
   terminfo. `$VIM` and `$VIMRUNTIME` default to `$ALTDIR/share/vim` (upstream's runtime files, help included).
   The module's system vimrc (`$VIM/vimrc`) adds a last place for swap files after Vim's `.,~/tmp,/var/tmp,/tmp`
