@@ -1,7 +1,7 @@
 # libtalloc (static) for mount.cifs
-VERSION=2.5.0
+VERSION=2.6.0
 URL=https://download.samba.org/pub/talloc/talloc-$VERSION.tar.gz
-SHA256=912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007
+SHA256=26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d
 CHECKSUM_SOURCE="detached signature ${URL%.gz}.asc over the uncompressed tar, Samba Library Distribution Key 9147A339719518EE9011BCB54793916113084025"
 LICENSE=LGPL-3.0-or-later
 build() {
@@ -34,7 +34,7 @@ ANS
   mkdir -p $o
   for f in talloc.c lib/replace/replace.c; do
     $CC $CFLAGS -I bin/default -I lib/replace -I . -DHAVE_CONFIG_H=1 -D_GNU_SOURCE=1 -D__STDC_WANT_LIB_EXT1__=1 -D_SAMBA_BUILD_=4 \
-      -DTALLOC_BUILD_VERSION_MAJOR=2 -DTALLOC_BUILD_VERSION_MINOR=5 -DTALLOC_BUILD_VERSION_RELEASE=0 \
+      -DTALLOC_BUILD_VERSION_MAJOR=2 -DTALLOC_BUILD_VERSION_MINOR=6 -DTALLOC_BUILD_VERSION_RELEASE=0 \
       -c $f -o $o/$(basename ${f%.c}).o
   done
   mkdir -p "$PKGDIR/lib/pkgconfig" "$PKGDIR/include"

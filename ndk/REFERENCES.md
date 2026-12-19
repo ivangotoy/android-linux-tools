@@ -1880,7 +1880,7 @@ Why:
   Without libdw, DWARF-based uprobe argument types are unavailable (BTF and C definitions still work);
   blazesym, libbfd disassembly and systemd are off.
 
-### talloc 2.5.0 (library for mount.cifs)
+### talloc 2.6.0 (library for mount.cifs)
 Sources checked:
 | Source | Observed |
 |---|---|
