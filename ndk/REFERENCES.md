@@ -1252,7 +1252,7 @@ Why:
 - No distro patches either package. The functions jq probes (`strptime`, `timegm`, `gmtime_r`, `__thread`, ...)
   are all in bionic. `strptime/1` edge cases may differ from glibc [survey].
 
-### sqlite 3.54.1 (sqlite3)
+### sqlite 3.55.0 (sqlite3)
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -1266,8 +1266,7 @@ Chosen approach:
   -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_MATH_FUNCTIONS -DHAVE_USLEEP -DHAVE_EDITLINE=1 shell.c sqlite3.c
   $LDFLAGS -ledit -lncurses -lm`; `DEPS="libedit"`. sqldiff and sqlite3_rsync are built without libedit.
 - Static. No patches.
-- CHECKSUM_SOURCE: the SHA3-256 `b6ced585...` published on sqlite.org/download.html, verified at pin time. The
-  pinned sha256 equals buildroot's and OpenWrt's.
+- CHECKSUM_SOURCE: the SHA3-256 `21ba7950...` published on sqlite.org/download.html, verified at pin time.
 
 Why:
 - This is the survey's "simplest" option. It avoids the autosetup build and the differences between its option
@@ -2277,9 +2276,9 @@ and `ndk/tools.tsv` rows are new, except where noted.
   uses elfutils' own `crc32()` while libdw pulls zlib's `crc32.o` for inflate; both are the same CRC-32, and the
   static link of that one program gets `-Wl,--allow-multiple-definition`. The `libelf.a` for dependants is unchanged
   in content, but the recipe hash changes, so bpftool, bcc, bpftrace and ltrace are rebuilt.
-- sqlite 3.54.1: `sqldiff` and `sqlite3_rsync`. Their sources (`tool/sqldiff.c`, `tool/sqlite3_rsync.c`) are not in
-  the autoconf tarball; `sqlite-src-3540100.zip` of the same release is an extra source (SHA3-256
-  `877c6f4996ce7adb368686bce21638de9e3d91534832ad3d9d119037d1bc22ad` on sqlite.org/download.html, verified at pin
+- sqlite 3.55.0: `sqldiff` and `sqlite3_rsync`. Their sources (`tool/sqldiff.c`, `tool/sqlite3_rsync.c`) are not in
+  the autoconf tarball; `sqlite-src-3550000.zip` of the same release is an extra source (SHA3-256
+  `1f452f4ec87773effe57e6cb21a437383b90837d4ad68873de3cecca3c193f0f` on sqlite.org/download.html, verified at pin
   time). Compiled as `main.mk` does: the tool source with the amalgamation (`RSYNC_OPT` for sqlite3_rsync). The
   zip's `LICENSE.md` (public-domain dedication) is shipped as the licence text; the autoconf tarball has none.
 - sysstat 12.8.0: `sar` and its collector `sadc`. sar starts `SADC_PATH` = `sa_lib_dir/sadc`; `sa_lib_dir` is now

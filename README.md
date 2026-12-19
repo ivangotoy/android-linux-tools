@@ -204,7 +204,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `iostat` | sysstat | 12.8.0 | static | 359 | GPL-2.0-or-later |
 | `pidstat` | sysstat | 12.8.0 | static | 405 | GPL-2.0-or-later |
 | `mpstat` | sysstat | 12.8.0 | static | 345 | GPL-2.0-or-later |
-| `sqlite3` | sqlite | 3.54.1 | static | 2714 | blessing |
+| `sqlite3` | sqlite | 3.55.0 | static | 2714 | blessing |
 | `rsync` | rsync | 3.5.2 | dynamic | 992 | GPL-3.0-or-later AND MIT AND PostgreSQL AND Zlib |
 | `zstd` | zstd | 1.6.0 | static | 898 | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
 | `unzstd` | zstd | 1.6.0 | static | 898 (=zstd `-d`) | (BSD-3-Clause OR GPL-2.0-only) AND MIT |
@@ -322,8 +322,8 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `eu-elfcmp` | elfutils | 0.197 | static | 707 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
 | `eu-size` | elfutils | 0.197 | static | 355 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
 | `eu-elfclassify` | elfutils | 0.197 | static | 402 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
-| `sqldiff` | sqlite | 3.54.1 | static | 1376 | blessing |
-| `sqlite3_rsync` | sqlite | 3.54.1 | static | 1375 | blessing |
+| `sqldiff` | sqlite | 3.55.0 | static | 1376 | blessing |
+| `sqlite3_rsync` | sqlite | 3.55.0 | static | 1375 | blessing |
 | `sar` | sysstat | 12.8.0 | static | 448 | GPL-2.0-or-later |
 | `sqfstar` | squashfs-tools | 4.7.5 | static | 1271 | GPL-2.0-or-later |
 | `sqfscat` | squashfs-tools | 4.7.5 | static | 1092 | GPL-2.0-or-later |
@@ -526,7 +526,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - rsync 3.5.2: `-X` (`--xattrs`; root copies every namespace except `system.*`, so SELinux labels too, other
   users only `user.*`) and zstd and lz4 compression (`-z --compress-choice=zstd` or `lz4`, libzstd and liblz4
   static). No ACLs (`-A`; bionic has no `<sys/acl.h>`). The default remote shell is `ssh`, the module's dbclient.
-- sqlite3 3.54.1: line editing, history and completion of SQL keywords, tables and columns with libedit
+- sqlite3 3.55.0: line editing, history and completion of SQL keywords, tables and columns with libedit
   20260512-3.1 (static, BSD; it reads the module's terminfo). `sqlite3 --cmdline-edit off` turns it off. History is
   kept across sessions when `SQLITE_HISTORY` names a writable file (the home directory sqlite3 finds on Android is
   `/`).

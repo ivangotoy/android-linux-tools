@@ -174,9 +174,9 @@ esac
 
 # sqlite: the sqlite3 shell with libedit line editing (HAVE_EDITLINE, -ledit and the ncurses it needs); sqldiff and
 # sqlite3_rsync stay as they were. The C compiler is a stub that logs its arguments; the source zip is a fixture.
-d=$h/sqlite; z=$h/sqlite-zip/sqlite-src-3540100; mkdir -p "$d/src" "$d/dl" "$h/bin-cc" "$z/tool" "$z/ext/misc"
+d=$h/sqlite; z=$h/sqlite-zip/sqlite-src-3550000; mkdir -p "$d/src" "$d/dl" "$h/bin-cc" "$z/tool" "$z/ext/misc"
 for f in tool/sqldiff.c tool/sqlite3_rsync.c ext/misc/sqlite3_stdio.h ext/misc/sqlite3_stdio.c LICENSE.md; do : > "$z/$f"; done
-(cd "$h/sqlite-zip" && zip -q -r "$d/dl/sqlite-src-3540100.zip" sqlite-src-3540100)
+(cd "$h/sqlite-zip" && zip -q -r "$d/dl/sqlite-src-3550000.zip" sqlite-src-3550000)
 # shellcheck disable=SC2016  # the stub expands $* and $ALT_CALLS when it runs
 printf '#!/bin/sh\necho "cc $*" >> "$ALT_CALLS"\n' > "$h/bin-cc/cc"; chmod 755 "$h/bin-cc/cc"
 out=$(PATH="$h/bin-cc:$PATH" frun sqlite "$d")
