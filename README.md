@@ -198,7 +198,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `curl` | curl | 8.24.0 | dynamic | 1415 | curl AND ISC |
 | `dig` | bind | 9.20.32 | dynamic | 8165 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
 | `host` | bind | 9.20.32 | dynamic | 8133 | MPL-2.0 AND BSD-2-Clause AND BSD-3-Clause |
-| `mtr` | mtr | 0.96 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |
+| `mtr` | mtr | 0.97 | dynamic | 213 | GPL-2.0-only AND BSD-3-Clause |
 | `socat` | socat | 1.8.1.3 | dynamic | 4551 | GPL-2.0-only WITH OpenSSL-Exception |
 | `htop` | htop | 3.5.3 | static | 1093 | GPL-2.0-or-later |
 | `iostat` | sysstat | 12.8.0 | static | 359 | GPL-2.0-or-later |

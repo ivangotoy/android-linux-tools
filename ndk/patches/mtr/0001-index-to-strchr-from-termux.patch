@@ -2,9 +2,10 @@ Subject: build with bionic: index() -> strchr()
 
 Why: bionic does not declare the legacy BSD index() (clang errors on the implicit declaration).
 Source: termux-packages root-packages/mtr/index_to_strchr.patch at commit
-5628ffe85dc4a70916543752fe81ad3c1066ea32 (applied unchanged). Termux's hsearch.patch is not needed
-(bionic has hcreate/hsearch since API 28) and its packet.c.patch (no setuid drop, for unprivileged
-Termux apps) is not wanted for a root module.
+5628ffe85dc4a70916543752fe81ad3c1066ea32, without its ui/curses.c hunk (mtr 0.97 no longer calls
+index() there, upstream commit 168316c; the ui/cmdpipe.c hunk is moved to its 0.97 offset).
+Termux's hsearch.patch is not needed (bionic has hcreate/hsearch since API 28) and its packet.c.patch
+(no setuid drop, for unprivileged Termux apps) is not wanted for a root module.
 
 --- a/packet/command.c
 +++ b/packet/command.c
@@ -19,7 +20,7 @@ Termux apps) is not wanted for a root module.
                 No newlines found, so any data we've read so far is
 --- a/ui/cmdpipe.c
 +++ b/ui/cmdpipe.c
-@@ -778,7 +778,7 @@
+@@ -824,7 +824,7 @@
       */
      while (true) {
          /*  If no newline is found, our reply isn't yet complete  */
@@ -28,14 +29,3 @@ Termux apps) is not wanted for a root module.
          if (end_of_reply == NULL) {
              /*  No complete replies remaining  */
              break;
---- a/ui/curses.c
-+++ b/ui/curses.c
-@@ -398,7 +398,7 @@
-     const char *format,
-     int n)
- {
--    if (index(format, 'N')) {
-+    if (strchr(format, 'N')) {
-         *dst++ = ' ';
-         format_number(n, 5, dst);
-     } else if (strchr(format, 'f')) {

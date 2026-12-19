@@ -876,7 +876,7 @@ rxvt-unicode-256color were on the list until v2.9-r11 but ncurses 6.6 terminfo.s
 pinned) has neither, so the recipe never compiled them. The mtr survey's alternative was built-in fallbacks
 (`--with-fallbacks=... --disable-database`) or `--without-ncurses`.
 
-### mtr 0.96 (mtr, mtr-packet)
+### mtr 0.97 (mtr, mtr-packet)
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -888,14 +888,14 @@ Sources checked:
 | GitHub search "mtr android ndk" | no results |
 
 Chosen approach:
-- GitHub tag archive v0.96: write `.tarball-version`, run `./bootstrap.sh`, then `configure_std --without-gtk
+- GitHub tag archive v0.97: write `.tarball-version`, run `./bootstrap.sh`, then `configure_std --without-gtk
   --without-jansson --with-ncurses` and `make`. Dependencies: ncurses and libcap (declared, so mtr-packet
   always drops its capabilities after opening the raw sockets).
 - mtr is `LINKAGE=dynamic` (`getaddrinfo`/`getnameinfo`), with ncurses static.
 - mtr-packet is relinked with `$LDFLAGS_BASE -static`, because it does no name resolution.
-- Patch `0001-index-to-strchr-from-termux.patch`: Termux `index_to_strchr.patch` at 5628ffe8, unchanged (packet/command.c,
-  ui/cmdpipe.c, ui/curses.c).
-- CHECKSUM_SOURCE: GitHub tag archive, no upstream signature (the same sha256 as Termux pins).
+- Patch `0001-index-to-strchr-from-termux.patch`: Termux `index_to_strchr.patch` at 5628ffe8 without its ui/curses.c
+  hunk (upstream commit 168316c removed that index() call in 0.97): packet/command.c, ui/cmdpipe.c.
+- CHECKSUM_SOURCE: GitHub tag archive, no upstream signature.
 
 Why:
 - Bionic (LP64) has no `index()`, so that Termux patch is taken.

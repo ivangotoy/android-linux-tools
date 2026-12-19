@@ -1,7 +1,7 @@
-VERSION=0.96
+VERSION=0.97
 URL=https://github.com/traviscross/mtr/archive/refs/tags/v$VERSION.tar.gz
 TARBALL=mtr-$VERSION.tar.gz
-SHA256=73e6aef3fb6c8b482acb5b5e2b8fa7794045c4f2420276f035ce76c5beae632d
+SHA256=ac613e53c982300f3c6c1111be0e07e27271a7fec8a15d37f1c32a7a8c365d75
 CHECKSUM_SOURCE="GitHub tag archive v$VERSION (the bitwizard.nl release tarball is known to lack utils.h); no upstream signature"
 LICENSE="GPL-2.0-only AND BSD-3-Clause"
 # libcap: mtr-packet drops its capabilities after opening the raw sockets
