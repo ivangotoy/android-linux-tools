@@ -386,7 +386,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `tcptracer` | libbpf-tools | 0.37.0 | static | 755 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
 | `vfsstat` | libbpf-tools | 0.37.0 | static | 707 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
 | `wakeuptime` | libbpf-tools | 0.37.0 | static | 701 | (LGPL-2.1-only OR BSD-2-Clause) AND Apache-2.0 AND LGPL-2.0-or-later |
-| `lldb-server` | lldb-server | 23.1.5 | static | 12731 | Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND ISC AND Unicode-DFS-2015 |
+| `lldb-server` | lldb-server | 23.1.8 | static | 12731 | Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND ISC AND Unicode-DFS-2015 |
 | `rg` | ripgrep | 15.2.0 | dynamic | 4696 | (Unlicense OR MIT) AND BSD-3-Clause AND BSD-3-Clause WITH PCRE2-exception |
 | `fd` | fd | 10.5.2 | dynamic | 2940 | MIT OR Apache-2.0 |
 | `fzf` | fzf | 0.76.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
@@ -532,7 +532,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `/`).
 - bpftool: built without LLVM and libbfd, so there is no JIT disassembly and no skeleton features.
 - bpftrace tool scripts: run them with `bpftrace /system/etc/android-linux-tools/share/bpftrace/tools/<name>.bt`.
-- bpftrace: LLVM/clang 23.1.5 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf
+- bpftrace: LLVM/clang 23.1.8 (BPF backend only) linked statically, plus bcc's symbol helpers, the libbpf
   commit bpftrace pins, libelf, liblzma and libpcap. Its stdlib and headers are embedded, so it needs no
   files besides the program; kprobe, tracepoint and uprobe probes need a kernel with BTF
   (`/sys/kernel/btf/vmlinux`), BPF events and tracefs. Built without libdw (no DWARF-typed uprobe arguments),
@@ -651,7 +651,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `biolatency`, `runqlat`, `offcputime`, `profile`, ...), each a static program with its BPF object embedded. They
   need root and a kernel with BTF (`/sys/kernel/btf/vmlinux`). Upstream's alias names are not installed: use
   `fsdist -t ext4` / `fsslower -t f2fs` (and so on) and `sigsnoop -k`.
-- lldb-server: from LLVM 23.1.5 (the release bpftrace's LLVM is built from), static, for remote debugging with
+- lldb-server: from LLVM 23.1.8 (the release bpftrace's LLVM is built from), static, for remote debugging with
   lldb (`lldb-server platform --listen '*:5039' --server` or `lldb-server gdbserver :5039 -- program`).
 - rizin 0.9.1: upstream's Android configuration, one static program with the bundled capstone, tree-sitter and
   compression libraries; `rz-bin`, `rz-asm`, `rz-hash`, `rz-diff`, `rz-find`, `rz-gg`, `rz-ax`, `rz-run`, `rz-sign`

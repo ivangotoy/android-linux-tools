@@ -1806,7 +1806,7 @@ Why:
   `libc.a`, so a prototype is enough and the code is unchanged.
 - On older Android kernels BTF is usually absent, but `prog show`/`map show` still work as root [survey].
 
-### LLVM 23.1.5, bcc 0.37.0 (symbol helpers), cereal 1.3.2 and bpftrace 0.27.1
+### LLVM 23.1.8, bcc 0.37.0 (symbol helpers), cereal 1.3.2 and bpftrace 0.27.1
 Sources checked (2026-11-09):
 | Source | Observed |
 |---|---|
@@ -1857,13 +1857,13 @@ Chosen approach:
 - Patch `ndk/patches/bpftrace/0001-android-static-link.patch` drops `-Wl,-Bdynamic` from the Android
   `STATIC_LINKING` branch so `-ldl -lm -lz` come from the NDK static archives: bpftrace calls neither
   `dlopen()` nor `getaddrinfo()`, so the static rule above applies.
-- CHECKSUM_SOURCE: LLVM `.sig` verified with key `FFB3368980F3E6BB5737145A316C56D064CACBA5` (Douglas Yung,
+- CHECKSUM_SOURCE: LLVM `.sig` verified with key `D574BD5D1D0E98895E3BF90044F2485E45D59042` (Tobias Hieta,
   releases.llvm.org/release-keys.asc); bpftrace: the tag archive is identical to the git tree of the
   GitHub-signed tag commit; bcc: GitHub release asset digest (no signature); cereal and the libbpf commit
   archive: no upstream checksum, sha256 recorded at pin time.
 
 Why:
-- LLVM 23 is the newest major bpftrace 0.27.1 accepts and the one its release binaries use; 23.1.5 is its
+- LLVM 23 is the newest major bpftrace 0.27.1 accepts and the one its release binaries use; 23.1.8 is its
   latest point release. BPF is the only backend bpftrace initialises; clang is needed because bpftrace
   compiles its C stdlib and C definitions in-process (clang CodeGen, libclang C API).
 - bcc's full library needs its own LLVM frontend (and an unreleased fix for LLVM 23); bpftrace uses only the
@@ -2323,7 +2323,7 @@ recipe (symbol helpers for bpftrace) stays as it is. Upstream's Makefile with `A
   The alias names (`ext4dist`, `xfsslower`, `killsnoop`, ...: links that select a mode by `argv[0]`) are not
   installed: `fsdist -t <fs>`, `fsslower -t <fs>` and `sigsnoop -k` do the same.
 
-### lldb-server (LLVM 23.1.5; static)
+### lldb-server (LLVM 23.1.8; static)
 | Source | Observed |
 |---|---|
 | aports main/lldb | 23.1.5, standalone lldb build against the installed LLVM (`LLDB_BUILT_STANDALONE=ON`, shared libLLVM) |
