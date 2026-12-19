@@ -392,10 +392,10 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `fzf` | fzf | 0.76.0 | static | 5328 | MIT AND BSD-3-Clause AND Apache-2.0 |
 | `ncdu` | ncdu | 1.22 | static | 866 | MIT AND Zlib |
 | `picocom` | picocom | 2024-07 | static | 333 | GPL-2.0-or-later AND BSD-2-Clause |
-| `mount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
-| `mount.nfs4` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
-| `umount.nfs` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
-| `umount.nfs4` | nfs-utils | 2.9.2 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
+| `mount.nfs` | nfs-utils | 3.2.1 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
+| `mount.nfs4` | nfs-utils | 3.2.1 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
+| `umount.nfs` | nfs-utils | 3.2.1 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
+| `umount.nfs4` | nfs-utils | 3.2.1 | dynamic | 132 | GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause |
 | `git` | git | 2.56.1 | dynamic | 3744 | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
 | `git-upload-pack` | git | 2.56.1 | dynamic | 3744 (=git `upload-pack`) | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
 | `git-receive-pack` | git | 2.56.1 | dynamic | 3744 (=git `receive-pack`) | GPL-2.0-only AND LGPL-2.1-or-later AND BSD-3-Clause AND MIT |
@@ -673,7 +673,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   (no bundled jemalloc). ripgrep has the PCRE2 engine (`rg -P`/`--pcre2`: look-around, backreferences; PCRE2 10.46
   bundled by the pcre2-sys crate, without JIT on this target). fzf 0.76.0 (Go, static). ncdu 1.22
   (the C line) with the module's terminfo. picocom 2024-07 (serial terminal; custom baud rates, flock locking).
-- mount.nfs (nfs-utils 2.9.2, libtirpc 1.3.8): the NFS mount helper under its four upstream names (`mount.nfs`,
+- mount.nfs (nfs-utils 3.2.1, libtirpc 1.3.8): the NFS mount helper under its four upstream names (`mount.nfs`,
   `mount.nfs4`, `umount.nfs`, `umount.nfs4`), for kernels with the NFS client. NFSv4: `mount.nfs4 server:/export
   /mnt/point -o vers=4.2`. No GSS/Kerberos, no idmapd, no statd (NFSv3 mounts need `-o nolock`).
 - WireGuard/AmneziaWG: `wg`, `awg` and the upstream Android `wg-quick`/`awg-quick` (`src/wg-quick/android.c`, a

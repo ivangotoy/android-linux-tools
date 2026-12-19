@@ -1,8 +1,8 @@
 # nfs-utils: mount.nfs only (NFS client mount helper; also mount.nfs4, umount.nfs, umount.nfs4 by argv[0]).
 # No server daemons, no idmapd, no GSS.
-VERSION=2.9.2
+VERSION=3.2.1
 URL=https://www.kernel.org/pub/linux/utils/nfs-utils/$VERSION/nfs-utils-$VERSION.tar.xz
-SHA256=e1dd8a9c95af15492065942cc3b52b1339ffd586baa2280ed86c9d3dc4097e8c
+SHA256=a54163d8dd589fc87048c6029011bda101a580c27770a377558be2422a976afb
 CHECKSUM_SOURCE="kernel.org sha256sums.asc in the same directory (kernel.org checksum autosigner B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1)"
 LICENSE="GPL-2.0-or-later AND BSD-2-Clause AND BSD-3-Clause"
 DEPS="libtirpc libnl libevent util-linux"

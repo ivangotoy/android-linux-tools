@@ -2336,7 +2336,7 @@ same libraries as before. `LLVM_ENABLE_PROJECTS="clang;lldb"` (lldb requires cla
 Python, Lua, libedit, curses, lzma and libxml2 off; native `llvm-min-tblgen`, `llvm-tblgen`, `clang-tblgen` and `lldb-tblgen` first with
 the builder's g++ (`LLVM_NATIVE_TOOL_DIR`); then only the `lldb-server` ninja target, linked static like the NDK's.
 
-### libtirpc 1.3.8 and nfs-utils 2.9.2 (mount.nfs, mount.nfs4, umount.nfs, umount.nfs4; dynamic)
+### libtirpc 1.3.8 and nfs-utils 3.2.1 (mount.nfs, mount.nfs4, umount.nfs, umount.nfs4; dynamic)
 | Source | Observed |
 |---|---|
 | Termux root-packages/nfs-utils | 3.1.1 from SourceForge, full package (`--disable-gss`), depends on keyutils, libblkid, libcap, libdevmapper, libevent, libmount, libnl, libsqlite, libtirpc, libuuid, openldap |
@@ -2346,13 +2346,15 @@ the builder's g++ (`LLVM_NATIVE_TOOL_DIR`); then only the `lldb-server` ninja ta
 | aports main/nfs-utils | 2.6.4, `--with-rpcgen=internal --enable-nfsv4` |
 | AOSP | absent |
 
-Chosen approach: nfs-utils 2.9.2 from kernel.org (the 2.x line; `sha256sums.asc` by the kernel.org autosigner), only
+Chosen approach: nfs-utils 3.2.1 from kernel.org (`sha256sums.asc` by the kernel.org autosigner), only
 `mount.nfs`: `--disable-nfsv4 --disable-nfsv41` (these switch off idmapd, nfsidmap and the NFSv4 server parts, not
 NFSv4 mounting, which is the kernel's), `--disable-gss --disable-uuid --disable-nfsdcld --disable-nfsrahead
 --disable-nfsdctl --disable-junction --disable-caps --disable-ldap --without-systemd --without-tcp-wrappers
 --with-rpcgen=internal`; `make` in
 `tools/rpcgen` (with the builder's gcc), `support/{include,misc,nfs,export}`, `support/reexport libreexport.a` and
 `utils/mount mount.nfs`.
+- The 3.2.1 tarball (as signed in `sha256sums.asc`) still carries `AC_INIT(..., [3.1.1])`, so `mount.nfs -V` prints
+  "nfs-utils 3.1.1". That is upstream's version string, not a wrong download.
 - configure requires libnl, libevent, `<uuid/uuid.h>`, `res_querydomain` in libresolv and `getrpcbynumber()` even
   for the mount helper: libnl and libevent recipes as dependencies, libuuid from the util-linux recipe, an empty
   `libresolv.a` with `ac_cv_lib_resolv___res_querydomain=yes`, and `ac_cv_func_getrpcbynumber=yes` (libtirpc has
