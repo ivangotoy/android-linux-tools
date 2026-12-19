@@ -49,7 +49,7 @@ TMPDIR_LINES = [TMPDIR_GUARD, '[ -n "$TMPDIR" ] || export TMPDIR=/data/local/tmp
 # (source, pinned tarball) and start no other program that could run as another uid with the inherited TMPDIR.
 #   mkfs.erofs  erofs-utils 1.9.4 lib/diskbuf.c:69-79 erofs_tmpfile(): getenv("TMPDIR") + mkstemp (mkfs/main.c:1878);
 #               exec/fork only in mount/main.c (mount.erofs, not shipped)
-#   iperf3      iperf 3.22 src/iperf_api.c:4973-5011 getenv("TMPDIR") + mkstemp; fork only in daemon(3) for -D
+#   iperf3      iperf 3.22.2 src/iperf_api.c:4974-5012 getenv("TMPDIR") + mkstemp; fork only in daemon(3) for -D
 #               (src/iperf_util.c:502-545)
 #   eu-readelf  elfutils 0.197 src/readelf.c:928-934 getenv("TMPDIR") + mkstemp; built without debuginfod
 ROOT_TMPDIR_TOOLS = {'mkfs.erofs', 'iperf3', 'eu-readelf'}

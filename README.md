@@ -185,7 +185,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `getfacl` | acl | 2.4.0 | static | 294 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `setfacl` | acl | 2.4.0 | static | 345 | LGPL-2.1-or-later AND GPL-2.0-or-later |
 | `mount.cifs` | cifs-utils | 7.9 | dynamic | 60 | GPL-3.0-or-later AND MIT |
-| `iperf3` | iperf3 | 3.22 | dynamic | 127 | BSD-3-Clause-LBNL AND BSD-2-Clause |
+| `iperf3` | iperf3 | 3.22.2 | dynamic | 127 | BSD-3-Clause-LBNL AND BSD-2-Clause |
 | `tcpdump` | tcpdump | 4.99.7 | dynamic | 1239 | BSD-3-Clause AND BSD-2-Clause AND BSD-4-Clause AND BSD-4-Clause-UC AND BSD-4-Clause-Shortened AND ISC AND BSD-4.3RENO |
 | `strace` | strace | 7.3 | static | 2148 | LGPL-2.1-or-later AND BSD-2-Clause AND ISC |
 | `capsh` | libcap | 2.78 | static | 937 | BSD-3-Clause OR GPL-2.0-only |

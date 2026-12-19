@@ -183,7 +183,7 @@ user can create, rename and replace entries in `/data/local/tmp` but not in `/da
 directory is `/data/local/android-linux-tools` (each level made with `mkdir -m 700`, used only if it is a directory,
 not a symlink, owned by the running uid and writable): the adb key pair of root (`HOME`), and `tmp/` for root's
 `TMPDIR` in an opt-in set of three wrappers with TMPDIR unset: `mkfs.erofs` (erofs-utils `lib/diskbuf.c:69-79`),
-`iperf3` (`src/iperf_api.c:4973-5011`) and `eu-readelf` (elfutils `src/readelf.c:928-934`), which make temporary
+`iperf3` (`src/iperf_api.c:4974-5012`) and `eu-readelf` (elfutils `src/readelf.c:928-934`), which make temporary
 files under `$TMPDIR` and start no other program that could run as another uid with that `TMPDIR`. Every other
 wrapper keeps `/data/local/tmp` for an unset `TMPDIR`. perf ignores `TMPDIR` for the temporary files it opens
 again by name and, run as root, makes them in `tmp/` itself (perf patch 0001). Every wrapper replaces an inherited `TMPDIR` of
@@ -928,7 +928,7 @@ Why:
   With `verify=1` (the default) and no `cafile`, socat loads OpenSSL's default verify paths, which are the
   module's `$ALTDIR/etc/ssl/cert.pem` (OPENSSLDIR of the openssl recipe).
 
-### iperf3 3.22
+### iperf3 3.22.2
 Sources checked:
 | Source | Observed |
 |---|---|
@@ -944,7 +944,7 @@ CHECKSUM_SOURCE: `.sha256` published by ESnet for the downloads.es.net tarball.
 
 Why:
 - Upstream already handles Android: `iperf_pthread.c` emulates `pthread_cancel`, flowlabel is guarded, and the
-  temp dir is `$TMPDIR` (then `$TEMP`, `$TMP`), else `/data/local/tmp` (`src/iperf_api.c:4973-4984`). The iperf3 wrapper is one of the
+  temp dir is `$TMPDIR` (then `$TEMP`, `$TMP`), else `/data/local/tmp` (`src/iperf_api.c:4974-4985`). The iperf3 wrapper is one of the
   three that give root with `TMPDIR` unset the root-only `/data/local/android-linux-tools/tmp` ("Runtime layout").
 - Termux's patches only cover its prefix and examples.
 - The survey suggested `CFLAGS=-D_GNU_SOURCE` and `make -C src iperf3`. The recipe uses a plain `make`.

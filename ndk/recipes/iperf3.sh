@@ -1,6 +1,6 @@
-VERSION=3.22
+VERSION=3.22.2
 URL=https://downloads.es.net/pub/iperf/iperf-$VERSION.tar.gz
-SHA256=1c0d0fb02c52626111d6e132db80edfbf27bbaff8bd9245df2a371dcb0b35a92
+SHA256=b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4
 CHECKSUM_SOURCE="$URL.sha256 published by ESnet"
 LICENSE="BSD-3-Clause-LBNL AND BSD-2-Clause"
 SRCDIR=iperf-$VERSION
