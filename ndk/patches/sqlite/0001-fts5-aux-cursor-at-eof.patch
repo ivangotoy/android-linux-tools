@@ -1,0 +1,28 @@
+Subject: sqlite3 fts5: refuse an auxiliary function call on a cursor already at EOF (CVE-2026-152923)
+
+Why: in SQLite 3.55.0, an FTS5 auxiliary function such as highlight() called with the id of an
+"ORDER BY rank" cursor that has reached EOF but is not yet closed reads the position-list blob
+of the last row the cursor visited, which is already freed (use-after-free, CVE-2026-152923).
+The sqlite3 shell is built with -DSQLITE_ENABLE_FTS5, so SQL run in it (also a view in a
+database it opens) can reach it. No release has the fix yet: fts5ApiCallback() now also reports
+"no such cursor" for a cursor with FTS5CSR_EOF set. sqldiff and sqlite3_rsync are built without
+FTS5.
+Source: upstream check-in c4b3ee0d699a02c2e4018d2880bb57eafb68418aa2ca33a1873bebc2e02bc7f5
+(github.com/sqlite/sqlite commit 3504ed01978e059f6cdc1610d91e6ce77b59cd2b), the ext/fts5/fts5_main.c
+hunk applied to the amalgamation.
+
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -270187,7 +270187,11 @@
+   iCsrId = sqlite3_value_int64(argv[0]);
+ 
+   pCsr = fts5CursorFromCsrid(pAux->pGlobal, iCsrId);
+-  if( pCsr==0 || (pCsr->ePlan==0 || pCsr->ePlan==FTS5_PLAN_SPECIAL) ){
++  if( pCsr==0 
++   || pCsr->ePlan==0 
++   || pCsr->ePlan==FTS5_PLAN_SPECIAL 
++   || CsrFlagTest(pCsr, FTS5CSR_EOF)
++  ){
+     fts5ResultError(context, "no such cursor: %lld", iCsrId);
+   }else{
+     sqlite3_vtab *pTab = pCsr->base.pVtab;

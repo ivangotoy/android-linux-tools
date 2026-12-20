@@ -1277,7 +1277,9 @@ Chosen approach:
   -DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_RTREE
   -DSQLITE_ENABLE_DBSTAT_VTAB -DSQLITE_ENABLE_MATH_FUNCTIONS -DHAVE_USLEEP -DHAVE_EDITLINE=1 shell.c sqlite3.c
   $LDFLAGS -ledit -lncurses -lm`; `DEPS="libedit"`. sqldiff and sqlite3_rsync are built without libedit.
-- Static. No patches.
+- Static. Patch `0001-fts5-aux-cursor-at-eof.patch`: upstream check-in `c4b3ee0d69` (after 3.55.0) applied to the
+  amalgamation; an FTS5 auxiliary function called on an "ORDER BY rank" cursor already at EOF reported freed
+  position-list data (CVE-2026-152923), now "no such cursor". Drop it with the first release that contains the fix.
 - CHECKSUM_SOURCE: the SHA3-256 `21ba7950...` published on sqlite.org/download.html, verified at pin time.
 
 Why:
