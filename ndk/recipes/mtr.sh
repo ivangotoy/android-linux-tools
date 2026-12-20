@@ -13,6 +13,9 @@ build() {
   cp BSDCOPYING LICENSE.BSDCOPYING
   echo "$VERSION" > .tarball-version
   ./bootstrap.sh
+  # 0.97's braille graphs (configure finds libncursesw: HAVE_CURSESW, ui/display.h WITH_BRAILLE_DISPLAY) call
+  # addwstr, which curses.h declares only with NCURSES_WIDECHAR; bionic defines no _XOPEN_SOURCE that would set it
+  export CPPFLAGS="$CPPFLAGS -DNCURSES_WIDECHAR=1"
   configure_std --without-gtk --without-jansson --with-ncurses
   make -j"$JOBS"
   # mtr-packet does no name resolution: relink it fully static

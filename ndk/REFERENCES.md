@@ -893,8 +893,12 @@ Sources checked:
 
 Chosen approach:
 - GitHub tag archive v0.97: write `.tarball-version`, run `./bootstrap.sh`, then `configure_std --without-gtk
-  --without-jansson --with-ncurses` and `make`. Dependencies: ncurses and libcap (declared, so mtr-packet
-  always drops its capabilities after opening the raw sockets).
+  --without-jansson --with-ncurses` with `CPPFLAGS += -DNCURSES_WIDECHAR=1` and `make`. Dependencies: ncurses and
+  libcap (declared, so mtr-packet always drops its capabilities after opening the raw sockets).
+- `-DNCURSES_WIDECHAR=1`: configure finds the wide library (`libncursesw`, `HAVE_CURSESW`), so 0.97 builds its braille
+  graphs (`ui/display.h` `WITH_BRAILLE_DISPLAY`), which call `addwstr`; ncurses 6.6 `curses.h` declares the wide
+  functions only with `NCURSES_WIDECHAR`, which it sets from `_XOPEN_SOURCE_EXTENDED` or `_XOPEN_SOURCE >= 500`,
+  and bionic defines neither.
 - mtr is `LINKAGE=dynamic` (`getaddrinfo`/`getnameinfo`), with ncurses static.
 - mtr-packet is relinked with `$LDFLAGS_BASE -static`, because it does no name resolution.
 - Patch `0001-index-to-strchr-from-termux.patch`: Termux `index_to_strchr.patch` at 5628ffe8 without its ui/curses.c
