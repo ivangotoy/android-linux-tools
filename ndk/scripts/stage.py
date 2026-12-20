@@ -91,9 +91,23 @@ EXTRA_ENV = {
                '    export IFSTAT_HISTORY="$TMPDIR/.ifstat.u$(id -u)"',
                '  fi',
                'fi'],
-    # socket directory: the caller's TMPDIR (apps such as Termux cannot write /data/local/tmp)
+    # socket directory (TMUX_TMPDIR, a value the caller set is kept): other uids get the caller's TMPDIR (apps such
+    # as Termux cannot write /data/local/tmp); root gets the root-only ROOTTMP whatever TMPDIR says, and stops if it
+    # cannot be made or fails the checks. In /data/local/tmp the shell user could swap root's tmux-0 between tmux's
+    # check of it (tmux 3.8a tmux.c make_label) and the connect (client.c client_connect checks no server uid), and
+    # a server can make its client run a command (MSG_EXEC, client.c client_exec).
     'tmux': ['if [ "$TMUX_TMPDIR" = %s ] && [ ! -w "$TMUX_TMPDIR" ]; then unset TMUX_TMPDIR; fi' % ROOTTMP,
-             '[ -n "$TMUX_TMPDIR" ] || export TMUX_TMPDIR="${TMPDIR:-/data/local/tmp}"',
+             'if [ -n "$TMUX_TMPDIR" ]; then',
+             '  :',
+             'elif [ "$(id -u)" != 0 ]; then',
+             '  export TMUX_TMPDIR="${TMPDIR:-/data/local/tmp}"',
+             'elif %s; then' % rootdir_ok(ROOTDIR, ROOTTMP),
+             '  export TMUX_TMPDIR=%s' % ROOTTMP,
+             'else',
+             '  echo "tmux: cannot use %s for the socket directory (it must be a directory of root, not a symlink);'
+             ' set TMUX_TMPDIR to a directory only root can write" >&2' % ROOTTMP,
+             '  exit 1',
+             'fi',
              '[ -n "$SHELL" ] || export SHELL=/system/bin/sh'],
     # tealdeer's user cache (tldr --update) is $XDG_CACHE_HOME/tealdeer, else $HOME/.cache/tealdeer
     # (etcetera's XDG strategy; TEALDEER_CACHE_DIR also works but makes tldr print a deprecation warning on every
@@ -110,15 +124,16 @@ EXTRA_ENV = {
              'fi'],
     # adb keeps its key pair in $HOME/.android; root's home directory on Android is / (read-only). Root gets
     # ROOTDIR (see above). Other uids keep /data/local/tmp. If ROOTDIR cannot be made or fails the checks, root
-    # falls back to /data/local/tmp with a warning.
+    # stops with a message (in /data/local/tmp the shell user could read or replace root's key pair).
     'adb': ['if [ ! -w "${HOME:-/}" ]; then',
             '  if [ "$(id -u)" != 0 ]; then',
             '    export HOME=/data/local/tmp',
             '  elif %s; then' % rootdir_ok(ROOTDIR),
             '    export HOME=%s' % ROOTDIR,
             '  else',
-            '    echo "adb: cannot use /data/local/android-linux-tools for the key pair, using HOME=/data/local/tmp" >&2',
-            '    export HOME=/data/local/tmp',
+            '    echo "adb: cannot use %s for the key pair (it must be a directory of root, not a symlink);'
+            ' set HOME to a directory only root can write" >&2' % ROOTDIR,
+            '    exit 1',
             '  fi',
             'fi'],
 }

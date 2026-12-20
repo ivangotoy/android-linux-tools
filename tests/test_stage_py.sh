@@ -155,10 +155,10 @@ SH
     sh -c 'mkdir -p /system/bin /system/etc/android-linux-tools/libexec && ln -s /bin/sh /system/bin/sh
 printf "#!/bin/sh\necho HOME=\$HOME\n" > /system/etc/android-linux-tools/libexec/adb
 chmod 755 /system/etc/android-linux-tools/libexec/adb
-HOME=/nonexistent sh /w/adb 2>&1' 2>&1)
+HOME=/nonexistent sh /w/adb 2>&1; echo "rc=$?"' 2>&1)
   case "$out" in
-    *"adb: cannot use /data/local/android-linux-tools"*"HOME=/data/local/tmp") ok "adb wrapper: root falls back to /data/local/tmp with a warning when /data/local is read-only" ;;
-    *) bad "adb wrapper fallback: $(echo "$out" | tr '\n' ' ')" ;;
+    "adb: cannot use /data/local/android-linux-tools for the key pair"*$'\n'"rc=1") ok "adb wrapper: root stops with a message (no /data/local/tmp fallback) when /data/local is read-only" ;;
+    *) bad "adb wrapper, root with /data/local read-only: $(echo "$out" | tr '\n' ' ')" ;;
   esac
 
   # TMPDIR of the wrappers (busybox ash as uid 0 and as nobody; stub programs print what they get). Only the opt-in
@@ -189,6 +189,13 @@ case "$1" in
     su -s /bin/sh nobody -c "TMPDIR=$R /system/bin/mkfs.erofs; TMPDIR=$R /system/bin/jq; unset TMPDIR; /system/bin/mkfs.erofs; TMUX_TMPDIR=$R TMPDIR=$R /system/bin/tmux" ;;
   planted) mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp $R
     env -u TMPDIR /system/bin/mkfs.erofs 2>&1 ;;
+  tmux)
+    TMPDIR=/data/local/tmp /system/bin/tmux
+    TMUX_TMPDIR=/data/local/tmp/mine /system/bin/tmux
+    su -s /bin/sh nobody -c "TMPDIR=/data/local/tmp/app /system/bin/tmux; unset TMPDIR; /system/bin/tmux"
+    m ;;
+  tmux-planted) mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp $R
+    TMPDIR=/data/local/tmp /system/bin/tmux 2>&1; echo "rc=$?" ;;
 esac
 SH
   # nstat/ifstat history: root gets the root-only tmp whatever TMPDIR says, never /data/local/tmp; with that
@@ -231,7 +238,10 @@ ifstat NSTAT= IFSTAT=" ;;
     esac
     if [ "$out" = "$want" ]; then ok "nstat/ifstat history: $c"; else bad "nstat/ifstat history $c: $(echo "$out" | tr '\n' '|')"; fi
   done
-  for c in adb-first listed-first cases planted; do
+  # tmux: root without TMUX_TMPDIR gets the root-only tmp (0700) whatever TMPDIR says, and stops with a message
+  # when that directory is a planted symlink (never /data/local/tmp, where the shell user could swap root's tmux-0
+  # after tmux checked it); a TMUX_TMPDIR the caller set is kept; other uids get their TMPDIR, else /data/local/tmp
+  for c in adb-first listed-first cases planted tmux tmux-planted; do
     out=$(alt_drun "tmpdir-$c" --network none -v "$h/tw:/w:ro" "$ALT_IMAGE" sh /w/run.sh "$c" 2>&1)
     case "$c" in
       adb-first) want="TMPDIR=/data/local/tmp HOME=/data/local/android-linux-tools
@@ -250,6 +260,13 @@ TMPDIR=/data/local/tmp HOME=/
 TMPDIR=/data/local/tmp HOME=/
 TMUX_TMPDIR=/data/local/tmp" ;;
       planted) want="TMPDIR=/data/local/tmp HOME=/root" ;;
+      tmux) want="TMUX_TMPDIR=/data/local/android-linux-tools/tmp
+TMUX_TMPDIR=/data/local/tmp/mine
+TMUX_TMPDIR=/data/local/tmp/app
+TMUX_TMPDIR=/data/local/tmp
+modes 700 700" ;;
+      tmux-planted) want="tmux: cannot use /data/local/android-linux-tools/tmp for the socket directory (it must be a directory of root, not a symlink); set TMUX_TMPDIR to a directory only root can write
+rc=1" ;;
     esac
     if [ "$out" = "$want" ]; then ok "wrapper TMPDIR: $c"; else bad "wrapper TMPDIR $c: $(echo "$out" | tr '\n' '|') want $(echo "$want" | tr '\n' '|')"; fi
   done

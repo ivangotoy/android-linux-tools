@@ -144,7 +144,8 @@ installed as.
 - Self-check: `sh /system/etc/android-linux-tools/share/android-linux-tools/phone-test.sh` checks the installed
   module and prints a `PASS`, `FAIL` or `SKIP` line per check (`SKIP` for example when the kernel lacks a feature
   or the device is offline). As root it runs every check and then the non-root checks again as uid 2000; as another user
-  (or with `--nonroot`) only the non-root checks. It exits 0 when no check failed.
+  (or with `--nonroot`) only the non-root checks. It exits 0 when no check failed. The root run works in
+  `/data/local/android-linux-tools/tmp` and exits 2 if it cannot use that directory.
 
 ## One ZIP
 
@@ -661,7 +662,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   protobuf 3.21.12, brotli, PCRE2, lz4 and zstd from this tree. `adb` keeps its key pair in `$HOME/.android`. When
   `HOME` is unset or not writable, the wrapper sets `HOME=/data/local/android-linux-tools` (created 0700) for root
   and `HOME=/data/local/tmp` for other users; if root cannot create or use that directory (it must be a directory
-  owned by root, not a symlink), it warns and uses `/data/local/tmp`. No mDNS discovery.
+  owned by root, not a symlink), the wrapper stops with a message. No mDNS discovery.
 - git 2.56.1: with the https/http transport (libcurl with mbedTLS, CA file `$ALTDIR/etc/ssl/cert.pem`); ssh
   remotes use the `ssh` command in `PATH` (the module's dbclient). No Perl, Python or Tcl/Tk parts (`git add -p`
   is built in; no `git svn`, `git send-email`, gitk) and no WebDAV push. `git submodule`, `git mergetool`,

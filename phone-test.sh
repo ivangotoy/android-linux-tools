@@ -302,8 +302,8 @@ if { [ -d "$ALTROOT" ] || mkdir -m 700 "$ALTROOT" 2>/dev/null; } && { [ -d "$ALT
   W=$(mktemp -d "$ALTROOT/tmp/alttoolstest.XXXXXX" 2>/dev/null)
 fi
 if [ -z "$W" ]; then
-  echo "note: cannot use $ALTROOT/tmp for the work directory, using /data/local/tmp"
-  W=$(mktemp -d /data/local/tmp/alttoolstest.XXXXXX) || { echo "cannot create a work directory"; exit 2; }
+  echo "cannot use $ALTROOT/tmp for the work directory (it must be a directory of root, not a symlink); stopping"
+  exit 2
 fi
 # The kernel config is ~190 KB: too big for one argument (MAX_ARG_STRLEN is
 # 128 KB and mksh runs printf as an external command), so keep it in a file.
@@ -555,8 +555,8 @@ fi
 
 echo "== functional"
 TMUXDIR_EXISTED=0
-# socket directory of the tmux wrapper: $TMUX_TMPDIR, else the caller's TMPDIR, else /data/local/tmp
-TMUXDIR="${TMUX_TMPDIR:-${TMPDIR:-/data/local/tmp}}/tmux-0"
+# socket directory of the tmux wrapper run as root: $TMUX_TMPDIR, else the root-only $ALTROOT/tmp
+TMUXDIR="${TMUX_TMPDIR:-$ALTROOT/tmp}/tmux-0"
 [ -d "$TMUXDIR" ] && TMUXDIR_EXISTED=1
 NFT=$(tn nft)
 kchk nft-add "CONFIG_NF_TABLES CONFIG_NF_TABLES_INET" nft add table inet alttoolstest

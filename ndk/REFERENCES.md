@@ -188,7 +188,11 @@ files under `$TMPDIR` and start no other program that could run as another uid w
 wrapper keeps `/data/local/tmp` for an unset `TMPDIR`. perf ignores `TMPDIR` for the temporary files it opens
 again by name and, run as root, makes them in `tmp/` itself (perf patch 0001). Every wrapper replaces an inherited `TMPDIR` of
 `/data/local/android-linux-tools/tmp` that the caller cannot write with `/data/local/tmp`; the tmux wrapper drops
-such an inherited `TMUX_TMPDIR` and takes its `TMPDIR` instead.
+such an inherited `TMUX_TMPDIR`. tmux run as root without `TMUX_TMPDIR` puts its socket directory in `tmp/`, whatever
+`TMPDIR` says, and stops with a message if `tmp/` cannot be used: tmux 3.8a checks the socket directory once
+(`tmux.c` make_label), connects later without checking the server's uid (`client.c` client_connect), and a server
+can make its client run a command (`client.c` MSG_EXEC, client_exec), so in `/data/local/tmp` the shell user could
+swap root's `tmux-0` in between.
 adbd sets `TMPDIR=/data/local/tmp` for every shell it starts (packages/modules/adb 1cf2f017
 `daemon/shell_service.cpp:277`); AOSP `mkshrc` (external/mksh 15480768) sets no `TMPDIR`. So the root default
 applies only where `TMPDIR` is unset (for example a process started by init or an app without it); a root shell
@@ -1176,9 +1180,10 @@ Chosen approach:
   `7A02B3521DC75C542BA015456AFEE6D49E92B601`.
 - tmux: `CPPFLAGS += -D_PATH_TMP=\"/data/local/tmp/\" -Dreallocarray=tmux_reallocarray`, then `configure_std
   --disable-utf8proc --enable-static` and `make`. Static, with ncursesw and libevent. No patches.
-- The wrapper sets `TMUX_TMPDIR` to the caller's `TMPDIR` (`/data/local/tmp` when that is unset; apps such as
-  Termux cannot write `/data/local/tmp` and have their own `TMPDIR`) and `SHELL=/system/bin/sh` when they are
-  unset (`ndk/scripts/stage.py`).
+- When `TMUX_TMPDIR` is unset, the wrapper sets it to the caller's `TMPDIR` for other uids (`/data/local/tmp` when
+  that is unset; apps such as Termux cannot write `/data/local/tmp` and have their own `TMPDIR`) and to the root-only
+  `/data/local/android-linux-tools/tmp` for root (it stops with a message if that directory cannot be used; see
+  "Temporary files and root"), and `SHELL=/system/bin/sh` when that is unset (`ndk/scripts/stage.py`).
 - tmux CHECKSUM_SOURCE: upstream publishes no checksum or signature. The sha256 equals the GitHub release asset
   digest.
 
@@ -2402,7 +2407,7 @@ Chosen approach: the release tarball, the six programs as ninja targets, bundled
   wrapper sets `HOME=/data/local/android-linux-tools` (created 0700) for root and `HOME=/data/local/tmp` for other
   users. `/data/local` is `root root 0751` (AOSP `rootdir/init.rc`), so only root can create or replace entries
   there; `/data/local/tmp` is `shell shell 0771`. If root cannot create or write the directory, the wrapper
-  prints a warning and uses `/data/local/tmp`.
+  stops with a message (in `/data/local/tmp` the shell user could read or replace root's key pair).
 
 ### git 2.56.1 (git, git-remote-http/https; dynamic)
 | Source | Observed |

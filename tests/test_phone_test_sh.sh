@@ -46,7 +46,7 @@ ln -s /bin/sh /system/bin/sh
 cp /w/bin/* /usr/local/bin/ && chmod 755 /usr/local/bin/*
 TMPDIR=/data/local/tmp/apptmp sh /w/phone-test.sh > /phone-test.out 2>&1
 grep -E '^(PASS|FAIL) tmux-session' /phone-test.out
-for d in /data/local/tmp/apptmp/tmux-0 /data/local/tmp/tmux-0; do [ -e "$d" ] && echo "LEFT $d"; done
+for d in /data/local/tmp/apptmp/tmux-0 /data/local/tmp/tmux-0 /data/local/android-linux-tools/tmp/tmux-0; do [ -e "$d" ] && echo "LEFT $d"; done
 echo end
 SH
 out=$(alt_drun inside --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/inside.sh 2>&1)
@@ -56,7 +56,7 @@ case "$out" in
 esac
 case "$out" in
   *LEFT*) bad "tmux socket directory left behind: $(echo "$out" | grep LEFT | tr '\n' ' ')" ;;
-  *end*) ok "phone-test removed the tmux socket directory in TMPDIR" ;;
+  *end*) ok "phone-test removed the tmux socket directory it created" ;;
   *) bad "no result: $out" ;;
 esac
 
@@ -133,9 +133,9 @@ for c in term:143 term-closed:143 closed:141; do
   esac
 done
 
-# the tmux cleanup of the root run must not act through a tmux-0 it does not own: a symlink to a root-owned victim
-# directory (caught by ! -L) and a real directory of another uid (caught by -O), each holding a file named
-# alttoolstest, keep that file
+# the tmux cleanup of the root run must not act through a tmux-0 it does not own (the caller set TMUX_TMPDIR to
+# /data/local/tmp): a symlink to a root-owned victim directory (caught by ! -L) and a real directory of another uid
+# (caught by -O), each holding a file named alttoolstest, keep that file
 cat > "$h/tmuxdir.sh" <<'SH'
 mkdir -p /data/adb/modules/android-linux-tools /data/local/tmp /system/bin /victim
 echo version=v0.0-r1 > /data/adb/modules/android-linux-tools/module.prop
@@ -147,7 +147,7 @@ case "$1" in
   foreign) mkdir -m 700 /data/local/tmp/tmux-0; echo keep > /data/local/tmp/tmux-0/alttoolstest
            chown -R 2000:2000 /data/local/tmp/tmux-0; f=/data/local/tmp/tmux-0/alttoolstest ;;
 esac
-sh /w/phone-test.sh > /phone-test.out 2>&1
+TMUX_TMPDIR=/data/local/tmp sh /w/phone-test.sh > /phone-test.out 2>&1
 grep -q '^TOTAL ' /phone-test.out && echo "ran"
 [ -f "$f" ] && echo "kept $f" || echo "removed $f"
 SH
@@ -162,9 +162,9 @@ done
 # the root run's work directory is under the root-only /data/local/android-linux-tools/tmp, not in /data/local/tmp
 # (where the shell user could rename it). Inspected mid-run while the stub tmux blocks in `tmux ls` (fifos, no
 # sleeps): the work directory, nothing named alttoolstest* in /data/local/tmp, both levels 0700 under umask 000
-# (phone-test.sh makes them first), and another uid (nobody here) can neither list nor rename in there. A planted symlink for the
-# tmp level makes the run fall back to /data/local/tmp with a note. The non-root run that inherited the root-only
-# TMPDIR (not writable for it) works in /data/local/tmp.
+# (phone-test.sh makes them first), and another uid (nobody here) can neither list nor rename in there. (A planted
+# symlink for the tmp level: the workdir case at the end.) The non-root run that inherited the root-only TMPDIR (not
+# writable for it) works in /data/local/tmp.
 cat > "$h/sig/where.sh" <<'SH'
 umask 000
 mkdir -p /data/adb/modules/android-linux-tools /data/local/tmp /system/bin && chmod 751 /data/local && chmod 1771 /data/local/tmp
@@ -172,7 +172,6 @@ echo version=v0.0-r1 > /data/adb/modules/android-linux-tools/module.prop
 ln -s /bin/sh /system/bin/sh
 cp /w/bin/* /usr/local/bin/ && cp /w/sig/tmux.stub /usr/local/bin/tmux.stub && chmod 755 /usr/local/bin/*
 R=/data/local/android-linux-tools/tmp
-[ "$1" = planted ] && mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp $R
 mkfifo /ready /block
 env -u TMPDIR sh /w/phone-test.sh > /phone-test.out 2>&1 &
 pid=$!
@@ -182,22 +181,13 @@ echo "modes $(stat -c %a /data/local/android-linux-tools) $(stat -c %a $R)"
 su -s /bin/sh nobody -c "ls $R >/dev/null 2>&1 && echo 'nobody can list'; mv $R/alttoolstest.* /data/local/tmp/x 2>/dev/null && echo 'nobody renamed'"
 echo go > /block
 wait "$pid"
-grep '^note: cannot use' /phone-test.out
 echo "left:$(find /data/local/tmp $R/ -mindepth 1 -maxdepth 1 -name 'alttoolstest*' 2>/dev/null | tr '\n' ' ')"
 SH
-for c in normal planted; do
-  out=$(alt_drun "where-$c" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/sig/where.sh "$c" 2>&1)
-  case "$c" in
-    normal) want="work /data/local/android-linux-tools/tmp/alttoolstest
+out=$(alt_drun where --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/sig/where.sh 2>&1)
+want="work /data/local/android-linux-tools/tmp/alttoolstest
 modes 700 700
-left:" ;;
-    planted) want="work /data/local/tmp/alttoolstest
-modes 700 777
-note: cannot use /data/local/android-linux-tools/tmp for the work directory, using /data/local/tmp
-left:" ;;
-  esac
-  if [ "$out" = "$want" ]; then ok "phone-test root work directory ($c)"; else bad "phone-test root work directory ($c): $(echo "$out" | tr '\n' '|')"; fi
-done
+left:"
+if [ "$out" = "$want" ]; then ok "phone-test root work directory"; else bad "phone-test root work directory: $(echo "$out" | tr '\n' '|')"; fi
 cat > "$h/nrinh.sh" <<'SH'
 s=/system/etc/android-linux-tools/share/android-linux-tools
 mkdir -p /data/adb/modules/android-linux-tools /data/local/android-linux-tools/tmp /data/local/tmp /system/bin "$s"
@@ -299,5 +289,24 @@ if [ "$n" -gt 0 ] && ! echo "$out" | grep -qv '^pass '; then
 else
   bad "phone-test version checks: $(echo "$out" | grep -v '^pass ' | head -n 8 | tr '\n' '|')"
 fi
+# root run with an unusable root-only work directory ($ALTROOT/tmp a symlink into /data/local/tmp): the self-check
+# stops with exit 2 and the reason, runs no check and makes no work directory in /data/local/tmp (where the shell
+# user could swap it for a symlink mid-run)
+cat > "$h/workdir.sh" <<'SH'
+mkdir -p /data/adb/modules/android-linux-tools /data/local/tmp /system/bin
+echo version=v0.0-r1 > /data/adb/modules/android-linux-tools/module.prop
+ln -s /bin/sh /system/bin/sh
+cp /w/bin/* /usr/local/bin/ && chmod 755 /usr/local/bin/*
+mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp /data/local/android-linux-tools/tmp
+sh /w/phone-test.sh > /phone-test.out 2>&1
+echo "rc=$?"
+grep -E '^(TOTAL |cannot use )' /phone-test.out
+echo "left:$(find /data/local/tmp -mindepth 1 -maxdepth 1 2>/dev/null | tr '\n' ' ')"
+SH
+out=$(alt_drun workdir --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/workdir.sh 2>&1)
+case "$out" in
+  "rc=2"$'\n'"cannot use /data/local/android-linux-tools/tmp for the work directory"*$'\n'"left:") ok "phone-test root run stops (exit 2) when its root-only work directory is unusable" ;;
+  *) bad "phone-test root run with an unusable work directory: $(echo "$out" | tr '\n' ' ')" ;;
+esac
 rm -rf "$h"
 [ "$FAILS" -eq 0 ]
