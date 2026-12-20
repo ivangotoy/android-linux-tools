@@ -330,7 +330,7 @@ VERSION_PATTERNS = {
     'bmon': '^bmon [0-9]+\\.[0-9]',
     'gdisk': r'GPT fdisk \(gdisk\) version', 'sgdisk': r'GPT fdisk \(sgdisk\) version',
     'cgdisk': 'This is cgdisk, a curses-based disk partitioning program', 'fixparts': '^FixParts ',
-    'age': r'age \[--encrypt\] \(-r RECIPIENT', 'age-keygen': r'age-keygen \[-pq\] \[-o OUTPUT\]',
+    'age': r'age \[--encrypt\] \(-r RECIPIENT', 'age-keygen': r'age-keygen \[-pq=false\] \[-o OUTPUT\]',
 }
 checks = []
 for line in pt.splitlines():

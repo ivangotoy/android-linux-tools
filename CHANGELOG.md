@@ -7,9 +7,9 @@ Newest release first. Releases before v2.9-r1: README.md, section History.
   libcap-ng 1.0, libpcap 1.11.1, llvm and lldb-server 23.1.8, lz4 1.11.1, mtr 0.97, nano 9.4, nfs-utils 3.2.1, pcre2
   10.50, perf 6.18.69, ripgrep 16.0.0, sqlite 3.55.0, stress-ng 0.22.03, sysstat 12.8.1, talloc 2.6.0, tmux 3.8a, vim
   9.2.1559, xz 5.8.5 and zsh 5.9.3; these and the recipes that depend on them rebuilt (mtr with ncurses'
-  wide-character declarations for its new braille graphs). sqlite3 carries upstream's fix
-  for the FTS5 use-after-free CVE-2026-152923 (patch 0001). Run as root, the tmux wrapper puts its socket directory
-  in `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp` (where the shell user could swap it) and
+  wide-character declarations for its new braille graphs; the host check matches age-keygen 1.4.0's usage line).
+  sqlite3 carries upstream's fix for the FTS5 use-after-free CVE-2026-152923 (patch 0001). Run as root, the tmux
+  wrapper puts its socket directory in `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp` (where the shell user could swap it) and
   stops with a message if that directory cannot be used; the adb wrapper run as root stops instead of keeping its key
   pair in `/data/local/tmp`, and the root self-check exits 2 instead of working there. REFERENCES says what a pin
   rests on where upstream publishes no checksum (pin sources as examples) and lists libpcap's header-notice files;
