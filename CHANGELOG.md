@@ -2,6 +2,16 @@
 
 Newest release first. Releases before v2.9-r1: README.md, section History.
 
+- v2.9-r14: same programs as v2.9-r13 with updated upstream versions: age 1.4.0, android-tools 37.0.1, bind 9.20.32,
+  cacert 2026-12-03, dropbear 2026.95, ecapture 2.12.2, exfatprogs 1.4.5, fatrace 0.20.0, fzf 0.76.0, iperf3 3.22.2,
+  libcap-ng 1.0, libpcap 1.11.1, llvm and lldb-server 23.1.8, lz4 1.11.1, mtr 0.97, nano 9.4, nfs-utils 3.2.1, pcre2
+  10.50, perf 6.18.69, ripgrep 16.0.0, sqlite 3.55.0, stress-ng 0.22.03, sysstat 12.8.1, talloc 2.6.0, tmux 3.8a, vim
+  9.2.1559, xz 5.8.5 and zsh 5.9.3; these and the recipes that depend on them rebuilt. sqlite3 carries upstream's fix
+  for the FTS5 use-after-free CVE-2026-152923 (patch 0001). Run as root, the tmux wrapper puts its socket directory
+  in `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp` (where the shell user could swap it) and
+  stops with a message if that directory cannot be used; the adb wrapper run as root stops instead of keeping its key
+  pair in `/data/local/tmp`, and the root self-check exits 2 instead of working there. Tests use the Harbor mirror
+  of the Alpine image.
 - v2.9-r13: same programs as v2.9-r12, all rebuilt (`ndk/lib/env.sh` and `ndk/build.sh`, which every recipe's build
   depends on, gain `install_link`): the multi-call programs `fsck.f2fs`, `mksquashfs`, `unsquashfs`, `mount.nfs` and
   `git-remote-http` are in the ZIP once, and the installer (`customize.sh`) makes their nine other names (`dump.f2fs`,
