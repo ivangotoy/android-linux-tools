@@ -949,8 +949,9 @@ JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   for the FTS5 use-after-free CVE-2026-152923 (patch 0001). Run as root, the tmux wrapper puts its socket directory
   in `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp` (where the shell user could swap it) and
   stops with a message if that directory cannot be used; the adb wrapper run as root stops instead of keeping its key
-  pair in `/data/local/tmp`, and the root self-check exits 2 instead of working there. Tests use the Harbor mirror
-  of the Alpine image.
+  pair in `/data/local/tmp`, and the root self-check exits 2 instead of working there. REFERENCES says what a pin
+  rests on where upstream publishes no checksum (pin sources as examples) and lists libpcap's header-notice files;
+  tests cover the install_link guards and use the Harbor mirror of the Alpine image.
 
 ## Licences
 
