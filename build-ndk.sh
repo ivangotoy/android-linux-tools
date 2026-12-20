@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WORK="$ROOT/.work/ndk"
 IMAGE=android-linux-tools-ndk:r30
-JOBS=${JOBS:-8}
+JOBS=${JOBS:-16}
 MEM=${MEM:-12G}
 
 usage() {
@@ -15,7 +15,7 @@ usage() {
   echo "  --image-only  only build the container image"
   echo "  --shell       open a shell in the builder"
   echo "  tool...       only build these recipes (and their dependencies); no module packaging"
-  echo "  env: JOBS (make -j, default 8), MEM (memory limit, default 12G)"
+  echo "  env: JOBS (make -j, default 16), MEM (memory limit, default 12G)"
 }
 CLEAN=0; IMAGE_ONLY=0; SHELL_MODE=0; TOOLS=()
 for a in "$@"; do

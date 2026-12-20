@@ -713,7 +713,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 ./build-ndk.sh curl strace     # only these recipes (and their dependencies), no packaging
 ./build-ndk.sh --image-only    # only build the container image
 ./build-ndk.sh --shell         # open a shell in the builder container
-JOBS=8 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
+JOBS=16 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
 ```
 
 - The host needs only docker (no `--privileged`; the container runs as the calling user with all capabilities
