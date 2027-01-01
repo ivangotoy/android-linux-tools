@@ -138,9 +138,11 @@ The rule applied:
   BoringSSL tries both hashes, which is why AOSP curl can use `--with-ca-path`.
 - mbedTLS `mbedtls_x509_crt_parse_path()` loads every regular file in the directory regardless of name. That
   ignoring the trailing `-text` dump in each file causes no error is [I] in the survey.
-- So curl is built with mbedTLS. The wrapper passes `--cacert $ALTDIR/etc/ssl/cert.pem` (the bundled Mozilla
-  bundle) and `--capath /system/etc/security/cacerts`. It uses `/apex/com.android.conscrypt/cacerts` only if the
-  system directory is missing.
+- So curl is built with mbedTLS, with the bundled Mozilla bundle (`$ALTDIR/etc/ssl/cert.pem`) compiled in. The wrapper
+  sets `SSL_CERT_DIR=/system/etc/security/cacerts` (`/apex/com.android.conscrypt/cacerts` only if the system
+  directory is missing) unless `CURL_CA_BUNDLE`, `SSL_CERT_DIR` or `SSL_CERT_FILE` is set; curl ignores it when
+  `--cacert`, `--capath` or `.curlrc` name certificates. As `--cacert` and `--capath` arguments (until v2.9-r14) the
+  system store stayed trusted beside a CA file the caller chose.
 - The survey suggested preferring the apex directory first. The wrapper prefers the system directory.
 
 ### Runtime layout: /system/etc/android-linux-tools (v2.2)
@@ -710,10 +712,10 @@ Chosen approach:
 Why:
 - Without c-ares, the threaded resolver calls the system `getaddrinfo()`, so DNS works only through netd, which
   rules out static.
-- mbedTLS loads Android's hash-named CA files, which OpenSSL 3 cannot. The wrapper adds `--cacert` + `--capath`
+- mbedTLS loads Android's hash-named CA files, which OpenSSL 3 cannot. The wrapper adds the system store
   (see the CA store section).
 - The survey proposed `--with-ca-path=/system/etc/security/cacerts --with-ca-embed=` and the `.tar.gz` (the only
-  file with a curl.se-published sha256). The recipe uses a compiled-in bundle path plus wrapper arguments, and the
+  file with a curl.se-published sha256). The recipe uses a compiled-in bundle path plus the wrapper, and the
   `.tar.xz` verified by its `.asc`; Termux, buildroot and OpenWrt pin the same xz sha256.
 
 ## DNS

@@ -291,8 +291,9 @@ rc=1" ;;
 
   # the wrapper code of single tools (busybox ash as uid 0 and as nobody; stub programs print their arguments, each in
   # [], and ALT_DNS_SERVERS/XDG_CACHE_HOME; a stub dns-servers prints the servers of /dns, nothing without it):
-  #   curl: -q/--disable stays the first argument (as -q); --cacert the bundled CA file, plus --capath of the system
-  #         store, else of the conscrypt APEX store, else none
+  #   curl: the arguments as given (-q/--disable stays first, no --cacert/--capath that would stay trusted beside the
+  #         caller's); SSL_CERT_DIR the system store, else the conscrypt APEX store, else unset; not set when the
+  #         caller's CURL_CA_BUNDLE, SSL_CERT_FILE or SSL_CERT_DIR names certificates
   #   drill (dns): @<first server> appended when no @server is given; nothing appended without a server
   #   dig, nmap (dnsenv): ALT_DNS_SERVERS = the servers, space-separated; a value the caller set is kept
   #   dropbear: root without -r gets -R first and /data/local/dropbear (0700); with -r, and for other uids, the
@@ -314,6 +315,7 @@ echo " D=[${ALT_DNS_SERVERS-unset}] X=[${XDG_CACHE_HOME-unset}]"
 EOF
 for t in drill dig nmap dropbear tldr; do cp $A/libexec/curl $A/libexec/$t; done
 printf '#!/bin/sh\n[ -f /dns ] && cat /dns\nexit 0\n' > $A/share/android-linux-tools/dns-servers
+printf '#!/bin/sh\nprintf curl\nfor a in "$@"; do printf " [%%s]" "$a"; done\necho " C=[${SSL_CERT_DIR-unset}]"\n' > $A/libexec/curl
 chmod 755 $A/libexec/* $A/share/android-linux-tools/dns-servers
 for w in curl drill dig nmap dropbear tldr; do cp /w/$w /system/bin/$w && chmod 755 /system/bin/$w; done
 unset XDG_CACHE_HOME TEALDEER_CACHE_DIR ALT_DNS_SERVERS
@@ -321,6 +323,10 @@ mkdir -p /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts
 /system/bin/curl -q -sI https://example.com
 /system/bin/curl --disable https://example.com
 /system/bin/curl https://example.com -q
+/system/bin/curl --cacert /my/ca.pem https://example.com
+CURL_CA_BUNDLE=/my/ca.pem /system/bin/curl https://example.com
+SSL_CERT_FILE=/my/ca.pem /system/bin/curl https://example.com
+SSL_CERT_DIR=/my/ca /system/bin/curl https://example.com
 rmdir /system/etc/security/cacerts
 /system/bin/curl https://example.com
 rmdir /apex/com.android.conscrypt/cacerts
@@ -346,13 +352,17 @@ su -s /bin/sh nobody -c 'unset TMPDIR; HOME=/nonexistent /system/bin/tldr tar'
 su -s /bin/sh nobody -c 'TMPDIR=/data/local/tmp/nb HOME=/nonexistent /system/bin/tldr tar'
 SH
   out=$(alt_drun single --network none -v "$h/sw:/w:ro" "$ALT_IMAGE" sh /w/run.sh 2>&1)
-  C='[--cacert] [/system/etc/android-linux-tools/etc/ssl/cert.pem]'
+  C='C=[/system/etc/security/cacerts]'
   U='D=[unset] X=[unset]'
-  want="curl [-q] $C [--capath] [/system/etc/security/cacerts] [-sI] [https://example.com] $U
-curl [-q] $C [--capath] [/system/etc/security/cacerts] [https://example.com] $U
-curl $C [--capath] [/system/etc/security/cacerts] [https://example.com] [-q] $U
-curl $C [--capath] [/apex/com.android.conscrypt/cacerts] [https://example.com] $U
-curl $C [https://example.com] $U
+  want="curl [-q] [-sI] [https://example.com] $C
+curl [--disable] [https://example.com] $C
+curl [https://example.com] [-q] $C
+curl [--cacert] [/my/ca.pem] [https://example.com] $C
+curl [https://example.com] C=[unset]
+curl [https://example.com] C=[unset]
+curl [https://example.com] C=[/my/ca]
+curl [https://example.com] C=[/apex/com.android.conscrypt/cacerts]
+curl [https://example.com] C=[unset]
 drill [example.com] [@192.0.2.53] $U
 drill [example.com] [@198.51.100.1] [AAAA] $U
 dig [+short] [example.com] D=[192.0.2.53 198.51.100.53 ] X=[unset]

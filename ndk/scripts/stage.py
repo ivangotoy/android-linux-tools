@@ -302,18 +302,17 @@ for e in entries:
     lines += EXTRA_ENV.get(e['name'], [])
     exe = '"$ALTDIR/libexec/%s" %s' % (e['target'], e['args'] + ' ' if e['args'] else '')
     if e['name'] == 'curl':
-        lines += ['# CA certificates: bundled Mozilla bundle plus the Android system store (mbedTLS loads every file in --capath)',
-                  'ALT_CA="--cacert $ALTDIR/etc/ssl/cert.pem"',
-                  'if [ -d /system/etc/security/cacerts ]; then',
-                  '  ALT_CA="$ALT_CA --capath /system/etc/security/cacerts"',
-                  'elif [ -d /apex/com.android.conscrypt/cacerts ]; then',
-                  '  ALT_CA="$ALT_CA --capath /apex/com.android.conscrypt/cacerts"',
+        lines += ['# CA certificates: the Mozilla bundle is compiled in; the Android system store comes on top (mbedTLS loads',
+                  '# every file in it). curl reads SSL_CERT_DIR only when neither its arguments nor .curlrc name a CA file or',
+                  '# directory (src/tool_operate.c cacertpaths()), so certificates the caller names are the only ones trusted.',
+                  'if [ -z "$CURL_CA_BUNDLE$SSL_CERT_DIR$SSL_CERT_FILE" ]; then',
+                  '  if [ -d /system/etc/security/cacerts ]; then',
+                  '    export SSL_CERT_DIR=/system/etc/security/cacerts',
+                  '  elif [ -d /apex/com.android.conscrypt/cacerts ]; then',
+                  '    export SSL_CERT_DIR=/apex/com.android.conscrypt/cacerts',
+                  '  fi',
                   'fi',
-                  '# curl requires -q/--disable to be the first argument',
-                  'case "$1" in',
-                  '  -q|--disable) shift; exec %s-q $ALT_CA "$@" ;;' % exe,
-                  'esac',
-                  'exec %s$ALT_CA "$@"' % exe]
+                  'exec %s"$@"' % exe]
     elif e['name'] == 'dropbear':
         lines += ['# dropbear is never started by the module. As root without -r: host keys in /data/local/dropbear,',
                   '# generated on the first connection (-R); authorized_keys: /data/local/dropbear/authorized_keys',

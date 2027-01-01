@@ -494,8 +494,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   resolv.conf reader takes `ALT_DNS_SERVERS` in place of its localhost fallback (`delv @server` and nsupdate's
   `server` command still win).
 - TLS/CA: curl uses mbedTLS 3.6 LTS with the Mozilla bundle from curl.se (pinned by sha256) as
-  `$ALTDIR/etc/ssl/cert.pem`; the wrapper also passes `--capath /system/etc/security/cacerts` (or the conscrypt
-  apex store) when present. mbedTLS loads every file of the directory, which works with Android's old-style
+  `$ALTDIR/etc/ssl/cert.pem`; the wrapper adds `/system/etc/security/cacerts` (or the conscrypt
+  apex store) when present, through `SSL_CERT_DIR`. A CA file or directory the caller names (`--cacert`, `--capath`,
+  `.curlrc`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`, `SSL_CERT_DIR`) replaces that, as in curl itself. mbedTLS loads every file of the directory, which works with Android's old-style
   hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
   `OPENSSL-LISTEN:port`) and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the
   default CA file (`dig +tls`, `ncat --ssl-verify`; `openssl s_client` and socat's `OPENSSL:` address verify
