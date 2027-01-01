@@ -1,0 +1,21 @@
+Subject: sqlite3: sqlite3_result_value() passes no pointer values on (for patches 0002 and 0007)
+
+Why: patches 0002 and 0007 rely on pointer values that SQL cannot carry from one place to another. In
+SQLite 3.55.0 a virtual table that hands on a value of another query still hands on its pointer: through a
+view used as the content of an FTS5 table, highlight() got the cursor of a different table.
+Source: github.com/sqlite/sqlite commit 64d79a5962b8ab0dbc77526a41efdc3002c740b6,
+its code change (without tests) in the amalgamation; drop it with the first release that contains it.
+
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -95539,6 +95539,10 @@
+   pOut = pCtx->pOut;
+   assert( sqlite3_mutex_held(pCtx->pOut->db->mutex) );
+   sqlite3VdbeMemCopy(pOut, pValue);
++  if( (pOut->flags & (MEM_Null|MEM_Term))==(MEM_Null|MEM_Term) ){
++    /* Do not duplicate pointer values */
++    pOut->flags &= ~(MEM_Term|MEM_Subtype);
++  }
+   sqlite3VdbeChangeEncoding(pOut, pCtx->enc);
+   if( sqlite3VdbeMemTooBig(pOut) ){
+     sqlite3_result_error_toobig(pCtx);
