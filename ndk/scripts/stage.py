@@ -304,7 +304,8 @@ for e in entries:
     if e['name'] == 'curl':
         lines += ['# CA certificates: the Mozilla bundle is compiled in; the Android system store comes on top (mbedTLS loads',
                   '# every file in it). curl reads SSL_CERT_DIR only when neither its arguments nor .curlrc name a CA file or',
-                  '# directory (src/tool_operate.c cacertpaths()), so certificates the caller names are the only ones trusted.',
+                  '# directory (src/tool_operate.c cacertpaths()). A CA file the caller names replaces both; with a directory the',
+                  '# compiled-in bundle stays trusted, as in curl itself.',
                   'if [ -z "$CURL_CA_BUNDLE$SSL_CERT_DIR$SSL_CERT_FILE" ]; then',
                   '  if [ -d /system/etc/security/cacerts ]; then',
                   '    export SSL_CERT_DIR=/system/etc/security/cacerts',

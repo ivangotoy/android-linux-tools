@@ -495,9 +495,10 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `server` command still win).
 - TLS/CA: curl uses mbedTLS 3.6 LTS with the Mozilla bundle from curl.se (pinned by sha256) as
   `$ALTDIR/etc/ssl/cert.pem`; the wrapper adds `/system/etc/security/cacerts` (or the conscrypt
-  apex store) when present, through `SSL_CERT_DIR`. A CA file or directory the caller names (`--cacert`, `--capath`,
-  `.curlrc`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`, `SSL_CERT_DIR`) replaces that, as in curl itself. mbedTLS loads every file of the directory, which works with Android's old-style
-  hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
+  apex store) when present, through `SSL_CERT_DIR`. A CA file the caller names (`--cacert`, a `cacert`
+  line in `.curlrc`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`) replaces both; a directory (`--capath`, `SSL_CERT_DIR`) replaces
+  only the system store, and the bundle stays trusted, as in curl itself. mbedTLS loads every file of the directory,
+  which works with Android's old-style hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
   `OPENSSL-LISTEN:port`) and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the
   default CA file (`dig +tls`, `ncat --ssl-verify`; `openssl s_client` and socat's `OPENSSL:` address verify
   against it by default) and `$ALTDIR/etc/ssl/openssl.cnf` as the default configuration (`OPENSSL_CONF` overrides

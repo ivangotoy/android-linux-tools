@@ -2700,7 +2700,7 @@ Chosen approach: the GitHub tag archive `v9.2.1646`, `configure_std --datadir=/s
 --disable-canberra --enable-fail-if-missing --with-compiledby=android-linux-tools`, Termux's cross answers and
 `vim_cv_uname_output=Linux vim_cv_uname_r_output= vim_cv_uname_m_output=aarch64`. Make variables `VIMRTDIR=` and
 `VIMRUNTIMEDIR=$ALTDIR/share/vim`, so `$VIM` and `$VIMRUNTIME` are both `$ALTDIR/share/vim`. Runtime files from
-upstream's `make installruntime` (DESTDIR), copied to `$ALTDIR/share/vim` (no symlinks). No patches.
+upstream's `make installruntime` (DESTDIR), copied to `$ALTDIR/share/vim` (no symlinks). One patch (below).
 - `src/auto/pathdef.c` records the compile and link command lines for `:version`; they contain build paths. The
   recipe generates it first and replaces those two strings with a short description, then builds.
 - Build date: `configure` takes `SOURCE_DATE_EPOCH` (exported by build.sh) as `BUILD_DATE`.
