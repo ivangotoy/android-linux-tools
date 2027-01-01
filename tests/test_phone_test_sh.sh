@@ -108,6 +108,8 @@ case "$3" in
 esac
 SH
 cat > "$h/sig/run.sh" <<'SH'
+# one stream: docker carries stdout and stderr apart, and the shell's "Terminated" for the reader could arrive last
+exec 2>&1
 mkdir -p /data/adb/modules/android-linux-tools /data/local/tmp /system/bin
 echo version=v0.0-r1 > /data/adb/modules/android-linux-tools/module.prop
 ln -s /bin/sh /system/bin/sh
