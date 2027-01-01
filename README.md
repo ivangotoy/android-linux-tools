@@ -605,10 +605,12 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `perf lock contention -b`, ...), the arm64 PMU event tables, zstd (`perf record -z`), xz and C++ demangling. No
   python or perl scripting, no TUI (reports print to the terminal), no libunwind, libnuma, libpfm4, babeltrace2,
   capstone, libLLVM or libbfd; `perf script --dlfilter` and libtraceevent plugins cannot be loaded by a static
-  program. Temporary files (MiniDebugInfo decompression, the vDSO copy, decompressed kernel modules, ...) go to
-  `/data/local/tmp`. perf needs root (or a lowered `/proc/sys/kernel/perf_event_paranoid`) for system-wide and
-  kernel profiling; when `HOME` is not writable the build-id cache (`$HOME/.debug`, or `$PERF_BUILDID_DIR`) is
-  skipped (`perf record --no-buildid-cache` skips it always).
+  program. Temporary files go to `/data/local/tmp`; when perf runs as root, those it opens again by name (the vDSO
+  copy, decompressed kernel modules, the kcore extract) go to the root-only `/data/local/android-linux-tools/tmp`
+  (`/data/local/tmp` if that cannot be used). perf needs root (or a lowered
+  `/proc/sys/kernel/perf_event_paranoid`) for system-wide and kernel profiling; when `HOME` is not writable the
+  build-id cache (`$HOME/.debug`, or `$PERF_BUILDID_DIR`) is skipped (`perf record --no-buildid-cache` skips it
+  always).
   Annotation (`perf annotate`, and in `perf report`/`perf top`) runs `objdump` and source-line lookups
   (`--sort srcline`, `perf annotate -l`) run `addr2line`, both found through `PATH`: the module's GNU binutils
   `objdump` and `addr2line`. Where the installer renamed them to `objdump-ng` and `addr2line-ng` because the device

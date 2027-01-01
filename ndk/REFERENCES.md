@@ -2855,8 +2855,8 @@ were surveyed at 6.18.65.
 | nixpkgs perf | `linux_latest`'s perf, `WERROR=0 NO_GTK2=1` with elfutils, slang, libtraceevent, libunwind, zlib, openssl, numactl, babeltrace, libopcodes, libpfm, zstd, libcap, python3 |
 | upstream `tools/perf/Documentation/Build.txt`, `Makefile.perf`, `Makefile.config` | a static perf is built with `LDFLAGS=-static`; `Makefile.config` detects bionic (`test-bionic.c`) and then drops `-lrt` and `-lpthread`; for clang it adds `--target=$(notdir $(CROSS_COMPILE:%-=%))` (with `ARCH=arm64` and no `CROSS_COMPILE` it would force `aarch64-linux-gnu`); `tools/perf/Makefile` unexports `MAKEFLAGS`, so make-line variables reach `Makefile.perf` as environment variables |
 
-Chosen approach: `linux-6.18.65.tar.xz` from cdn.kernel.org (the newest longterm release in kernel.org
-`releases.json` on the survey day; detached `.tar.sign` over the uncompressed tar, Greg Kroah-Hartman key
+Chosen approach: `linux-6.18.69.tar.xz` from cdn.kernel.org (the newest longterm release in kernel.org
+`releases.json` at pin time; detached `.tar.sign` over the uncompressed tar, Greg Kroah-Hartman key
 `647F28654894E3BD457199BE38DBBDC86092693E`; the sha256 equals kernel.org's `sha256sums.asc` entry).
 `make -C tools/perf ARCH=arm64 CROSS_COMPILE=aarch64-linux-android35- CC=... WERROR=0
 prefix=/system/etc/android-linux-tools LIBDW_DIR=<elfutils package>/libdw EXCLUDE_EXTLIBS=-lstdc++ NO_LIBPYTHON=1
