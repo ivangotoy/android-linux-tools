@@ -2724,6 +2724,9 @@ Why:
   directory fails the checks). A system vimrc does not stop `defaults.vim` from loading (`src/main.c`: it is
   sourced when no user vimrc is found). viminfo needs nothing: with no `~/.viminfo` and no way to create one,
   `write_viminfo()` gives up without a message (`src/viminfo.c`).
+- Patch `0001-temporary-directory-ALT_VIM_TMPDIR.patch`: vim makes one temporary directory in `$TMPDIR` and uses it
+  by name for every shell command; in `/data/local/tmp` the shell user could swap root's. The wrappers name the
+  root-only `/data/local/android-linux-tools/tmp` for root, when it can be used.
 
 ### zsh 5.9.3 (static)
 | Source | Observed |

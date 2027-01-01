@@ -1,0 +1,20 @@
+Subject: vim: private temporary directory in $ALT_VIM_TMPDIR when it is set
+
+Why: vim makes one directory in $TMPDIR and uses it by name for every shell command and filter. Android's
+/data/local/tmp belongs to the shell user and has no sticky bit, so that user could move root's directory
+away and put links in its place, and root's vim then wrote through them. The wrappers name a root-only
+directory for root in this variable; TMPDIR itself stays, as commands started by vim may run as another
+user. Unset, vim skips the entry.
+Source: written for this module.
+
+--- a/src/os_unix.h
++++ b/src/os_unix.h
+@@ -375,7 +375,7 @@
+ # define TEMPNAMELEN    28
+ #else
+ // Try several directories to put the temp files.
+-# define TEMPDIRNAMES  "$TMPDIR", "/tmp", ".", "$HOME"
++# define TEMPDIRNAMES  "$ALT_VIM_TMPDIR", "$TMPDIR", "/tmp", ".", "$HOME"
+ # define TEMPNAMELEN    256
+ #endif
+ 

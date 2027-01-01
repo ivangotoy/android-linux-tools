@@ -156,10 +156,15 @@ EXTRA_ENV = {
 # /tmp or /var/tmp). Root: the root-only ROOTTMP (see above; if it cannot be made or fails the checks, unset: vim
 # then reports E303 as before), never /data/local/tmp; other uids: $TMPDIR. Always set here, so a value inherited
 # from another uid's session is not used.
-EXTRA_ENV['vim'] = ['if [ "$(id -u)" != 0 ]; then',
+# ALT_VIM_TMPDIR (vim patch 0001) comes before TMPDIR as the place of vim's temporary directory: ROOTTMP for root when
+# TMPDIR is /data/local/tmp, where the shell user could swap that directory between two shell commands of vim; another
+# TMPDIR the caller set is kept.
+EXTRA_ENV['vim'] = ['unset ALT_VIM_TMPDIR',
+                    'if [ "$(id -u)" != 0 ]; then',
                     '  export ALT_VIM_SWAPDIR="$TMPDIR"',
                     'elif %s; then' % rootdir_ok(ROOTDIR, ROOTTMP),
                     '  export ALT_VIM_SWAPDIR=%s' % ROOTTMP,
+                    '  if [ "$TMPDIR" = /data/local/tmp ]; then export ALT_VIM_TMPDIR=%s; fi' % ROOTTMP,
                     'else',
                     '  unset ALT_VIM_SWAPDIR',
                     'fi']

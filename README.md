@@ -585,6 +585,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   terminfo. `$VIM` and `$VIMRUNTIME` default to `$ALTDIR/share/vim` (upstream's runtime files, help included).
   The module's system vimrc (`$VIM/vimrc`) adds a last place for swap files after Vim's `.,~/tmp,/var/tmp,/tmp`
   (Android has no `/tmp` or `/var/tmp`): the caller's `$TMPDIR`, for root `/data/local/android-linux-tools/tmp`.
+  Root's temporary files go there too instead of to `/data/local/tmp`.
   Dynamic: `ch_open()` resolves host names through netd.
 - zsh 5.9.3 (static): modules linked into the program (no module loading at run time), all of zsh's modules except
   `zsh/net/tcp` and `zsh/zftp` (host name lookups), `zsh/newuser` (the first-start setup menu), `zsh/example` and those

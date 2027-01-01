@@ -45,7 +45,8 @@ else
   esac
 fi
 
-# the vim wrapper: stage.py's own wrapper lines in front of a stub that prints ALT_VIM_SWAPDIR
+# the vim wrapper: stage.py's own wrapper lines in front of a stub that prints ALT_VIM_SWAPDIR and ALT_VIM_TMPDIR
+# (the temporary directory of vim patch 0001: for root in /data/local/tmp only, never inherited)
 python3 -I - "$ALT_TREE/ndk/scripts/stage.py" > "$h/vim" <<'PY' || { bad "cannot read wrapper lines from stage.py"; rm -rf "$h"; exit 1; }
 import ast, sys
 tree = ast.parse(open(sys.argv[1]).read())
@@ -61,7 +62,7 @@ body = [n for n in tree.body if wanted(n)]
 ns = {'MODID': 'android-linux-tools', 'ALTDIR': '/system/etc/android-linux-tools'}
 exec(compile(ast.Module(body=body, type_ignores=[]), sys.argv[1], 'exec'), ns)
 print('\n'.join(['#!/bin/sh', 'ALTDIR=/system/etc/android-linux-tools'] + ns['TMPDIR_LINES'] + ns['EXTRA_ENV'].get('vim', []) +
-                ['echo "swapdir=${ALT_VIM_SWAPDIR-unset}"']))
+                ['echo "swapdir=${ALT_VIM_SWAPDIR-unset} tmpdir=${ALT_VIM_TMPDIR-unset}"']))
 PY
 cat > "$h/run.sh" <<'SH'
 umask 000
@@ -70,14 +71,15 @@ ln -s /bin/sh /system/bin/sh
 cp /w/vim /usr/local/bin/vim && chmod 755 /usr/local/bin/vim
 R=/data/local/android-linux-tools
 case "$1" in
-  root) env -u TMPDIR vim; echo "modes $(stat -c %a $R) $(stat -c %a $R/tmp)" ;;
+  root) env -u TMPDIR vim; TMPDIR=/root ALT_VIM_TMPDIR=/data/local/tmp vim; echo "modes $(stat -c %a $R) $(stat -c %a $R/tmp)" ;;
   planted) mkdir -m 700 $R && ln -s /data/local/tmp $R/tmp; env -u TMPDIR vim ;;
   user) mkdir -m 777 /data/local/tmp/app; su -s /bin/sh nobody -c 'TMPDIR=/data/local/tmp/app vim' ;;
-  inherited) su -s /bin/sh nobody -c 'ALT_VIM_SWAPDIR=/data/local/android-linux-tools/tmp vim' ;;
+  inherited) su -s /bin/sh nobody -c 'ALT_VIM_SWAPDIR=/data/local/android-linux-tools/tmp ALT_VIM_TMPDIR=/data/local/android-linux-tools/tmp vim' ;;
 esac
 SH
-for c in "root:swapdir=/data/local/android-linux-tools/tmp
-modes 700 700" "planted:swapdir=unset" "user:swapdir=/data/local/tmp/app" "inherited:swapdir=/data/local/tmp"; do
+for c in "root:swapdir=/data/local/android-linux-tools/tmp tmpdir=/data/local/android-linux-tools/tmp
+swapdir=/data/local/android-linux-tools/tmp tmpdir=unset
+modes 700 700" "planted:swapdir=unset tmpdir=unset" "user:swapdir=/data/local/tmp/app tmpdir=unset" "inherited:swapdir=/data/local/tmp tmpdir=unset"; do
   out=$(alt_drun "${c%%:*}" --network none -v "$h:/w:ro" "$ALT_IMAGE" sh /w/run.sh "${c%%:*}" 2>&1)
   if [ "$out" = "${c#*:}" ]; then ok "vim wrapper (${c%%:*}): $(echo "$out" | head -n 1)"; else bad "vim wrapper (${c%%:*}): $(echo "$out" | tr '\n' '|')"; fi
 done
