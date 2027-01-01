@@ -1,0 +1,25 @@
+Subject: sqlite3 rtree: do not read auxiliary columns that are not there (CVE-2026-162305)
+
+Why: in SQLite 3.55.0, a comment in CREATE VIRTUAL TABLE can hide auxiliary columns from SQLite but not from the R-Tree
+code, which then read past the end of the values of an INSERT or UPDATE.
+The sqlite3 shell is built with -DSQLITE_ENABLE_RTREE; sqldiff and sqlite3_rsync are not. No release has the fix yet.
+Source: github.com/sqlite/sqlite commit ed87e3c0f2c4b880f4fdfdcef80a1e073b90d051,
+its code changes (without tests) in the amalgamation; drop it with the first release that contains it.
+
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -227686,8 +227686,13 @@
+     if( rc==SQLITE_OK && pRtree->nAux ){
+       sqlite3_stmt *pUp = pRtree->pWriteAux;
+       int jj;
++      int nn = nData - (pRtree->nDim2+3);
++      /* As with the coordinates above, there can be fewer values than
++      ** expected if the rtree is mis-declared.  Any missing auxiliary
++      ** columns are left as NULL. */
++      if( nn>pRtree->nAux ) nn = pRtree->nAux;
+       sqlite3_bind_int64(pUp, 1, *pRowid);
+-      for(jj=0; jj<pRtree->nAux; jj++){
++      for(jj=0; jj<nn; jj++){
+         sqlite3_bind_value(pUp, jj+2, aData[pRtree->nDim2+3+jj]);
+       }
+       sqlite3_step(pUp);

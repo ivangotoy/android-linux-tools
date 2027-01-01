@@ -1,0 +1,27 @@
+Subject: sqlite3 fts5: "ORDER BY rank" cursors survive a flush (CVE-2026-161339)
+
+Why: in SQLite 3.55.0, a table written while an "ORDER BY rank" query runs on it left that query's inner cursor on freed
+index data. Such cursors are now repositioned like the others.
+The sqlite3 shell is built with -DSQLITE_ENABLE_FTS5; sqldiff and sqlite3_rsync are not. No release has the fix yet.
+Source: github.com/sqlite/sqlite commit 106755d1166e88aeb9bb2e97647514871af46204,
+its code changes (without tests) in the amalgamation; drop it with the first release that contains it.
+
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -268160,13 +268160,13 @@
+ 
+ 
+ /*
+-** Set the FTS5CSR_REQUIRE_RESEEK flag on all FTS5_PLAN_MATCH cursors
+-** open on table pTab.
++** Set the FTS5CSR_REQUIRE_RESEEK flag on all FTS5_PLAN_MATCH and
++** FTS5_PLAN_SOURCE cursors open on table pTab.
+ */
+ static void fts5TripCursors(Fts5FullTable *pTab){
+   Fts5Cursor *pCsr;
+   for(pCsr=pTab->pGlobal->pCsr; pCsr; pCsr=pCsr->pNext){
+-    if( pCsr->ePlan==FTS5_PLAN_MATCH
++    if( (pCsr->ePlan==FTS5_PLAN_MATCH || pCsr->ePlan==FTS5_PLAN_SOURCE)
+      && pCsr->base.pVtab==(sqlite3_vtab*)pTab
+     ){
+       CsrFlagSet(pCsr, FTS5CSR_REQUIRE_RESEEK);

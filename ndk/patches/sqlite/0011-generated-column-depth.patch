@@ -1,0 +1,52 @@
+Subject: sqlite3 count the height of generated column expressions (CVE-2026-162442)
+
+Why: in SQLite 3.55.0, a short chain of generated columns with deeply nested expressions passed the depth limit and
+overflowed the stack: each column counted as one level, whatever its expression.
+The code is in sqlite3, sqldiff and sqlite3_rsync. No release has the fix yet.
+Source: github.com/sqlite/sqlite commit 318e80e8f8a1c16476597e17ad268405f91e638c,
+its code changes (without tests) in the amalgamation; drop it with the first release that contains it.
+Adapted: 3.55.0 has no bClrSubtype in sqlite3ExprCodeGeneratedColumn() yet; the lines about it are left out.
+
+--- a/sqlite3.c
++++ b/sqlite3.c
+@@ -119718,24 +119718,28 @@
+   int iAddr;
+   Vdbe *v = pParse->pVdbe;
+   int nErr = pParse->nErr;
++  Expr *pExpr = sqlite3ColumnExpr(pTab,pCol);
++#if SQLITE_MAX_EXPR_DEPTH>0
++  int nDepth = 1 + (ALWAYS(pExpr!=0) ? pExpr->nHeight : 0);
++#endif
+   assert( v!=0 );
+   assert( pParse->iSelfTab!=0 );
+ #if SQLITE_MAX_EXPR_DEPTH>0
+   /* Limit the depth of generated columns that depend on other generated
+   ** columns, to avoid a stack overflow. */
+-  if( pParse->nNestSel >= pParse->db->aLimit[SQLITE_LIMIT_EXPR_DEPTH] ){
++  if( pParse->nNestSel+nDepth > pParse->db->aLimit[SQLITE_LIMIT_EXPR_DEPTH] ){
+     sqlite3ErrorMsg(pParse, "generated columns nested too deep");
+     pParse->db->errByteOffset = -1;
+     return;
+   }
+-  pParse->nNestSel++;
++  pParse->nNestSel += nDepth;
+ #endif
+   if( pParse->iSelfTab>0 ){
+     iAddr = sqlite3VdbeAddOp3(v, OP_IfNullRow, pParse->iSelfTab-1, 0, regOut);
+   }else{
+     iAddr = 0;
+   }
+-  sqlite3ExprCodeCopy(pParse, sqlite3ColumnExpr(pTab,pCol), regOut);
++  sqlite3ExprCodeCopy(pParse, pExpr, regOut);
+   if( (pCol->colFlags & COLFLAG_VIRTUAL)!=0
+    && (pTab->tabFlags & TF_Strict)!=0
+   ){
+@@ -119748,7 +119752,7 @@
+   if( iAddr ) sqlite3VdbeJumpHere(v, iAddr);
+   if( pParse->nErr>nErr ) pParse->db->errByteOffset = -1;
+ #if SQLITE_MAX_EXPR_DEPTH>0
+-  pParse->nNestSel--;
++  pParse->nNestSel -= nDepth;
+   assert( pParse->nNestSel>=0 );
+ #endif
+ }
