@@ -962,6 +962,21 @@ JOBS=16 MEM=12G ./build-ndk.sh  # make -j and memory limit (defaults)
   pair in `/data/local/tmp`, and the root self-check exits 2 instead of working there. REFERENCES says what a pin
   rests on where upstream publishes no checksum (pin sources as examples) and lists libpcap's header-notice files;
   tests cover the install_link guards and use the Harbor mirror of the Alpine image.
+- v2.9-r15: same programs as v2.9-r14 with security fixes. Run as root, fzf, vim, bash and zsh keep the temporary files
+  they use again by name in the root-only `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp` (bash: the
+  current directory), where the shell user could replace them: the script of `fzf --popup` and the command file of `fc`
+  in bash and zsh could be made to run that user's commands as root, and vim could be made to overwrite root's files.
+  fzf stops with a message if that directory cannot be used, the other three go on with `/data/local/tmp`. In bash
+  `[ -r ]`, `[ -w ]` and `[ -x ]` work; they were false for every file. A CA file the caller names for curl (`--cacert`,
+  `CURL_CA_BUNDLE`, `SSL_CERT_FILE`, a `cacert` line in `.curlrc`) replaces the module's bundle and the system store;
+  before, the system store stayed trusted beside `--cacert` and the other three had no effect. For an `https://` proxy
+  with `-k` or such a file, `--proxy-capath /system/etc/security/cacerts` adds the system store.
+  Updated: vim 9.2.1646 (CVE-2026-160589 to -160593 and -160641) and 7-Zip 26.07 (vulnerabilities upstream does not
+  name). sqlite3 carries upstream's fixes for CVE-2026-154739 to -154742, -161338, -161339, -162305, -162306, -162312,
+  -162442 and -162672 (patches 0002 to 0013), less those for CVE-2026-145754 and CVE-2026-158802 (patches 0001 and
+  0002: escape sequences past the `-R` filter). `build-ndk.sh` runs 16 compile jobs by default; README names root's
+  temporary directory of perf, REFERENCES matches the pins and users of age, cacert, libedit, libtraceevent and perf;
+  the signal cases of the self-check's tests read one output stream.
 
 ## Licences
 
