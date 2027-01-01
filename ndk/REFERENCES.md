@@ -1289,10 +1289,11 @@ Chosen approach:
 - Static. Patch `0001-fts5-aux-cursor-at-eof.patch`: upstream check-in `c4b3ee0d69` (after 3.55.0) applied to the
   amalgamation; an FTS5 auxiliary function called on an "ORDER BY rank" cursor already at EOF reported freed
   position-list data (CVE-2026-152923), now "no such cursor". Patches `0002` to
-  `0012`: upstream's later fixes of the other CVEs of 3.55.0 that reach these programs (FTS5: CVE-2026-154739 to
+  `0013`: upstream's later fixes of the other CVEs of 3.55.0 that reach these programs (FTS5: CVE-2026-154739 to
   -154742, -161338, -161339, -162306; R-Tree: -162305; core: -162312, -162442, -162672), one patch per upstream
-  commit, each with its source; `0012` is a change in the core that `0002` and `0007` rely on. The FTS3/4 one (CVE-2026-162307) is left out: FTS3 and FTS4 are not compiled in.
-  Drop each with the first release that contains the fix.
+  commit, each with its source; `0012` is a change in the core that `0002` and `0007` rely on, `0013`
+  puts the check of `0001` back after `0002`. The FTS3/4 one (CVE-2026-162307) is left out: FTS3 and FTS4 are not
+  compiled in. Drop each with the first release that contains the fix.
 - CHECKSUM_SOURCE: the SHA3-256 `21ba7950...` published on sqlite.org/download.html, verified at pin time.
 
 Why:
