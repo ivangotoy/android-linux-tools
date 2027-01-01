@@ -142,8 +142,11 @@ The rule applied:
   sets `SSL_CERT_DIR=/system/etc/security/cacerts` (`/apex/com.android.conscrypt/cacerts` only if the system
   directory is missing) unless `CURL_CA_BUNDLE`, `SSL_CERT_DIR` or `SSL_CERT_FILE` is set; curl ignores it when
   `--cacert`, `--capath` or `.curlrc` name certificates. As `--cacert` and `--capath` arguments (until v2.9-r14) the
-  system store stayed trusted beside a CA file the caller chose. For an `https://` proxy, which curl checks apart (also
-  with `-k`), the wrapper passes `--proxy-capath` with the same store, unless the caller names a CA directory.
+  system store stayed trusted beside a CA file the caller chose.
+- Limit: curl checks an `https://` proxy apart, also with `-k`, but reads `SSL_CERT_DIR` only without `-k` and without
+  a CA file of the caller. A proxy whose CA is only in the system store then needs
+  `--proxy-capath /system/etc/security/cacerts`. The wrapper does not pass it: it would win over `capath` and
+  `proxy-capath` in `.curlrc`.
 - The survey suggested preferring the apex directory first. The wrapper prefers the system directory.
 
 ### Runtime layout: /system/etc/android-linux-tools (v2.2)
@@ -2762,6 +2765,8 @@ The function library from `make install.fns`.
   `tmp_path.patch`; here-documents, here-strings, `=(...)` and `fc` write temporary files there
   (`gettempfile()`/`gettempname()` in `Src/exec.c`, `Src/builtin.c`). For root the wrapper puts the root-only
   `/data/local/android-linux-tools/tmp` in `ALT_ZSH_TMPDIR`, which comes first (see bash, patch 0001).
+  Limit: after `UID=` in root's zsh here-documents, `=(...)` and `fc` use `/data/local/tmp` again, but `$TMPPREFIX`
+  still names the root-only directory, so a function that uses it (`calendar`) fails there.
 - Patch 0002: a command without `#!` that `execve()` rejects is run with `/system/bin/sh` (Termux
   `Src-exec.c.patch`).
 - Patch 0003: fdsan off at startup (Termux `disable-fdsan.patch`; here a direct call, the program is static).
