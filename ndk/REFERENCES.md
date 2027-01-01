@@ -2620,7 +2620,7 @@ Why:
   unzip's own codeset test already selects native UTF-8.
 - No bzip2 library is in this tree; Zip and UnZip handle stored and deflated entries (the methods Zip writes).
 
-### 7-Zip 26.06 (7zz; static)
+### 7-Zip 26.07 (7zz; static)
 | Source | Observed |
 |---|---|
 | AOSP | absent (external/7zip 404) |
@@ -2630,9 +2630,9 @@ Why:
 | Arch 7zip | 26.06 with RAR, licence `LGPL-2.1-or-later AND LicenseRef-UnRAR AND BSD-3-Clause AND BSD-2-Clause` |
 | buildroot package/7zip, OpenWrt packages utils/7zip | absent (404) |
 
-Chosen approach: `7z2606-src.tar.xz`, the asset of the GitHub release (github.com/ip7z/7zip) that
+Chosen approach: `7z2607-src.tar.xz`, the asset of the GitHub release (github.com/ip7z/7zip) that
 7-zip.org/download.html links; its sha256 equals the release asset digest (no signature upstream). The archive has no
-top-level directory, so the recipe stores it under the name `7z2606-src.txz` (build.sh copies files of unknown type
+top-level directory, so the recipe stores it under the name `7z2607-src.txz` (build.sh copies files of unknown type
 into `$SRCDIR`) and unpacks it in `build()`. `make -C CPP/7zip/Bundles/Alone2 -f ../../cmpl_clang_arm64.mak` with
 the NDK clang and the flags of `env.sh` added to `CC`/`CXX` (plus `-D_GNU_SOURCE`, as Termux and aports), upstream's
 `-Werror` replaced by `CFLAGS_WARN_WALL="-Wall -Wextra"` on the make command line, link flags of `env.sh` through

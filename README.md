@@ -436,7 +436,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `unzip` | unzip | 6.0 | static | 415 | Info-ZIP |
 | `funzip` | unzip | 6.0 | static | 259 | Info-ZIP |
 | `zipinfo` | unzip | 6.0 | static | 415 (=unzip `-Z`) | Info-ZIP |
-| `7zz` | 7zip | 26.06 | static | 2905 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
+| `7zz` | 7zip | 26.07 | static | 2905 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
 | `mosh-server` | mosh | 1.4.0 | static | 4663 | GPL-3.0-or-later |
 | `mosh-client` | mosh | 1.4.0 | static | 4676 | GPL-3.0-or-later |
 | `vim` | vim | 9.2.1646 | dynamic | 3683 | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
@@ -569,7 +569,7 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   is `unzip -Z`), both with Debian's patch series (security and build fixes; see `ndk/REFERENCES.md`), Zip64,
   UTF-8 file names and traditional PKWARE encryption; stored and deflated entries (no bzip2). Devices that ship
   `unzip` or `zipinfo` get `unzip-ng`/`zipinfo-ng` from the installer.
-- 7-Zip 26.06 (`7zz`): upstream's standalone console program with every format built in (7z, xz, zip, tar, RAR
+- 7-Zip 26.07 (`7zz`): upstream's standalone console program with every format built in (7z, xz, zip, tar, RAR
   extraction, ...), compiled with upstream's clang/arm64 makefile and its arm64 assembler code, static. The RAR
   decoder is under the unRAR licence restriction (`LicenseRef-unRAR`, `DOC/unRarLicense.txt`). `7zz -w` without
   a path would use `/tmp`, which Android lacks (7-Zip then uses the current directory).
