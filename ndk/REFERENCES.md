@@ -1504,7 +1504,10 @@ Chosen approach:
   ac_cv_func_working_mktime=yes`.
 - `CPPFLAGS += -DDEFAULT_PATH_VALUE="/system/bin:/system/xbin:/vendor/bin:/product/bin:/data/local/bin"
   -DSTANDARD_UTILS_PATH="/system/bin:/system/xbin"`.
-- Static, with the bundled readline on ncursesw. No other patches.
+- Static, with the bundled readline on ncursesw.
+- Patch `0001-temporary-files-in-ALT_BASH_TMPDIR.patch`: `fc` runs the file it wrote to `$TMPDIR` by name after the
+  editor, and in `/data/local/tmp` the shell user could replace root's. The wrapper names the root-only
+  `/data/local/android-linux-tools/tmp` for root; if that cannot be used, bash starts with `/data/local/tmp` as before.
 - CHECKSUM_SOURCE: GNU `.sig` for the tarball and every patch, Chet Ramey key
   `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`.
 
@@ -2753,7 +2756,8 @@ for the 64-bit type and FIFOs). In `config.modules` every module with `link=no` 
 The function library from `make install.fns`.
 - Patch 0001: `TMPPREFIX` starts as `$TMPDIR/zsh` on Android (fallback `/data/local/tmp/zsh`), after Termux's
   `tmp_path.patch`; here-documents, here-strings, `=(...)` and `fc` write temporary files there
-  (`gettempfile()`/`gettempname()` in `Src/exec.c`, `Src/builtin.c`).
+  (`gettempfile()`/`gettempname()` in `Src/exec.c`, `Src/builtin.c`). For root the wrapper puts the root-only
+  `/data/local/android-linux-tools/tmp` in `ALT_ZSH_TMPDIR`, which comes first (see bash, patch 0001).
 - Patch 0002: a command without `#!` that `execve()` rejects is run with `/system/bin/sh` (Termux
   `Src-exec.c.patch`).
 - Patch 0003: fdsan off at startup (Termux `disable-fdsan.patch`; here a direct call, the program is static).

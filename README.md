@@ -498,7 +498,8 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   apex store) when present, through `SSL_CERT_DIR`. A CA file the caller names (`--cacert`, a `cacert`
   line in `.curlrc`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`) replaces both; a directory (`--capath`, `SSL_CERT_DIR`) replaces
   only the system store, and the bundle stays trusted, as in curl itself. mbedTLS loads every file of the directory,
-  which works with Android's old-style hash names. BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
+  which works with Android's old-style hash names.
+  BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
   `OPENSSL-LISTEN:port`) and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the
   default CA file (`dig +tls`, `ncat --ssl-verify`; `openssl s_client` and socat's `OPENSSL:` address verify
   against it by default) and `$ALTDIR/etc/ssl/openssl.cnf` as the default configuration (`OPENSSL_CONF` overrides
@@ -592,8 +593,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
 - zsh 5.9.3 (static): modules linked into the program (no module loading at run time), all of zsh's modules except
   `zsh/net/tcp` and `zsh/zftp` (host name lookups), `zsh/newuser` (the first-start setup menu), `zsh/example` and those
   needing gdbm, PCRE or libcap. `fpath` defaults to the function library in `$ALTDIR/share/zsh/functions`. Temporary
-  files (here-documents, `=(...)`) go to `$TMPDIR` (patch; zsh's default would be `/tmp`). `/system/bin/sh` stays the
-  default shell; start zsh with `zsh` (for example `ssh -t phone zsh`).
+  files (here-documents, `=(...)`) go to `$TMPDIR` (patch; zsh's default would be `/tmp`), root's
+  and those of root's bash to `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp`.
+  `/system/bin/sh` stays the default shell; start zsh with `zsh` (for example `ssh -t phone zsh`).
 - tealdeer 1.9.1 (`tldr`): the English pages of tldr-pages (commit `1d22cad`, pinned at build time) are shipped in
   `$ALTDIR/share/tldr`, so `tldr tar` works offline with no first download. `tldr --update` downloads the current
   pages (HTTPS with rustls and its bundled Mozilla roots) into the user cache, `$XDG_CACHE_HOME/tealdeer` or

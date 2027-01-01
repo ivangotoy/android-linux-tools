@@ -1,0 +1,25 @@
+Subject: bash: temporary files in $ALT_BASH_TMPDIR instead of /data/local/tmp when it is set
+
+Why: fc (and edit-and-execute-command) writes commands to a file in $TMPDIR, opens an editor and then runs that file
+by name; large here-documents are opened again by name. Android's /data/local/tmp belongs to the shell user and has
+no sticky bit, so that user could put a file of its own in the place of root's. The wrapper names a root-only
+directory for root in this variable. TMPDIR itself stays, as programs started by bash may run as another user, and
+any other TMPDIR the user sets is used as before.
+Source: written for this module.
+
+--- a/lib/sh/tmpfile.c
++++ b/lib/sh/tmpfile.c
+@@ -103,6 +103,13 @@
+   char *tdir;
+ 
+   tdir = (flags & MT_USETMPDIR) ? get_string_value ("TMPDIR") : (char *)NULL;
++  /* ALT_BASH_TMPDIR (set by the module's wrapper for root) in place of Android's /data/local/tmp */
++  if (tdir == 0 || strcmp (tdir, "/data/local/tmp") == 0)
++    {
++      char *alt = get_string_value ("ALT_BASH_TMPDIR");
++      if (alt && *alt && file_iswdir (alt) && strlen (alt) <= PATH_MAX)
++	tdir = alt;
++    }
+   if (tdir && (file_iswdir (tdir) == 0 || strlen (tdir) > PATH_MAX))
+     tdir = 0;
+ 

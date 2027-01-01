@@ -168,6 +168,16 @@ EXTRA_ENV['vim'] = ['unset ALT_VIM_TMPDIR',
                     'else',
                     '  unset ALT_VIM_SWAPDIR',
                     'fi']
+# bash and zsh: fc runs the file it wrote to $TMPDIR by name after the editor, zsh's =(...) files are used by name too
+# (bash and zsh patch 0001 take these variables). Root gets ROOTTMP instead of /data/local/tmp; if that cannot be used,
+# the shell still starts, with /data/local/tmp as before. Always set or unset here, as above.
+for sh in ('bash', 'zsh'):
+    var = 'ALT_%s_TMPDIR' % sh.upper()
+    EXTRA_ENV[sh] = EXTRA_ENV.get(sh, []) + [
+        'unset %s' % var,
+        'if [ "$TMPDIR" = /data/local/tmp ] && [ "$(id -u)" = 0 ] && %s; then' % rootdir_ok(ROOTDIR, ROOTTMP),
+        '  export %s=%s' % (var, ROOTTMP),
+        'fi']
 for n in ('vimdiff', 'view', 'rvim', 'rview'):
     EXTRA_ENV[n] = EXTRA_ENV['vim']
 
