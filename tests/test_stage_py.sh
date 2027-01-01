@@ -131,8 +131,8 @@ if [ -z "$wbad" ]; then ok "wrappers: syntax, ALTDIR line 2, no \$MODDIR or /dat
 
 # the adb wrapper stage.py wrote, under busybox ash (digtvbg.com:6000/home/alpine:latest) in front of a stub adb that prints its HOME:
 # with a HOME it cannot write, root gets the root-only /data/local/android-linux-tools (never /data/local/tmp,
-# which the shell user controls), other uids get /data/local/tmp, and root falls back to /data/local/tmp with a
-# warning when /data/local is read-only
+# which the shell user controls), other uids get /data/local/tmp, and root stops with a message (exit 1) when
+# /data/local is read-only
 if command -v docker >/dev/null && docker image inspect "$ALT_IMAGE" >/dev/null 2>&1; then
   mkdir -p "$h/adb/local"
   cp "$st/system/bin/adb" "$h/adb/adb"
