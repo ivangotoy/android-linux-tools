@@ -32,10 +32,12 @@ build() {
   local x
   for x in "${EXTRA_SRCS[@]}"; do patch -p0 -s < "$DL/$(basename "${x% *}")"; done
   # cross-compile answers for run-time configure tests (bionic behaviour; as used by termux-packages)
+  # faccessat: bionic refuses AT_EACCESS (EINVAL), so [ -r ], [ -w ] and [ -x ] were false for everything and bash took
+  # no directory for temporary files but the current one; without it bash asks access()
   configure_std --enable-static-link --without-bash-malloc --enable-multibyte --without-installed-readline \
     --with-curses bash_cv_job_control_missing=present bash_cv_sys_siglist=yes bash_cv_func_sigsetjmp=present \
     bash_cv_unusable_rtsigs=no ac_cv_func_mbsnrtowcs=no bash_cv_dev_fd=whacky bash_cv_getcwd_malloc=yes \
-    bash_cv_func_strchrnul_works=yes ac_cv_func_working_mktime=yes \
+    bash_cv_func_strchrnul_works=yes ac_cv_func_working_mktime=yes ac_cv_func_faccessat=no \
     CPPFLAGS="$CPPFLAGS -DDEFAULT_PATH_VALUE='\"/system/bin:/system/xbin:/vendor/bin:/product/bin:/data/local/bin\"' -DSTANDARD_UTILS_PATH='\"/system/bin:/system/xbin\"'"
   make -j"$JOBS"
   install_bin bash bash

@@ -497,8 +497,9 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   `$ALTDIR/etc/ssl/cert.pem`; the wrapper adds `/system/etc/security/cacerts` (or the conscrypt
   apex store) when present, through `SSL_CERT_DIR`. A CA file the caller names (`--cacert`, a `cacert`
   line in `.curlrc`, `CURL_CA_BUNDLE`, `SSL_CERT_FILE`) replaces both; a directory (`--capath`, `SSL_CERT_DIR`) replaces
-  only the system store, and the bundle stays trusted, as in curl itself. mbedTLS loads every file of the directory,
-  which works with Android's old-style hash names.
+  only the system store, and the bundle stays trusted, as in curl itself. An `https://` proxy is checked against the
+  bundle and the system store also then; `--proxy-cacert` replaces the bundle for it, `--proxy-capath` the store.
+  mbedTLS loads every file of the directory, which works with Android's old-style hash names.
   BIND (dig, host, nslookup, delv, nsupdate), nmap, ncat (`--ssl`), socat (`OPENSSL:host:port`,
   `OPENSSL-LISTEN:port`) and the `openssl` CLI use OpenSSL 3.5 LTS (static) with `$ALTDIR/etc/ssl/cert.pem` as the
   default CA file (`dig +tls`, `ncat --ssl-verify`; `openssl s_client` and socat's `OPENSSL:` address verify

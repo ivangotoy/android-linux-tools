@@ -142,7 +142,8 @@ The rule applied:
   sets `SSL_CERT_DIR=/system/etc/security/cacerts` (`/apex/com.android.conscrypt/cacerts` only if the system
   directory is missing) unless `CURL_CA_BUNDLE`, `SSL_CERT_DIR` or `SSL_CERT_FILE` is set; curl ignores it when
   `--cacert`, `--capath` or `.curlrc` name certificates. As `--cacert` and `--capath` arguments (until v2.9-r14) the
-  system store stayed trusted beside a CA file the caller chose.
+  system store stayed trusted beside a CA file the caller chose. For an `https://` proxy, which curl checks apart (also
+  with `-k`), the wrapper passes `--proxy-capath` with the same store, unless the caller names a CA directory.
 - The survey suggested preferring the apex directory first. The wrapper prefers the system directory.
 
 ### Runtime layout: /system/etc/android-linux-tools (v2.2)
@@ -1507,7 +1508,10 @@ Chosen approach:
 - Static, with the bundled readline on ncursesw.
 - Patch `0001-temporary-files-in-ALT_BASH_TMPDIR.patch`: `fc` runs the file it wrote to `$TMPDIR` by name after the
   editor, and in `/data/local/tmp` the shell user could replace root's. The wrapper names the root-only
-  `/data/local/android-linux-tools/tmp` for root; if that cannot be used, bash starts with `/data/local/tmp` as before.
+  `/data/local/android-linux-tools/tmp` for root; if that cannot be used, bash takes `$TMPDIR`.
+- `ac_cv_func_faccessat=no`: bionic's `faccessat()` refuses every flag with `EINVAL`, and bash asks with `AT_EACCESS`
+  (`lib/sh/eaccess.c`). Until v2.9-r14 `[ -r ]`, `[ -w ]` and `[ -x ]` were therefore false for every file, and
+  temporary files went to the current directory because no other one counted as writable.
 - CHECKSUM_SOURCE: GNU `.sig` for the tarball and every patch, Chet Ramey key
   `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`.
 

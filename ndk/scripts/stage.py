@@ -170,7 +170,7 @@ EXTRA_ENV['vim'] = ['unset ALT_VIM_TMPDIR',
                     'fi']
 # bash and zsh: fc runs the file it wrote to $TMPDIR by name after the editor, zsh's =(...) files are used by name too
 # (bash and zsh patch 0001 take these variables). Root gets ROOTTMP instead of /data/local/tmp; if that cannot be used,
-# the shell still starts, with /data/local/tmp as before. Always set or unset here, as above.
+# the shell still starts and takes $TMPDIR. Always set or unset here, as above.
 for sh in ('bash', 'zsh'):
     var = 'ALT_%s_TMPDIR' % sh.upper()
     EXTRA_ENV[sh] = EXTRA_ENV.get(sh, []) + [
@@ -315,15 +315,28 @@ for e in entries:
         lines += ['# CA certificates: the Mozilla bundle is compiled in; the Android system store comes on top (mbedTLS loads',
                   '# every file in it). curl reads SSL_CERT_DIR only when neither its arguments nor .curlrc name a CA file or',
                   '# directory (src/tool_operate.c cacertpaths()). A CA file the caller names replaces both; with a directory the',
-                  '# compiled-in bundle stays trusted, as in curl itself.',
+                  '# compiled-in bundle stays trusted, as in curl itself. An HTTPS proxy is checked apart, also with -k or',
+                  '# --cacert, so it gets the system store by --proxy-capath, unless the caller names a directory.',
+                  'ALT_PCA=',
                   'if [ -z "$CURL_CA_BUNDLE$SSL_CERT_DIR$SSL_CERT_FILE" ]; then',
                   '  if [ -d /system/etc/security/cacerts ]; then',
                   '    export SSL_CERT_DIR=/system/etc/security/cacerts',
                   '  elif [ -d /apex/com.android.conscrypt/cacerts ]; then',
                   '    export SSL_CERT_DIR=/apex/com.android.conscrypt/cacerts',
                   '  fi',
+                  '  ALT_PCA=$SSL_CERT_DIR',
+                  'elif [ -z "$SSL_CERT_DIR" ]; then',
+                  '  for ALT_PCA in /system/etc/security/cacerts /apex/com.android.conscrypt/cacerts ""; do',
+                  '    [ -d "$ALT_PCA" ] && break',
+                  '  done',
                   'fi',
-                  'exec %s"$@"' % exe]
+                  'case " $* " in *" --capath "*) ALT_PCA= ;; esac',
+                  '# curl takes -q/--disable only as its first argument',
+                  'case "$ALT_PCA:$1" in',
+                  '  :*|*:-q?*) exec %s"$@" ;;' % exe,
+                  '  *:-q|*:--disable) ALT_Q=$1; shift; exec %s"$ALT_Q" --proxy-capath "$ALT_PCA" "$@" ;;' % exe,
+                  'esac',
+                  'exec %s--proxy-capath "$ALT_PCA" "$@"' % exe]
     elif e['name'] == 'dropbear':
         lines += ['# dropbear is never started by the module. As root without -r: host keys in /data/local/dropbear,',
                   '# generated on the first connection (-R); authorized_keys: /data/local/dropbear/authorized_keys',

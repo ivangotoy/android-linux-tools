@@ -2,7 +2,8 @@ Android has no /tmp: zsh's temporary files (here-documents, =(...), fc) use $TMP
 /tmp/zsh. On Android, TMPPREFIX starts as $TMPDIR/zsh when TMPDIR is an absolute path (every wrapper of this
 module sets TMPDIR), else /data/local/tmp/zsh. ALT_ZSH_TMPDIR comes before TMPDIR: the wrapper names a root-only
 directory for root in it, because fc runs its file by name after the editor, =(...) files are used by name, and the
-shell user could put its own in their place in /data/local/tmp.
+shell user could put its own in their place in /data/local/tmp. A shell that then changes its own user (UID=2000)
+writes to /data/local/tmp again.
 Source: Termux packages/zsh tmp_path.patch (DEFAULT_TMPPREFIX under the Termux prefix), adapted to $TMPDIR.
 --- a/config.h.in
 +++ b/config.h.in
@@ -45,3 +46,46 @@ Source: Termux packages/zsh tmp_path.patch (DEFAULT_TMPPREFIX under the Termux p
      setsparam("TIMEFMT", ztrdup_metafy(DEFAULT_TIMEFMT));
  
      hostnam = (char *)zalloc(256);
+--- a/Src/utils.c
++++ b/Src/utils.c
+@@ -2153,6 +2153,22 @@
+ extern char *_mktemp(char *);
+ #endif
+ 
++#ifdef __ANDROID__
++/* $TMPPREFIX; a shell that gave up root cannot write in the root-only $ALT_ZSH_TMPDIR of the wrapper */
++static char *
++alt_tmpprefix(void)
++{
++    char *p = getsparam("TMPPREFIX"), *d = getenv("ALT_ZSH_TMPDIR");
++    size_t n = d ? strlen(d) : 0;
++
++    if (p && n && geteuid() != 0 && !strncmp(p, d, n) && !strcmp(p + n, "/zsh"))
++	return DEFAULT_TMPPREFIX;
++    return p;
++}
++#else
++#define alt_tmpprefix() getsparam("TMPPREFIX")
++#endif
++
+ /* Get a unique filename for use as a temporary file.  If "prefix" is
+  * NULL, the name is relative to $TMPPREFIX; If it is non-NULL, the
+  * unique suffix includes a prefixed '.' for improved readability.  If
+@@ -2166,7 +2182,7 @@
+     char *ret, *suffix = prefix ? ".XXXXXX" : "XXXXXX";
+ 
+     queue_signals();
+-    if (!prefix && !(prefix = getsparam("TMPPREFIX")))
++    if (!prefix && !(prefix = alt_tmpprefix()))
+ 	prefix = DEFAULT_TMPPREFIX;
+     if (use_heap)
+ 	ret = dyncat(unmeta(prefix), suffix);
+@@ -2224,7 +2240,7 @@
+ 
+     queue_signals();
+     old_umask = umask(0177);
+-    if (!prefix && !(prefix = getsparam("TMPPREFIX")))
++    if (!prefix && !(prefix = alt_tmpprefix()))
+ 	prefix = DEFAULT_TMPPREFIX;
+     if (use_heap)
+ 	fn = dyncat(unmeta(prefix), suffix);
