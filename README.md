@@ -156,7 +156,7 @@ the same programs and differed only in metadata (up to v2.0 the full flavour add
 libLLVM, about 172 MB). The module id is unchanged, so the ZIP installs over either flavour like any upgrade;
 `module.prop` and `MANIFEST.json` no longer have a `flavour` field.
 
-## Contents (v2.9-r14)
+## Contents (v2.9-r15)
 
 287 commands plus `alt-list`, 263 ELF programs in `libexec` after the install (254 files in the ZIP, 9 of the
 names are hardlinks `customize.sh` makes); there is no `lib/` directory. Sizes are of the stripped
@@ -164,11 +164,11 @@ names are hardlinks `customize.sh` makes); there is no `lib/` directory. Sizes a
 (`libz.so` for curl, nmap, dropbear, ltrace, fio, git, trace-cmd and the android-tools programs) only, every third-party library
 linked in statically. Four more programs are in `libexec` without a command of their own: `mtr-packet`, `sadc`
 (started by `sar`) and `git-remote-http`/`git-remote-https` (started by `git`). Generated from
-`dist/MANIFEST-v2.json` of the v2.9-r14 build.
+`dist/MANIFEST-v2.json` of the v2.9-r15 build.
 
 | ZIP | Bytes | Unpacked |
 |---|---|---|
-| `android-linux-tools-v2.9-r14.zip` | 218232547 | 520.1 MB |
+| `android-linux-tools-v2.9-r15.zip` | 218272748 | 520.2 MB |
 
 | Command | Recipe | Version | Linkage | libexec (KB) | Licence (SPDX) |
 |---|---|---|---|---|---|
@@ -323,7 +323,7 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `eu-elfcmp` | elfutils | 0.197 | static | 707 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
 | `eu-size` | elfutils | 0.197 | static | 355 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
 | `eu-elfclassify` | elfutils | 0.197 | static | 402 | (LGPL-3.0-or-later OR GPL-2.0-or-later) AND GPL-3.0-or-later AND LGPL-2.0-or-later AND LGPL-2.1-or-later |
-| `sqldiff` | sqlite | 3.55.0 | static | 1396 | blessing |
+| `sqldiff` | sqlite | 3.55.0 | static | 1397 | blessing |
 | `sqlite3_rsync` | sqlite | 3.55.0 | static | 1396 | blessing |
 | `sar` | sysstat | 12.8.1 | static | 449 | GPL-2.0-or-later |
 | `sqfstar` | squashfs-tools | 4.7.5 | static | 1272 | GPL-2.0-or-later |
@@ -436,15 +436,15 @@ linked in statically. Four more programs are in `libexec` without a command of t
 | `unzip` | unzip | 6.0 | static | 415 | Info-ZIP |
 | `funzip` | unzip | 6.0 | static | 259 | Info-ZIP |
 | `zipinfo` | unzip | 6.0 | static | 415 (=unzip `-Z`) | Info-ZIP |
-| `7zz` | 7zip | 26.07 | static | 2905 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
+| `7zz` | 7zip | 26.07 | static | 2911 | LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-unRAR |
 | `mosh-server` | mosh | 1.4.0 | static | 4663 | GPL-3.0-or-later |
 | `mosh-client` | mosh | 1.4.0 | static | 4676 | GPL-3.0-or-later |
-| `vim` | vim | 9.2.1646 | dynamic | 3683 | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `vimdiff` | vim | 9.2.1646 | dynamic | 3683 (=vim `-d`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `view` | vim | 9.2.1646 | dynamic | 3683 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `rvim` | vim | 9.2.1646 | dynamic | 3683 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `rview` | vim | 9.2.1646 | dynamic | 3683 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
-| `zsh` | zsh | 5.9.3 | static | 2293 | MIT-Modern-Variant AND GPL-2.0-only AND Spencer-86 |
+| `vim` | vim | 9.2.1646 | dynamic | 3691 | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `vimdiff` | vim | 9.2.1646 | dynamic | 3691 (=vim `-d`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `view` | vim | 9.2.1646 | dynamic | 3691 (=vim `-R`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `rvim` | vim | 9.2.1646 | dynamic | 3691 (=vim `-Z`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `rview` | vim | 9.2.1646 | dynamic | 3691 (=vim `-RZ`) | Vim AND LGPL-2.1-or-later AND MIT AND BSD-3-Clause AND Spencer-86 |
+| `zsh` | zsh | 5.9.3 | static | 2294 | MIT-Modern-Variant AND GPL-2.0-only AND Spencer-86 |
 | `tldr` | tealdeer | 1.9.1 | dynamic | 2712 | (MIT OR Apache-2.0) AND CC-BY-4.0 |
 | `perf` | perf | 6.18.69 | static | 5790 | GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-only AND (LGPL-2.1-only OR BSD-2-Clause) AND (GPL-2.0-only OR BSD-2-Clause) AND GPL-2.0-only WITH Linux-syscall-note AND (Apache-2.0 OR MIT) |
 | `trace-cmd` | trace-cmd | 3.4 | dynamic | 1103 | GPL-2.0-only AND LGPL-2.1-only |
