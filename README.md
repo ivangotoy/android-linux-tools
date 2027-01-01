@@ -674,7 +674,8 @@ URL and sha256, how the checksum was verified, licence, patches, dependencies, l
   commands for serving a repository over ssh.
 - ripgrep 16.0.0 (`rg`) and fd 10.5.2: built with cargo from their `Cargo.lock`; fd uses the system allocator
   (no bundled jemalloc). ripgrep has the PCRE2 engine (`rg -P`/`--pcre2`: look-around, backreferences; PCRE2 10.46
-  bundled by the pcre2-sys crate, without JIT on this target). fzf 0.76.0 (Go, static). ncdu 1.22
+  bundled by the pcre2-sys crate, without JIT on this target). fzf 0.76.0 (Go, static; root's
+  temporary files go to `/data/local/android-linux-tools/tmp` instead of `/data/local/tmp`). ncdu 1.22
   (the C line) with the module's terminfo. picocom 2024-07 (serial terminal; custom baud rates, flock locking).
 - mount.nfs (nfs-utils 3.2.1, libtirpc 1.3.8): the NFS mount helper under its four upstream names (`mount.nfs`,
   `mount.nfs4`, `umount.nfs`, `umount.nfs4`), for kernels with the NFS client. NFSv4: `mount.nfs4 server:/export

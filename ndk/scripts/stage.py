@@ -109,6 +109,20 @@ EXTRA_ENV = {
              '  exit 1',
              'fi',
              '[ -n "$SHELL" ] || export SHELL=/system/bin/sh'],
+    # fzf --popup has sh run a script it wrote to $TMPDIR, by name (fzf 0.76.0 src/proxy.go runProxy; fzf patch 0001
+    # takes ALT_FZF_TMPDIR first). Root gets the root-only ROOTTMP instead of /data/local/tmp, where the shell user
+    # could replace that script, and stops if it cannot be made or fails the checks; another TMPDIR the caller set is
+    # kept. Always set or unset here, so a value inherited from another uid's session is not used.
+    'fzf': ['unset ALT_FZF_TMPDIR',
+            'if [ "$TMPDIR" = /data/local/tmp ] && [ "$(id -u)" = 0 ]; then',
+            '  if %s; then' % rootdir_ok(ROOTDIR, ROOTTMP),
+            '    export ALT_FZF_TMPDIR=%s' % ROOTTMP,
+            '  else',
+            '    echo "fzf: cannot use %s for temporary files (it must be a directory of root, not a symlink);'
+            ' set TMPDIR to a directory only root can write" >&2' % ROOTTMP,
+            '    exit 1',
+            '  fi',
+            'fi'],
     # tealdeer's user cache (tldr --update) is $XDG_CACHE_HOME/tealdeer, else $HOME/.cache/tealdeer
     # (etcetera's XDG strategy; TEALDEER_CACHE_DIR also works but makes tldr print a deprecation warning on every
     # run). When neither variable is set and HOME is not writable (root's and the adb shell's HOME is often /):

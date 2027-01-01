@@ -168,15 +168,16 @@ HOME=/nonexistent sh /w/adb 2>&1; echo "rc=$?"' 2>&1)
   # (adb wrapper or mkfs.erofs wrapper), both directory levels end up 0700. A planted symlink for the tmp level
   # makes root fall back to /data/local/tmp without a message.
   mkdir -p "$h/tw"
-  for w in mkfs.erofs jq tmux adb; do cp "$st/system/bin/$w" "$h/tw/$w"; done
+  for w in mkfs.erofs jq tmux adb fzf; do cp "$st/system/bin/$w" "$h/tw/$w"; done
   cat > "$h/tw/run.sh" <<'SH'
 umask 000
 mkdir -p /system/bin /system/etc/android-linux-tools/libexec /data/local/tmp && ln -s /bin/sh /system/bin/sh
 chmod 751 /data/local && chmod 1777 /data/local/tmp
 for t in mkfs.erofs jq adb; do printf '#!/bin/sh\necho "TMPDIR=$TMPDIR HOME=$HOME"\n' > /system/etc/android-linux-tools/libexec/$t; done
 printf '#!/bin/sh\necho "TMUX_TMPDIR=$TMUX_TMPDIR"\n' > /system/etc/android-linux-tools/libexec/tmux
+printf '#!/bin/sh\necho "TMPDIR=$TMPDIR FZF=${ALT_FZF_TMPDIR-unset}"\n' > /system/etc/android-linux-tools/libexec/fzf
 chmod 755 /system/etc/android-linux-tools/libexec/*
-for w in mkfs.erofs jq tmux adb; do cp /w/$w /system/bin/$w && chmod 755 /system/bin/$w; done
+for w in mkfs.erofs jq tmux adb fzf; do cp /w/$w /system/bin/$w && chmod 755 /system/bin/$w; done
 R=/data/local/android-linux-tools/tmp
 m() { echo "modes $(stat -c %a /data/local/android-linux-tools 2>/dev/null || echo none) $(stat -c %a $R 2>/dev/null || echo none)"; }
 case "$1" in
@@ -196,6 +197,14 @@ case "$1" in
     m ;;
   tmux-planted) mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp $R
     TMPDIR=/data/local/tmp /system/bin/tmux 2>&1; echo "rc=$?" ;;
+  fzf)
+    TMPDIR=/data/local/tmp /system/bin/fzf
+    env -u TMPDIR /system/bin/fzf
+    TMPDIR=/root ALT_FZF_TMPDIR=/data/local/tmp /system/bin/fzf
+    su -s /bin/sh nobody -c "unset TMPDIR; ALT_FZF_TMPDIR=$R /system/bin/fzf"
+    m ;;
+  fzf-planted) mkdir -m 700 /data/local/android-linux-tools && ln -s /data/local/tmp $R
+    TMPDIR=/data/local/tmp /system/bin/fzf 2>&1; echo "rc=$?" ;;
 esac
 SH
   # nstat/ifstat history: root gets the root-only tmp whatever TMPDIR says, never /data/local/tmp; with that
@@ -241,7 +250,9 @@ ifstat NSTAT= IFSTAT=" ;;
   # tmux: root without TMUX_TMPDIR gets the root-only tmp (0700) whatever TMPDIR says, and stops with a message
   # when that directory is a planted symlink (never /data/local/tmp, where the shell user could swap root's tmux-0
   # after tmux checked it); a TMUX_TMPDIR the caller set is kept; other uids get their TMPDIR, else /data/local/tmp
-  for c in adb-first listed-first cases planted tmux tmux-planted; do
+  # fzf: root in /data/local/tmp gets the root-only tmp in ALT_FZF_TMPDIR (--popup runs a script from there), and
+  # stops when it is a planted symlink; TMPDIR stays; other uids never get the variable
+  for c in adb-first listed-first cases planted tmux tmux-planted fzf fzf-planted; do
     out=$(alt_drun "tmpdir-$c" --network none -v "$h/tw:/w:ro" "$ALT_IMAGE" sh /w/run.sh "$c" 2>&1)
     case "$c" in
       adb-first) want="TMPDIR=/data/local/tmp HOME=/data/local/android-linux-tools
@@ -266,6 +277,13 @@ TMUX_TMPDIR=/data/local/tmp/app
 TMUX_TMPDIR=/data/local/tmp
 modes 700 700" ;;
       tmux-planted) want="tmux: cannot use /data/local/android-linux-tools/tmp for the socket directory (it must be a directory of root, not a symlink); set TMUX_TMPDIR to a directory only root can write
+rc=1" ;;
+      fzf) want="TMPDIR=/data/local/tmp FZF=/data/local/android-linux-tools/tmp
+TMPDIR=/data/local/tmp FZF=/data/local/android-linux-tools/tmp
+TMPDIR=/root FZF=unset
+TMPDIR=/data/local/tmp FZF=unset
+modes 700 700" ;;
+      fzf-planted) want="fzf: cannot use /data/local/android-linux-tools/tmp for temporary files (it must be a directory of root, not a symlink); set TMPDIR to a directory only root can write
 rc=1" ;;
     esac
     if [ "$out" = "$want" ]; then ok "wrapper TMPDIR: $c"; else bad "wrapper TMPDIR $c: $(echo "$out" | tr '\n' '|') want $(echo "$want" | tr '\n' '|')"; fi

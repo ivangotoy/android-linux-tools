@@ -1,0 +1,39 @@
+Subject: fzf: temporary files in $ALT_FZF_TMPDIR when it is set
+
+Why: fzf --popup writes a shell script to $TMPDIR and has sh run it by name, and {f} hands a file there to
+the preview command. Android's /data/local/tmp belongs to the shell user and has no sticky bit, so that
+user could put a script of its own in the place of root's. The wrapper names a root-only directory for root
+in this variable; TMPDIR itself stays, as programs started by fzf may run as another user.
+Source: written for this module.
+
+--- a/src/functions.go
++++ b/src/functions.go
+@@ -6,8 +6,16 @@
+ 	"unsafe"
+ )
+ 
++// ALT_FZF_TMPDIR (set by the module's wrapper) comes before TMPDIR
++func tempDir() string {
++	if dir := os.Getenv("ALT_FZF_TMPDIR"); dir != "" {
++		return dir
++	}
++	return os.TempDir()
++}
++
+ func WriteTemporaryFile(data []string, printSep string) string {
+-	f, err := os.CreateTemp("", "fzf-temp-*")
++	f, err := os.CreateTemp(tempDir(), "fzf-temp-*")
+ 	if err != nil {
+ 		// Unable to create temporary file
+ 		// FIXME: Should we terminate the program?
+--- a/src/proxy.go
++++ b/src/proxy.go
+@@ -153,7 +153,7 @@
+ 
+ func fifo(name string) (string, error) {
+ 	ns := time.Now().UnixNano()
+-	output := filepath.Join(os.TempDir(), fmt.Sprintf("fzf-%s-%d", name, ns))
++	output := filepath.Join(tempDir(), fmt.Sprintf("fzf-%s-%d", name, ns))
+ 	output, err := mkfifo(output, 0600)
+ 	if err != nil {
+ 		return output, err

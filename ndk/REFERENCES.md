@@ -2495,6 +2495,9 @@ Termux packages/fzf (0.75.0, `go build`); aports community/fzf (`go build -ldfla
 eCapture recipe and the same link (cgo, external link by the NDK clang, `-static`, the `libpthread`/`liblog` stubs),
 modules from `go.sum` in `.work/ndk/dl/go-mod` (offline when cached), upstream's version and revision strings
 (`96b2a98`, the tag's commit). Licences of the linked modules and of Go are collected as for eCapture.
+Patch `0001-temporary-files-in-ALT_FZF_TMPDIR.patch`: `--popup` runs a script from `$TMPDIR` by name, and in
+`/data/local/tmp` the shell user could replace root's. The wrapper names the root-only
+`/data/local/android-linux-tools/tmp` for root (it stops with a message if that directory cannot be used).
 
 ### ncdu 1.22 (static)
 Sources: buildroot package/ncdu and OpenWrt utils/ncdu (1.22 from dev.yorhel.nl, ncurses); Termux packages/ncdu
