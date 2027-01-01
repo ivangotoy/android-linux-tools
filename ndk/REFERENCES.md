@@ -663,7 +663,7 @@ Sources checked:
 | Source | Observed |
 |---|---|
 | curl.se/ca/cacert.pem | "Certificate data from Mozilla as of: Thu Dec  3 04:12:02 2026 GMT"; `cacert.pem.sha256` published |
-| Termux packages/ca-certificates (e14ba437) | 1:2026.11.05 from https://curl.se/ca/cacert-2026-11-05.pem, same sha256 |
+| Termux packages/ca-certificates (e14ba437) | 1:2026.11.05 from https://curl.se/ca/cacert-2026-11-05.pem, same sha256 as the pin of that date |
 | AOSP platform/system/ca-certificates (45c7f199, 2025-02-10) | Android's own store, 149 `subject_hash_old` files |
 | AOSP external/conscrypt apex/ca-certificates | `cacerts_apex`; Conscrypt prefers /apex/com.android.conscrypt/cacerts |
 
@@ -1327,7 +1327,7 @@ Why:
   and vi mode's `v` (edit the line in `$EDITOR`) fails to make its `/tmp` file on Android instead of running.
 - bionic (API 35) has no `vis`, `unvis` or `reallocarr`, so libedit's own vis.c, unvis.c and reallocarr.c are
   compiled; it has `strlcpy`, `strlcat`, `getline` and `wcsdup`, so strlcpy.c, strlcat.c (ISC) and getline.c are not
-  built and wcsdup.c compiles to nothing (with `-DHAVE_WCSDUP=1`, below).
+  built and wcsdup.c compiles to nothing (with `-DHAVE_WCSDUP=1`, above).
 - Licence: COPYING is the BSD-3-Clause text of the University of California. The compiled files with other holders
   (The NetBSD Foundation: chartype.c, eln.c, filecomplete.c, literal.c, readline.c, read.h, vis.c; Joerg
   Sonnenberger: reallocarr.c; all BSD-2-Clause) go to `LICENSE.source-notices`.
@@ -2802,7 +2802,7 @@ Sources surveyed on 2026-11-24: AOSP `platform/external/*` (main), Termux packag
 packages `a831d8d08229e2ab2258c9c8a5eee196c98e6423`), buildroot (master `a5f3c5d1a42bec0df855753e6c85848d8fdf5746`),
 nixpkgs (master `8f5eabb1c04c0061baed9e4818886072fcd5e0f9`) and the upstream sources.
 
-### libtraceevent 1.9.1 (library for perf and trace-cmd)
+### libtraceevent 1.9.1 (library for perf, trace-cmd and libtracefs)
 | Source | Observed |
 |---|---|
 | AOSP external/libtraceevent | METADATA `libtraceevent-1.8.4`; Soong `cc_library` of `src/*.c` (`-D_GNU_SOURCE`), no plugins, no `PLUGIN_DIR` |
@@ -3202,8 +3202,8 @@ Why:
 | Source | Observed |
 |---|---|
 | AOSP | no `platform/external/age` |
-| termux-packages packages/age | 1.3.2, GitHub tag archive (same sha256 as the pinned file), `go build ./cmd/age ./cmd/age-keygen ./cmd/age-inspect` |
-| Alpine community/age | 1.3.2, GitHub tag archive (same sha512), Go |
+| termux-packages packages/age | 1.4.0, GitHub tag archive (same sha256 as the pinned file), `go build ./cmd/age ./cmd/age-keygen ./cmd/age-inspect` |
+| Alpine community/age | 1.4.0, GitHub tag archive (same sha512), Go |
 | buildroot, OpenWrt packages | no `package/age`, no `utils/age` |
 | nixpkgs age | 1.3.2, BSD-3-Clause |
 | Debian age | 1.3.2-1 (sid) |
