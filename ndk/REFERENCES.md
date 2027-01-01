@@ -1232,12 +1232,15 @@ Sources checked:
 | Termux packages/less | 710, deps ncurses and pcre2, `--with-regex=pcre2 --with-editor=editor`, `autoreconf -fi`, no patches |
 | Alpine, buildroot, OpenWrt packages utils/less | 710, no patches |
 
-Chosen approach: `LIBS=-lncursesw configure_std --with-regex=posix`, then `make`. Static. No patches.
+Chosen approach: `LIBS=-lncursesw configure_std --with-regex=posix`, then `make`. Static. Patches
+`0001-nested-escape-in-osc.patch` and `0002-osc-type-overflow.patch`: upstream's fixes of two ways past the `-R`
+filter for escape sequences (CVE-2026-145754, CVE-2026-158802), from versions 713 and 715; 710 is the newest one
+released for general use. Drop them with the next release.
 CHECKSUM_SOURCE: GNU `.sig`, Mark Nudelman key `AE27252BD6846E7D6EAE1DD6F153A7C833235259`. buildroot and OpenWrt
 pin the same sha256.
 
 Why:
-- No distro patches less.
+- No surveyed distro patches less.
 - POSIX regex uses bionic's `regcomp`/`regexec`, so there is no pcre2 dependency.
 - `LIBS=-lncursesw` provides `tgetent`, as the survey recommended. Terminal descriptions come from the module's
   terminfo (`TERMINFO` is set by the wrapper).

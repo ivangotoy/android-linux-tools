@@ -1,0 +1,20 @@
+Subject: less: an OSC type number that overflows is no allowed type (CVE-2026-158802)
+
+Why: built with <stdckdint.h> (the NDK has it), a type number too large for an unsigned int kept its
+wrapped value, so a chosen long number counted as the allowed type 8 and passed the -R filter.
+Source: github.com/gwsw/less commit 84ffeea7805a6f9babeef2dc1cbe93d094adbef4
+(version 715; 710 is the newest version released for general use). Drop it with the next release.
+
+--- a/line.c
++++ b/line.c
+@@ -764,7 +764,10 @@
+ 		{
+ 			if (ckd_mul(&pansi->otype, pansi->otype, 10) ||
+ 			    ckd_add(&pansi->otype, pansi->otype, ch - '0'))
++			{
++				pansi->otype = UINT_MAX;
+ 				return osc_return(pansi, OSC_STRING, ANSI_MID);
++			}
+ 			return osc_return(pansi, OSC_TYPENUM, ANSI_MID);
+ 		}
+ 		if (ch == ';')
